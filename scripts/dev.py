@@ -49,16 +49,107 @@ def doctor():
         Check("Диск", free >= 5, f"{free:.1f} GiB, проект {ROOT}"),
         docker("Docker", "version", "--format", "{{.Server.Version}}"),
         docker("Compose", "compose", "version", "--short"),
-        port(8170), port(8171),
-        Check("OCR", any(weights.glob("**/*.traineddata")) or any(weights.glob("**/*.pdiparams")),
-              "var/weights, проверка наличия файлов"),
+        port(8170),
+        port(8171),
+        Check(
+            "OCR",
+            any(weights.glob("**/*.traineddata"))
+            or any(weights.glob("**/*.pdiparams")),
+            "var/weights, проверка наличия файлов",
+        ),
     ]
+
+
+def stack(command, profile, run_id):
+    import json
+    import re
+    import secrets
+    from urllib.request import urlopen
+
+    if profile == "test":
+        if not re.fullmatch("[a-f0-9]{12}", run_id):
+            raise SystemExit("test требует --run-id из 12 шестнадцатеричных цифр")
+        suffix = "test_" + run_id
+    else:
+        suffix = profile
+    project = "doclens_" + suffix
+    secret = ROOT / "var" / suffix / "password"
+    if command == "prepare":
+        secret.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if os.name == "nt":
+            user = subprocess.check_output(["whoami"], text=True).strip()
+            subprocess.run(
+                [
+                    "icacls",
+                    str(secret.parent),
+                    "/inheritance:r",
+                    "/grant:r",
+                    user + ":(OI)(CI)F",
+                ],
+                check=True,
+                stdout=subprocess.DEVNULL,
+            )
+        try:
+            fd = os.open(secret, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            pass
+        else:
+            with os.fdopen(fd, "w") as stream:
+                stream.write(secrets.token_hex(32))
+    if not secret.exists():
+        raise SystemExit("Сначала выполните prepare для выбранного профиля")
+    password = secret.read_text()
+    if not re.fullmatch("[a-f0-9]{64}", password):
+        raise SystemExit("Проверьте файл пароля профиля")
+    number = {"demo": 8171, "local": 8170, "test": 0}[profile]
+    env = dict(
+        os.environ,
+        POSTGRES_PASSWORD=password,
+        DB_NAME=project,
+        DOCLENS_PROFILE=profile,
+        API_PORT=str(number),
+    )
+
+    def compose(*args, capture=False):
+        return subprocess.run(
+            ["docker", "compose", "-f", "compose.yaml", "-p", project, *args],
+            cwd=ROOT,
+            env=env,
+            check=True,
+            text=True,
+            capture_output=capture,
+        ).stdout
+
+    if command == "prepare":
+        compose("build")
+    elif command == "down":
+        compose("down")
+    else:
+        if command == "up":
+            compose("up", "--wait", "--no-build")
+        address = compose("port", "api", "8000", capture=True).strip()
+        if not re.fullmatch(r"127\.0\.0\.1:\d+", address) or (
+            number and address != f"127.0.0.1:{number}"
+        ):
+            raise SystemExit("Неожиданный адрес API")
+        with urlopen(f"http://{address}/api/v1/health/live", timeout=5) as response:
+            result = json.load(response)
+            if result.get("status") != "ok" or not result.get("version"):
+                raise SystemExit("Ошибка проверки API")
+            print(f"http://{address}", result["version"])
+    return 0
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["doctor"])
-    parser.parse_args()
+    parser.add_argument("command", choices=["doctor", "prepare", "up", "down", "smoke"])
+    parser.add_argument("--profile", choices=["demo", "test", "local"])
+    parser.add_argument("--run-id", default="")
+    args = parser.parse_args()
+    if args.command != "doctor":
+        if not args.profile:
+            parser.error("Укажите --profile")
+        return stack(args.command, args.profile, args.run_id)
     checks = doctor()
     for c in checks:
         print("OK" if c.ok else "НЕТ", c.name, c.detail)

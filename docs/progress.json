@@ -4,7 +4,11 @@
     "evidence": "docs/quality/tasks/DL-01.md"
   },
   "DL-02": {
+    "state": "DONE",
+    "evidence": "docs/quality/tasks/DL-02.md"
+  },
+  "DL-03": {
     "state": "IN_PROGRESS",
-    "next": "Проверить live без БД и профили"
+    "next": "Проверить изоляцию ответов в адаптере"
   }
 }

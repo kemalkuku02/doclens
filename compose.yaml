@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:16-alpine@sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6
+    environment: &db
+      POSTGRES_USER: doclens
+      POSTGRES_DB: ${DB_NAME:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    networks: [private]
+    volumes: [database:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U doclens -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      <<: *db
+      DOCLENS_PROFILE: ${DOCLENS_PROFILE:?}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [private, web]
+    ports: ["127.0.0.1:${API_PORT:?}:8000"]
+    volumes: [documents:/data]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/live')"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+networks:
+  private:
+    internal: true
+  web: {}
+volumes:
+  database: {}
+  documents: {}
