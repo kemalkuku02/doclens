@@ -1,9 +1,9 @@
 # DocLens · 26.12.2026 · codex/doclens
 
-Завершено по DL-02 включительно. Отчёт и результаты — [DL-02](quality/tasks/DL-02.md).
+Завершено по DL-03 включительно. Отчёт и результаты — [DL-03](quality/tasks/DL-03.md).
 
-В backend uv run --frozen pytest -q tests/unit/test_health.py — 2/2 без пропусков. doctor 2/2, mypy src успешно. python scripts/dev.py с prepare, up, smoke и down --profile demo прошёл на Docker Desktop, PostgreSQL и API healthy, 127.0.0.1:8171 вернул 0.1.0. Тома сохранены. Профили test и local в этом прогоне не запускались.
+В backend uv run --frozen pytest -q tests/contract/test_cases.py — 48/48, uv run --frozen pytest -q — 50/50 без пропусков. T05 отделяет 5700.00 от подтверждения и 5000.00. Проверка структуры 31 T и 14 R ещё не доказывает правильность расчётов.
 
-DL-03 · Проверить изоляцию ответов в адаптере
+DL-04 · Выполнить CPU-пробу OCR
 
-Следующая команда — `python tools/plan.py show DL-03`.
+Следующая команда — `python tools/plan.py show DL-04`.

@@ -1,0 +1,1747 @@
+{
+  "schema": "doclens.examples/1",
+  "codes": [
+    "FIELD_MISSING",
+    "OCR_UNCERTAIN",
+    "LINE_TOTAL_MISMATCH",
+    "DOCUMENT_TOTAL_MISMATCH",
+    "VAT_MISMATCH",
+    "UNSUPPORTED_TERMS",
+    "POSSIBLE_DUPLICATE",
+    "ORDER_NOT_SELECTED",
+    "SUPPLIER_MISMATCH",
+    "CURRENCY_MISMATCH",
+    "UNIT_MISMATCH",
+    "SKU_NOT_FOUND",
+    "SKU_AMBIGUOUS",
+    "PRICE_MISMATCH",
+    "ORDER_QTY_MISMATCH",
+    "ORDER_LINE_MISSING",
+    "RECEIPT_MISSING",
+    "RECEIPT_QTY_SHORT",
+    "ORDER_QTY_EXCEEDED",
+    "RETURN_CONFLICT",
+    "STALE_ALLOCATION"
+  ],
+  "base": {
+    "order": {
+      "supplier_id": "S1",
+      "number": "42",
+      "date": "2026-03-08",
+      "currency": "RUB",
+      "vat_included": true,
+      "total": "52000.00",
+      "lines": [
+        {
+          "line_id": "o1",
+          "sku": "D-10",
+          "name": "SSD 1 ТБ",
+          "qty": 10,
+          "unit": "шт",
+          "price": "5200.00",
+          "line_total": "52000.00",
+          "vat_rate": "20.00"
+        }
+      ],
+      "payment_basis": "on_receipt",
+      "supplier_name": "ООО «Демо Поставка»",
+      "supplier_inn": "0000000000",
+      "vat_amount": "8666.67"
+    },
+    "invoice": {
+      "supplier_id": "S1",
+      "number": "147",
+      "date": "2026-03-10",
+      "currency": "RUB",
+      "vat_included": true,
+      "total": "52000.00",
+      "lines": [
+        {
+          "line_id": "i1",
+          "sku": "D-10",
+          "name": "SSD 1 ТБ",
+          "qty": 10,
+          "unit": "шт",
+          "price": "5200.00",
+          "line_total": "52000.00",
+          "vat_rate": "20.00"
+        }
+      ],
+      "discount": null,
+      "supplier_name": "ООО «Демо Поставка»",
+      "supplier_inn": "0000000000",
+      "vat_amount": "8666.67"
+    },
+    "evidence": {
+      "file_id": "file-A",
+      "uncertain": [],
+      "seen": []
+    },
+    "receipts": [],
+    "returns": [],
+    "allocations": []
+  },
+  "cases": [
+    {
+      "id": "T01",
+      "mode": "two_way",
+      "title": "Одинаковые цены, количества и реквизиты",
+      "patch": {},
+      "actions": [],
+      "expect": {
+        "check_status": "matched",
+        "decision_status": "pending",
+        "must_have": [],
+        "must_not_have": [
+          "PRICE_MISMATCH",
+          "ORDER_QTY_MISMATCH",
+          "OCR_UNCERTAIN",
+          "LINE_TOTAL_MISMATCH",
+          "DOCUMENT_TOTAL_MISMATCH"
+        ],
+        "amounts": {
+          "price_delta": "0.00",
+          "quantity_delta": "0.00",
+          "total_delta": "0.00"
+        }
+      }
+    },
+    {
+      "id": "T02",
+      "mode": "two_way",
+      "title": "Суммы сходятся, но каждая единица дороже на 500 ₽",
+      "patch": {
+        "invoice.lines.0.qty": 10,
+        "invoice.lines.0.price": "5700.00",
+        "invoice.lines.0.line_total": "57000.00",
+        "invoice.total": "57000.00",
+        "invoice.vat_amount": "9500.00"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "differences",
+        "decision_status": "pending",
+        "must_have": [
+          "PRICE_MISMATCH"
+        ],
+        "must_not_have": [
+          "ORDER_QTY_MISMATCH",
+          "LINE_TOTAL_MISMATCH",
+          "DOCUMENT_TOTAL_MISMATCH",
+          "OCR_UNCERTAIN"
+        ],
+        "amounts": {
+          "price_delta": "5000.00",
+          "quantity_delta": "0.00",
+          "total_delta": "5000.00"
+        }
+      }
+    },
+    {
+      "id": "T03",
+      "mode": "two_way",
+      "title": "Цена с низкой уверенностью OCR блокирует сравнение",
+      "patch": {
+        "evidence.uncertain": [
+          "invoice.lines.0.price"
+        ],
+        "invoice.lines.0.price": "5700.00"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "blocked",
+        "decision_status": "pending",
+        "must_have": [
+          "OCR_UNCERTAIN"
+        ],
+        "must_not_have": [
+          "PRICE_MISMATCH",
+          "LINE_TOTAL_MISMATCH"
+        ],
+        "amounts": null,
+        "verification": {
+          "invoice.lines.0.price": "unreviewed"
+        }
+      }
+    },
+    {
+      "id": "T04",
+      "mode": "two_way",
+      "title": "Оператор исправил ошибочно распознанную цену по оригиналу",
+      "patch": {
+        "evidence.uncertain": [
+          "invoice.lines.0.price"
+        ],
+        "invoice.lines.0.price": "5700.00"
+      },
+      "actions": [
+        {
+          "op": "correct_field",
+          "path": "invoice.lines.0.price",
+          "value": "5200.00",
+          "reason": "На скане цена 5 200 ₽."
+        }
+      ],
+      "expect": {
+        "check_status": "matched",
+        "decision_status": "pending",
+        "must_have": [],
+        "must_not_have": [
+          "PRICE_MISMATCH",
+          "OCR_UNCERTAIN",
+          "LINE_TOTAL_MISMATCH",
+          "DOCUMENT_TOTAL_MISMATCH"
+        ],
+        "amounts": {
+          "price_delta": "0.00",
+          "quantity_delta": "0.00",
+          "total_delta": "0.00"
+        },
+        "verification": {
+          "invoice.lines.0.price": "corrected"
+        }
+      }
+    },
+    {
+      "id": "T05",
+      "mode": "two_way",
+      "title": "На скане действительно 5 700 ₽. Подтверждение цифры оставляет спор об изменении цены открытым",
+      "patch": {
+        "invoice.lines.0.qty": 10,
+        "invoice.lines.0.price": "5700.00",
+        "invoice.lines.0.line_total": "57000.00",
+        "invoice.total": "57000.00",
+        "evidence.uncertain": [
+          "invoice.lines.0.price"
+        ],
+        "invoice.vat_amount": "9500.00"
+      },
+      "actions": [
+        {
+          "op": "confirm_field",
+          "path": "invoice.lines.0.price"
+        }
+      ],
+      "expect": {
+        "check_status": "differences",
+        "decision_status": "pending",
+        "must_have": [
+          "PRICE_MISMATCH"
+        ],
+        "must_not_have": [
+          "OCR_UNCERTAIN",
+          "LINE_TOTAL_MISMATCH",
+          "DOCUMENT_TOTAL_MISMATCH"
+        ],
+        "amounts": {
+          "price_delta": "5000.00",
+          "quantity_delta": "0.00",
+          "total_delta": "5000.00"
+        },
+        "verification": {
+          "invoice.lines.0.price": "confirmed"
+        }
+      }
+    },
+    {
+      "id": "T06",
+      "mode": "two_way",
+      "title": "После подтверждения цифры оператор отдельно согласовал цену с причиной",
+      "patch": {
+        "invoice.lines.0.qty": 10,
+        "invoice.lines.0.price": "5700.00",
+        "invoice.lines.0.line_total": "57000.00",
+        "invoice.total": "57000.00",
+        "evidence.uncertain": [
+          "invoice.lines.0.price"
+        ],
+        "invoice.vat_amount": "9500.00"
+      },
+      "actions": [
+        {
+          "op": "confirm_field",
+          "path": "invoice.lines.0.price"
+        },
+        {
+          "op": "accept",
+          "reason": "Согласованное изменение условий по заявке 42-А."
+        }
+      ],
+      "expect": {
+        "check_status": "differences",
+        "decision_status": "accepted",
+        "must_have": [
+          "PRICE_MISMATCH"
+        ],
+        "must_not_have": [
+          "OCR_UNCERTAIN",
+          "LINE_TOTAL_MISMATCH",
+          "DOCUMENT_TOTAL_MISMATCH"
+        ],
+        "amounts": {
+          "price_delta": "5000.00",
+          "quantity_delta": "0.00",
+          "total_delta": "5000.00"
+        },
+        "verification": {
+          "invoice.lines.0.price": "confirmed"
+        }
+      }
+    },
+    {
+      "id": "T07",
+      "mode": "two_way",
+      "title": "Оператор оспорил изменение цены после проверки изображения",
+      "patch": {
+        "invoice.lines.0.qty": 10,
+        "invoice.lines.0.price": "5700.00",
+        "invoice.lines.0.line_total": "57000.00",
+        "invoice.total": "57000.00",
+        "evidence.uncertain": [
+          "invoice.lines.0.price"
+        ],
+        "invoice.vat_amount": "9500.00"
+      },
+      "actions": [
+        {
+          "op": "confirm_field",
+          "path": "invoice.lines.0.price"
+        },
+        {
+          "op": "dispute",
+          "reason": "Изменение не согласовано с закупщиком."
+        }
+      ],
+      "expect": {
+        "check_status": "differences",
+        "decision_status": "disputed",
+        "must_have": [
+          "PRICE_MISMATCH"
+        ],
+        "must_not_have": [
+          "OCR_UNCERTAIN",
+          "LINE_TOTAL_MISMATCH",
+          "DOCUMENT_TOTAL_MISMATCH"
+        ],
+        "amounts": {
+          "price_delta": "5000.00",
+          "quantity_delta": "0.00",
+          "total_delta": "5000.00"
+        },
+        "verification": {
+          "invoice.lines.0.price": "confirmed"
+        }
+      }
+    },
+    {
+      "id": "T08",
+      "mode": "two_way",
+      "title": "Уменьшение цены сохраняет отрицательный знак",
+      "patch": {
+        "invoice.lines.0.qty": 10,
+        "invoice.lines.0.price": "5000.00",
+        "invoice.lines.0.line_total": "50000.00",
+        "invoice.total": "50000.00",
+        "invoice.vat_amount": "8333.33"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "differences",
+        "decision_status": "pending",
+        "must_have": [
+          "PRICE_MISMATCH"
+        ],
+        "must_not_have": [
+          "LINE_TOTAL_MISMATCH",
+          "DOCUMENT_TOTAL_MISMATCH",
+          "ORDER_QTY_MISMATCH"
+        ],
+        "amounts": {
+          "price_delta": "-2000.00",
+          "quantity_delta": "0.00",
+          "total_delta": "-2000.00"
+        }
+      }
+    },
+    {
+      "id": "T09",
+      "mode": "two_way",
+      "title": "В режиме двух документов выставлена лишь часть заказа",
+      "patch": {
+        "invoice.lines.0.qty": 8,
+        "invoice.lines.0.price": "5200.00",
+        "invoice.lines.0.line_total": "41600.00",
+        "invoice.total": "41600.00",
+        "invoice.vat_amount": "6933.33"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "differences",
+        "decision_status": "pending",
+        "must_have": [
+          "ORDER_QTY_MISMATCH"
+        ],
+        "must_not_have": [
+          "PRICE_MISMATCH",
+          "LINE_TOTAL_MISMATCH",
+          "DOCUMENT_TOTAL_MISMATCH"
+        ],
+        "amounts": {
+          "price_delta": "0.00",
+          "quantity_delta": "0.00",
+          "total_delta": "0.00"
+        }
+      }
+    },
+    {
+      "id": "T10",
+      "mode": "two_way",
+      "title": "Счёт на две единицы сверх заказа",
+      "patch": {
+        "invoice.lines.0.qty": 12,
+        "invoice.lines.0.price": "5200.00",
+        "invoice.lines.0.line_total": "62400.00",
+        "invoice.total": "62400.00",
+        "invoice.vat_amount": "10400.00"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "differences",
+        "decision_status": "pending",
+        "must_have": [
+          "ORDER_QTY_MISMATCH"
+        ],
+        "must_not_have": [
+          "PRICE_MISMATCH",
+          "LINE_TOTAL_MISMATCH",
+          "DOCUMENT_TOTAL_MISMATCH"
+        ],
+        "amounts": {
+          "price_delta": "0.00",
+          "quantity_delta": "10400.00",
+          "total_delta": "10400.00"
+        }
+      }
+    },
+    {
+      "id": "T11",
+      "mode": "two_way",
+      "title": "Счёт без выбранного заказа, арифметика документа верна",
+      "patch": {
+        "order": null
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "not_run",
+        "decision_status": "pending",
+        "must_have": [
+          "ORDER_NOT_SELECTED"
+        ],
+        "must_not_have": [
+          "PRICE_MISMATCH",
+          "ORDER_QTY_MISMATCH",
+          "SKU_NOT_FOUND",
+          "ORDER_LINE_MISSING"
+        ],
+        "amounts": null
+      }
+    },
+    {
+      "id": "T12",
+      "mode": "two_way",
+      "title": "Разные валюты без конвертации",
+      "patch": {
+        "invoice.currency": "USD"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "blocked",
+        "decision_status": "pending",
+        "must_have": [
+          "CURRENCY_MISMATCH"
+        ],
+        "must_not_have": [
+          "PRICE_MISMATCH",
+          "ORDER_QTY_MISMATCH"
+        ],
+        "amounts": null
+      }
+    },
+    {
+      "id": "T13",
+      "mode": "two_way",
+      "title": "Артикул совпал у другого поставщика",
+      "patch": {
+        "invoice.supplier_id": "S2",
+        "invoice.supplier_name": "ООО «Демо Другой»",
+        "invoice.supplier_inn": "0000000001"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "blocked",
+        "decision_status": "pending",
+        "must_have": [
+          "SUPPLIER_MISMATCH"
+        ],
+        "must_not_have": [
+          "PRICE_MISMATCH",
+          "ORDER_QTY_MISMATCH"
+        ],
+        "amounts": null
+      }
+    },
+    {
+      "id": "T14",
+      "mode": "two_way",
+      "title": "Не удалось прочитать цену. Нельзя восстанавливать её делением",
+      "patch": {
+        "invoice.lines.0.price": null
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "blocked",
+        "decision_status": "pending",
+        "must_have": [
+          "FIELD_MISSING"
+        ],
+        "must_not_have": [
+          "PRICE_MISMATCH",
+          "LINE_TOTAL_MISMATCH"
+        ],
+        "amounts": null
+      }
+    },
+    {
+      "id": "T15",
+      "mode": "two_way",
+      "title": "Разная ставка НДС при одинаковых суммах",
+      "patch": {
+        "invoice.lines.0.vat_rate": "10.00",
+        "invoice.vat_amount": "4727.27"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "blocked",
+        "decision_status": "pending",
+        "must_have": [
+          "VAT_MISMATCH"
+        ],
+        "must_not_have": [
+          "PRICE_MISMATCH"
+        ],
+        "amounts": null
+      }
+    },
+    {
+      "id": "T16",
+      "mode": "two_way",
+      "title": "В счёте коробки, в заказе штуки",
+      "patch": {
+        "invoice.lines.0.unit": "кор"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "blocked",
+        "decision_status": "pending",
+        "must_have": [
+          "UNIT_MISMATCH"
+        ],
+        "must_not_have": [
+          "PRICE_MISMATCH",
+          "ORDER_QTY_MISMATCH"
+        ],
+        "amounts": null
+      }
+    },
+    {
+      "id": "T17",
+      "mode": "two_way",
+      "title": "Название совпадает, артикул другой",
+      "patch": {
+        "invoice.lines.0.sku": "D-11"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "blocked",
+        "decision_status": "pending",
+        "must_have": [
+          "SKU_NOT_FOUND"
+        ],
+        "must_not_have": [
+          "PRICE_MISMATCH",
+          "ORDER_QTY_MISMATCH",
+          "ORDER_LINE_MISSING"
+        ],
+        "amounts": null
+      }
+    },
+    {
+      "id": "T18",
+      "mode": "two_way",
+      "title": "Два кандидата с одинаковым артикулом в заказе",
+      "patch": {
+        "order.lines": [
+          {
+            "line_id": "o1",
+            "sku": "D-10",
+            "name": "SSD 1 ТБ",
+            "qty": 10,
+            "unit": "шт",
+            "price": "5200.00",
+            "line_total": "52000.00",
+            "vat_rate": "20.00"
+          },
+          {
+            "line_id": "o2",
+            "sku": "D-10",
+            "name": "SSD 1 ТБ",
+            "qty": 10,
+            "unit": "шт",
+            "price": "5200.00",
+            "line_total": "52000.00",
+            "vat_rate": "20.00"
+          }
+        ],
+        "order.total": "104000.00",
+        "order.vat_amount": "17333.33"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "blocked",
+        "decision_status": "pending",
+        "must_have": [
+          "SKU_AMBIGUOUS"
+        ],
+        "must_not_have": [
+          "PRICE_MISMATCH",
+          "ORDER_QTY_MISMATCH"
+        ],
+        "amounts": null
+      }
+    },
+    {
+      "id": "T19",
+      "mode": "two_way",
+      "title": "Ошибочное произведение, сумма строк соответствует итогу",
+      "patch": {
+        "invoice.lines.0.line_total": "52001.00",
+        "invoice.total": "52001.00",
+        "invoice.vat_amount": "8666.83"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "blocked",
+        "decision_status": "pending",
+        "must_have": [
+          "LINE_TOTAL_MISMATCH"
+        ],
+        "must_not_have": [
+          "DOCUMENT_TOTAL_MISMATCH"
+        ],
+        "amounts": null
+      }
+    },
+    {
+      "id": "T20",
+      "mode": "two_way",
+      "title": "Верная строка, общий итог выше на копейку",
+      "patch": {
+        "invoice.total": "52000.01",
+        "invoice.vat_amount": "8666.67"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "blocked",
+        "decision_status": "pending",
+        "must_have": [
+          "DOCUMENT_TOTAL_MISMATCH"
+        ],
+        "must_not_have": [
+          "LINE_TOTAL_MISMATCH"
+        ],
+        "amounts": null
+      }
+    },
+    {
+      "id": "T21",
+      "mode": "two_way",
+      "title": "Ранее встречался счёт с теми же реквизитами, другой файл",
+      "patch": {
+        "evidence.seen": [
+          {
+            "file_id": "file-B",
+            "supplier_id": "S1",
+            "number": "147",
+            "date": "2026-03-10",
+            "currency": "RUB",
+            "total": "52000.00"
+          }
+        ]
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "blocked",
+        "decision_status": "pending",
+        "must_have": [
+          "POSSIBLE_DUPLICATE"
+        ],
+        "must_not_have": [],
+        "amounts": null
+      }
+    },
+    {
+      "id": "T22",
+      "mode": "two_way",
+      "title": "Точный повтор той же загрузки возвращает существующую версию",
+      "patch": {},
+      "actions": [
+        {
+          "op": "repeat_upload"
+        }
+      ],
+      "expect": {
+        "check_status": "matched",
+        "decision_status": "pending",
+        "must_have": [],
+        "must_not_have": [
+          "POSSIBLE_DUPLICATE",
+          "PRICE_MISMATCH",
+          "ORDER_QTY_MISMATCH"
+        ],
+        "amounts": {
+          "price_delta": "0.00",
+          "quantity_delta": "0.00",
+          "total_delta": "0.00"
+        },
+        "same_revision": true
+      }
+    },
+    {
+      "id": "T23",
+      "mode": "two_way",
+      "title": "Во второй строке заказа есть товар, отсутствующий в счёте",
+      "patch": {
+        "order.lines": [
+          {
+            "line_id": "o1",
+            "sku": "D-10",
+            "name": "SSD 1 ТБ",
+            "qty": 10,
+            "unit": "шт",
+            "price": "5200.00",
+            "line_total": "52000.00",
+            "vat_rate": "20.00"
+          },
+          {
+            "line_id": "o2",
+            "sku": "RAM-16",
+            "name": "ОЗУ 16 ГБ",
+            "qty": 1,
+            "unit": "шт",
+            "price": "2400.00",
+            "line_total": "2400.00",
+            "vat_rate": "20.00"
+          }
+        ],
+        "order.total": "54400.00",
+        "order.vat_amount": "9066.67"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "differences",
+        "decision_status": "pending",
+        "must_have": [
+          "ORDER_LINE_MISSING"
+        ],
+        "must_not_have": [
+          "SKU_NOT_FOUND",
+          "SKU_AMBIGUOUS",
+          "PRICE_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "T24",
+      "mode": "two_way",
+      "title": "Перестановка строк при совпадающих артикулах",
+      "patch": {
+        "order.lines": [
+          {
+            "line_id": "o1",
+            "sku": "D-10",
+            "name": "SSD 1 ТБ",
+            "qty": 10,
+            "unit": "шт",
+            "price": "5200.00",
+            "line_total": "52000.00",
+            "vat_rate": "20.00"
+          },
+          {
+            "line_id": "o2",
+            "sku": "RAM-16",
+            "name": "ОЗУ 16 ГБ",
+            "qty": 1,
+            "unit": "шт",
+            "price": "2400.00",
+            "line_total": "2400.00",
+            "vat_rate": "20.00"
+          }
+        ],
+        "order.total": "54400.00",
+        "invoice.lines": [
+          {
+            "line_id": "i2",
+            "sku": "RAM-16",
+            "name": "ОЗУ 16 ГБ",
+            "qty": 1,
+            "unit": "шт",
+            "price": "2400.00",
+            "line_total": "2400.00",
+            "vat_rate": "20.00"
+          },
+          {
+            "line_id": "i1",
+            "sku": "D-10",
+            "name": "SSD 1 ТБ",
+            "qty": 10,
+            "unit": "шт",
+            "price": "5200.00",
+            "line_total": "52000.00",
+            "vat_rate": "20.00"
+          }
+        ],
+        "invoice.total": "54400.00",
+        "order.vat_amount": "9066.67",
+        "invoice.vat_amount": "9066.67"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "matched",
+        "decision_status": "pending",
+        "must_have": [],
+        "must_not_have": [
+          "PRICE_MISMATCH",
+          "ORDER_QTY_MISMATCH",
+          "SKU_AMBIGUOUS",
+          "SKU_NOT_FOUND",
+          "ORDER_LINE_MISSING"
+        ],
+        "amounts": {
+          "price_delta": "0.00",
+          "quantity_delta": "0.00",
+          "total_delta": "0.00"
+        }
+      }
+    },
+    {
+      "id": "T25",
+      "mode": "two_way",
+      "title": "Расчёт в копейках, десять позиций по 5 200,01 ₽",
+      "patch": {
+        "invoice.lines.0.qty": 10,
+        "invoice.lines.0.price": "5200.01",
+        "invoice.lines.0.line_total": "52000.10",
+        "invoice.total": "52000.10",
+        "order.lines.0.price": "5200.01",
+        "order.lines.0.line_total": "52000.10",
+        "order.total": "52000.10",
+        "order.vat_amount": "8666.68",
+        "invoice.vat_amount": "8666.68"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "matched",
+        "decision_status": "pending",
+        "must_have": [],
+        "must_not_have": [
+          "PRICE_MISMATCH",
+          "LINE_TOTAL_MISMATCH",
+          "DOCUMENT_TOTAL_MISMATCH"
+        ],
+        "amounts": {
+          "price_delta": "0.00",
+          "quantity_delta": "0.00",
+          "total_delta": "0.00"
+        }
+      }
+    },
+    {
+      "id": "T26",
+      "mode": "two_way",
+      "title": "Изменение на одну копейку за штуку при нулевом допуске",
+      "patch": {
+        "invoice.lines.0.qty": 10,
+        "invoice.lines.0.price": "5200.01",
+        "invoice.lines.0.line_total": "52000.10",
+        "invoice.total": "52000.10",
+        "invoice.vat_amount": "8666.68"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "differences",
+        "decision_status": "pending",
+        "must_have": [
+          "PRICE_MISMATCH"
+        ],
+        "must_not_have": [
+          "LINE_TOTAL_MISMATCH",
+          "DOCUMENT_TOTAL_MISMATCH"
+        ],
+        "amounts": {
+          "price_delta": "0.10",
+          "quantity_delta": "0.00",
+          "total_delta": "0.10"
+        }
+      }
+    },
+    {
+      "id": "T27",
+      "mode": "two_way",
+      "title": "Цена выросла у SSD и снизилась у ОЗУ. Итог заказа не изменился",
+      "patch": {
+        "order.lines": [
+          {
+            "line_id": "o1",
+            "sku": "D-10",
+            "name": "SSD 1 ТБ",
+            "qty": 10,
+            "unit": "шт",
+            "price": "5200.00",
+            "line_total": "52000.00",
+            "vat_rate": "20.00"
+          },
+          {
+            "line_id": "o2",
+            "sku": "RAM-16",
+            "name": "ОЗУ 16 ГБ",
+            "qty": 1,
+            "unit": "шт",
+            "price": "2400.00",
+            "line_total": "2400.00",
+            "vat_rate": "20.00"
+          }
+        ],
+        "order.total": "54400.00",
+        "invoice.lines": [
+          {
+            "line_id": "i1",
+            "sku": "D-10",
+            "name": "SSD 1 ТБ",
+            "qty": 10,
+            "unit": "шт",
+            "price": "5300.00",
+            "line_total": "53000.00",
+            "vat_rate": "20.00"
+          },
+          {
+            "line_id": "i2",
+            "sku": "RAM-16",
+            "name": "ОЗУ 16 ГБ",
+            "qty": 1,
+            "unit": "шт",
+            "price": "1400.00",
+            "line_total": "1400.00",
+            "vat_rate": "20.00"
+          }
+        ],
+        "invoice.total": "54400.00",
+        "order.vat_amount": "9066.67",
+        "invoice.vat_amount": "9066.67"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "differences",
+        "decision_status": "pending",
+        "must_have": [
+          "PRICE_MISMATCH"
+        ],
+        "must_not_have": [
+          "ORDER_QTY_MISMATCH",
+          "LINE_TOTAL_MISMATCH",
+          "DOCUMENT_TOTAL_MISMATCH"
+        ],
+        "affected_lines": {
+          "PRICE_MISMATCH": [
+            "i1",
+            "i2"
+          ]
+        }
+      }
+    },
+    {
+      "id": "T28",
+      "mode": "two_way",
+      "title": "Кириллическая Д и латинская D дают разные артикулы",
+      "patch": {
+        "invoice.lines.0.sku": "Д-10"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "blocked",
+        "decision_status": "pending",
+        "must_have": [
+          "SKU_NOT_FOUND"
+        ],
+        "must_not_have": [
+          "PRICE_MISMATCH",
+          "ORDER_QTY_MISMATCH",
+          "ORDER_LINE_MISSING"
+        ],
+        "amounts": null
+      }
+    },
+    {
+      "id": "T29",
+      "mode": "two_way",
+      "title": "Отдельная скидка в документе вне поддержанного формата",
+      "patch": {
+        "invoice.discount": "25.00",
+        "invoice.total": "51975.00",
+        "invoice.vat_amount": "8662.50"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "blocked",
+        "decision_status": "pending",
+        "must_have": [
+          "UNSUPPORTED_TERMS"
+        ],
+        "must_not_have": [
+          "PRICE_MISMATCH"
+        ],
+        "amounts": null
+      }
+    },
+    {
+      "id": "T30",
+      "mode": "two_way",
+      "title": "Нельзя принять изменение цены без основания",
+      "patch": {
+        "invoice.lines.0.qty": 10,
+        "invoice.lines.0.price": "5700.00",
+        "invoice.lines.0.line_total": "57000.00",
+        "invoice.total": "57000.00",
+        "evidence.uncertain": [
+          "invoice.lines.0.price"
+        ],
+        "invoice.vat_amount": "9500.00"
+      },
+      "actions": [
+        {
+          "op": "confirm_field",
+          "path": "invoice.lines.0.price"
+        },
+        {
+          "op": "accept",
+          "reason": ""
+        }
+      ],
+      "expect": {
+        "check_status": "differences",
+        "decision_status": "pending",
+        "must_have": [
+          "PRICE_MISMATCH"
+        ],
+        "must_not_have": [
+          "OCR_UNCERTAIN",
+          "LINE_TOTAL_MISMATCH",
+          "DOCUMENT_TOTAL_MISMATCH"
+        ],
+        "amounts": {
+          "price_delta": "5000.00",
+          "quantity_delta": "0.00",
+          "total_delta": "5000.00"
+        },
+        "verification": {
+          "invoice.lines.0.price": "confirmed"
+        },
+        "action_error": {
+          "http": 422,
+          "code": "REASON_REQUIRED"
+        }
+      }
+    },
+    {
+      "id": "T31",
+      "mode": "two_way",
+      "title": "Нельзя оспорить счёт без указания причины",
+      "patch": {
+        "invoice.lines.0.qty": 10,
+        "invoice.lines.0.price": "5700.00",
+        "invoice.lines.0.line_total": "57000.00",
+        "invoice.total": "57000.00",
+        "invoice.vat_amount": "9500.00"
+      },
+      "actions": [
+        {
+          "op": "dispute",
+          "reason": ""
+        }
+      ],
+      "expect": {
+        "check_status": "differences",
+        "decision_status": "pending",
+        "must_have": [
+          "PRICE_MISMATCH"
+        ],
+        "must_not_have": [
+          "LINE_TOTAL_MISMATCH",
+          "DOCUMENT_TOTAL_MISMATCH"
+        ],
+        "amounts": {
+          "price_delta": "5000.00",
+          "quantity_delta": "0.00",
+          "total_delta": "5000.00"
+        },
+        "action_error": {
+          "http": 422,
+          "code": "REASON_REQUIRED"
+        }
+      }
+    },
+    {
+      "id": "R01",
+      "mode": "three_way",
+      "title": "Полная поставка и точное совпадение",
+      "patch": {
+        "receipts": [
+          {
+            "receipt_id": "r1",
+            "received_at": "2026-03-10T09:00:00Z",
+            "lines": [
+              {
+                "receipt_line_id": "r1l1",
+                "order_line_id": "o1",
+                "qty": 10
+              }
+            ]
+          }
+        ]
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "matched",
+        "decision_status": "pending",
+        "must_have": [],
+        "must_not_have": [
+          "PRICE_MISMATCH",
+          "ORDER_QTY_MISMATCH",
+          "RECEIPT_QTY_SHORT",
+          "ORDER_QTY_EXCEEDED",
+          "RECEIPT_MISSING"
+        ],
+        "amounts": {
+          "price_delta": "0.00",
+          "quantity_delta": "0.00",
+          "total_delta": "0.00"
+        }
+      }
+    },
+    {
+      "id": "R02",
+      "mode": "three_way",
+      "title": "Две единицы в счёте без подтверждения приёмки",
+      "patch": {
+        "receipts": [
+          {
+            "receipt_id": "r1",
+            "received_at": "2026-03-10T09:00:00Z",
+            "lines": [
+              {
+                "receipt_line_id": "r1l1",
+                "order_line_id": "o1",
+                "qty": 8
+              }
+            ]
+          }
+        ]
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "differences",
+        "decision_status": "pending",
+        "must_have": [
+          "RECEIPT_QTY_SHORT"
+        ],
+        "must_not_have": [
+          "PRICE_MISMATCH",
+          "ORDER_QTY_EXCEEDED",
+          "RECEIPT_MISSING"
+        ],
+        "amounts": {
+          "price_delta": "0.00",
+          "quantity_delta": "10400.00",
+          "total_delta": "10400.00"
+        },
+        "accept_allowed": false
+      }
+    },
+    {
+      "id": "R03",
+      "mode": "three_way",
+      "title": "Новая цена на восьми принятых единицах и две единицы сверх приёмки",
+      "patch": {
+        "receipts": [
+          {
+            "receipt_id": "r1",
+            "received_at": "2026-03-10T09:00:00Z",
+            "lines": [
+              {
+                "receipt_line_id": "r1l1",
+                "order_line_id": "o1",
+                "qty": 8
+              }
+            ]
+          }
+        ],
+        "invoice.lines.0.qty": 10,
+        "invoice.lines.0.price": "5700.00",
+        "invoice.lines.0.line_total": "57000.00",
+        "invoice.total": "57000.00",
+        "invoice.vat_amount": "9500.00"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "differences",
+        "decision_status": "pending",
+        "must_have": [
+          "PRICE_MISMATCH",
+          "RECEIPT_QTY_SHORT"
+        ],
+        "must_not_have": [
+          "ORDER_QTY_EXCEEDED",
+          "RECEIPT_MISSING"
+        ],
+        "amounts": {
+          "price_delta": "4000.00",
+          "quantity_delta": "11400.00",
+          "total_delta": "15400.00"
+        },
+        "accept_allowed": false
+      }
+    },
+    {
+      "id": "R04",
+      "mode": "three_way",
+      "title": "Контрольный пример. Сто единиц в счёте, девяносто принято, цена изменилась",
+      "patch": {
+        "receipts": [
+          {
+            "receipt_id": "r1",
+            "received_at": "2026-03-10T09:00:00Z",
+            "lines": [
+              {
+                "receipt_line_id": "r1l1",
+                "order_line_id": "o1",
+                "qty": 90
+              }
+            ]
+          }
+        ],
+        "order.lines.0.qty": 100,
+        "order.lines.0.price": "1200.00",
+        "order.lines.0.line_total": "120000.00",
+        "order.total": "120000.00",
+        "invoice.lines.0.qty": 100,
+        "invoice.lines.0.price": "1250.00",
+        "invoice.lines.0.line_total": "125000.00",
+        "invoice.total": "125000.00",
+        "order.vat_amount": "20000.00",
+        "invoice.vat_amount": "20833.33"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "differences",
+        "decision_status": "pending",
+        "must_have": [
+          "PRICE_MISMATCH",
+          "RECEIPT_QTY_SHORT"
+        ],
+        "must_not_have": [
+          "ORDER_QTY_EXCEEDED",
+          "RECEIPT_MISSING"
+        ],
+        "amounts": {
+          "price_delta": "4500.00",
+          "quantity_delta": "12500.00",
+          "total_delta": "17000.00"
+        },
+        "accept_allowed": false
+      }
+    },
+    {
+      "id": "R05",
+      "mode": "three_way",
+      "title": "Выбран складской режим, ни одной приёмки нет",
+      "patch": {},
+      "actions": [],
+      "expect": {
+        "check_status": "blocked",
+        "decision_status": "pending",
+        "must_have": [
+          "RECEIPT_MISSING"
+        ],
+        "must_not_have": [
+          "RECEIPT_QTY_SHORT",
+          "ORDER_QTY_EXCEEDED"
+        ],
+        "amounts": null,
+        "accept_allowed": false
+      }
+    },
+    {
+      "id": "R06",
+      "mode": "three_way",
+      "title": "Выставлено больше, чем и в заказе, и в приёмке",
+      "patch": {
+        "receipts": [
+          {
+            "receipt_id": "r1",
+            "received_at": "2026-03-10T09:00:00Z",
+            "lines": [
+              {
+                "receipt_line_id": "r1l1",
+                "order_line_id": "o1",
+                "qty": 10
+              }
+            ]
+          }
+        ],
+        "invoice.lines.0.qty": 12,
+        "invoice.lines.0.price": "5200.00",
+        "invoice.lines.0.line_total": "62400.00",
+        "invoice.total": "62400.00",
+        "invoice.vat_amount": "10400.00"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "differences",
+        "decision_status": "pending",
+        "must_have": [
+          "RECEIPT_QTY_SHORT",
+          "ORDER_QTY_EXCEEDED"
+        ],
+        "must_not_have": [
+          "PRICE_MISMATCH",
+          "RECEIPT_MISSING"
+        ],
+        "amounts": {
+          "price_delta": "0.00",
+          "quantity_delta": "10400.00",
+          "total_delta": "10400.00"
+        },
+        "accept_allowed": false
+      }
+    },
+    {
+      "id": "R07",
+      "mode": "three_way",
+      "title": "Частичная поставка и счёт только на полученную часть",
+      "patch": {
+        "receipts": [
+          {
+            "receipt_id": "r1",
+            "received_at": "2026-03-10T09:00:00Z",
+            "lines": [
+              {
+                "receipt_line_id": "r1l1",
+                "order_line_id": "o1",
+                "qty": 6
+              }
+            ]
+          }
+        ],
+        "invoice.lines.0.qty": 6,
+        "invoice.lines.0.price": "5200.00",
+        "invoice.lines.0.line_total": "31200.00",
+        "invoice.total": "31200.00",
+        "invoice.vat_amount": "5200.00"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "matched",
+        "decision_status": "pending",
+        "must_have": [],
+        "must_not_have": [
+          "PRICE_MISMATCH",
+          "ORDER_QTY_MISMATCH",
+          "RECEIPT_QTY_SHORT",
+          "ORDER_QTY_EXCEEDED",
+          "RECEIPT_MISSING"
+        ],
+        "amounts": {
+          "price_delta": "0.00",
+          "quantity_delta": "0.00",
+          "total_delta": "0.00"
+        }
+      }
+    },
+    {
+      "id": "R08",
+      "mode": "three_way",
+      "title": "Шесть уже распределены, новый счёт ровно на остаток",
+      "patch": {
+        "receipts": [
+          {
+            "receipt_id": "r1",
+            "received_at": "2026-03-10T09:00:00Z",
+            "lines": [
+              {
+                "receipt_line_id": "r1l1",
+                "order_line_id": "o1",
+                "qty": 10
+              }
+            ]
+          }
+        ],
+        "allocations": [
+          {
+            "allocation_id": "a1",
+            "invoice_line_id": "prev_i1",
+            "order_line_id": "o1",
+            "receipt_line_id": "r1l1",
+            "qty": 6
+          }
+        ],
+        "invoice.lines.0.qty": 4,
+        "invoice.lines.0.price": "5200.00",
+        "invoice.lines.0.line_total": "20800.00",
+        "invoice.total": "20800.00",
+        "invoice.vat_amount": "3466.67"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "matched",
+        "decision_status": "pending",
+        "must_have": [],
+        "must_not_have": [
+          "PRICE_MISMATCH",
+          "ORDER_QTY_MISMATCH",
+          "RECEIPT_QTY_SHORT",
+          "ORDER_QTY_EXCEEDED",
+          "RECEIPT_MISSING"
+        ],
+        "amounts": {
+          "price_delta": "0.00",
+          "quantity_delta": "0.00",
+          "total_delta": "0.00"
+        }
+      }
+    },
+    {
+      "id": "R09",
+      "mode": "three_way",
+      "title": "Шесть уже распределены, новый счёт на пять при остатке четыре",
+      "patch": {
+        "receipts": [
+          {
+            "receipt_id": "r1",
+            "received_at": "2026-03-10T09:00:00Z",
+            "lines": [
+              {
+                "receipt_line_id": "r1l1",
+                "order_line_id": "o1",
+                "qty": 10
+              }
+            ]
+          }
+        ],
+        "allocations": [
+          {
+            "allocation_id": "a1",
+            "invoice_line_id": "prev_i1",
+            "order_line_id": "o1",
+            "receipt_line_id": "r1l1",
+            "qty": 6
+          }
+        ],
+        "invoice.lines.0.qty": 5,
+        "invoice.lines.0.price": "5200.00",
+        "invoice.lines.0.line_total": "26000.00",
+        "invoice.total": "26000.00",
+        "invoice.vat_amount": "4333.33"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "differences",
+        "decision_status": "pending",
+        "must_have": [
+          "RECEIPT_QTY_SHORT",
+          "ORDER_QTY_EXCEEDED"
+        ],
+        "must_not_have": [
+          "PRICE_MISMATCH",
+          "RECEIPT_MISSING"
+        ],
+        "amounts": {
+          "price_delta": "0.00",
+          "quantity_delta": "5200.00",
+          "total_delta": "5200.00"
+        },
+        "accept_allowed": false
+      }
+    },
+    {
+      "id": "R10",
+      "mode": "three_way",
+      "title": "Часть принятой партии возвращена до согласования",
+      "patch": {
+        "receipts": [
+          {
+            "receipt_id": "r1",
+            "received_at": "2026-03-10T09:00:00Z",
+            "lines": [
+              {
+                "receipt_line_id": "r1l1",
+                "order_line_id": "o1",
+                "qty": 10
+              }
+            ]
+          }
+        ],
+        "returns": [
+          {
+            "return_id": "ret1",
+            "receipt_line_id": "r1l1",
+            "qty": 2
+          }
+        ]
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "differences",
+        "decision_status": "pending",
+        "must_have": [
+          "RECEIPT_QTY_SHORT"
+        ],
+        "must_not_have": [
+          "PRICE_MISMATCH",
+          "RECEIPT_MISSING",
+          "ORDER_QTY_EXCEEDED"
+        ],
+        "amounts": {
+          "price_delta": "0.00",
+          "quantity_delta": "10400.00",
+          "total_delta": "10400.00"
+        },
+        "accept_allowed": false
+      }
+    },
+    {
+      "id": "R11",
+      "mode": "three_way",
+      "title": "Возврат затрагивает уже распределённое количество",
+      "patch": {
+        "receipts": [
+          {
+            "receipt_id": "r1",
+            "received_at": "2026-03-10T09:00:00Z",
+            "lines": [
+              {
+                "receipt_line_id": "r1l1",
+                "order_line_id": "o1",
+                "qty": 6
+              }
+            ]
+          }
+        ],
+        "allocations": [
+          {
+            "allocation_id": "a1",
+            "invoice_line_id": "prev_i1",
+            "order_line_id": "o1",
+            "receipt_line_id": "r1l1",
+            "qty": 6
+          }
+        ],
+        "returns": [
+          {
+            "return_id": "ret1",
+            "receipt_line_id": "r1l1",
+            "qty": 2
+          }
+        ],
+        "invoice.lines.0.qty": 4,
+        "invoice.lines.0.price": "5200.00",
+        "invoice.lines.0.line_total": "20800.00",
+        "invoice.total": "20800.00",
+        "invoice.vat_amount": "3466.67"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "blocked",
+        "decision_status": "pending",
+        "must_have": [
+          "RETURN_CONFLICT"
+        ],
+        "must_not_have": [],
+        "amounts": null,
+        "accept_allowed": false
+      }
+    },
+    {
+      "id": "R12",
+      "mode": "three_way",
+      "title": "Предоплата в режиме проверки по фактической приёмке",
+      "patch": {
+        "receipts": [
+          {
+            "receipt_id": "r1",
+            "received_at": "2026-03-10T09:00:00Z",
+            "lines": [
+              {
+                "receipt_line_id": "r1l1",
+                "order_line_id": "o1",
+                "qty": 10
+              }
+            ]
+          }
+        ],
+        "order.payment_basis": "prepaid"
+      },
+      "actions": [],
+      "expect": {
+        "check_status": "blocked",
+        "decision_status": "pending",
+        "must_have": [
+          "UNSUPPORTED_TERMS"
+        ],
+        "must_not_have": [
+          "RECEIPT_QTY_SHORT",
+          "ORDER_QTY_EXCEEDED"
+        ],
+        "amounts": null,
+        "accept_allowed": false
+      }
+    },
+    {
+      "id": "R13",
+      "mode": "three_way",
+      "title": "Две партии в обратном порядке. Согласовать 8 единиц один раз",
+      "patch": {
+        "receipts": [
+          {
+            "receipt_id": "r2",
+            "received_at": "2026-03-10T10:00:00Z",
+            "lines": [
+              {
+                "receipt_line_id": "r2l1",
+                "order_line_id": "o1",
+                "qty": 5
+              }
+            ]
+          },
+          {
+            "receipt_id": "r1",
+            "received_at": "2026-03-10T09:00:00Z",
+            "lines": [
+              {
+                "receipt_line_id": "r1l1",
+                "order_line_id": "o1",
+                "qty": 5
+              }
+            ]
+          }
+        ],
+        "invoice.lines.0.qty": 8,
+        "invoice.lines.0.price": "5200.00",
+        "invoice.lines.0.line_total": "41600.00",
+        "invoice.total": "41600.00",
+        "invoice.vat_amount": "6933.33"
+      },
+      "actions": [
+        {
+          "op": "accept",
+          "reason": "Товар проверен.",
+          "key": "K1"
+        },
+        {
+          "op": "accept",
+          "reason": "Товар проверен.",
+          "key": "K1"
+        }
+      ],
+      "expect": {
+        "check_status": "matched",
+        "decision_status": "accepted",
+        "must_have": [],
+        "must_not_have": [
+          "PRICE_MISMATCH",
+          "ORDER_QTY_MISMATCH",
+          "RECEIPT_QTY_SHORT",
+          "ORDER_QTY_EXCEEDED"
+        ],
+        "amounts": {
+          "price_delta": "0.00",
+          "quantity_delta": "0.00",
+          "total_delta": "0.00"
+        },
+        "new_allocations": {
+          "r1l1": 5,
+          "r2l1": 3
+        }
+      }
+    },
+    {
+      "id": "R14",
+      "mode": "three_way",
+      "title": "После просмотра плана другой счёт занял две единицы. Старая попытка принятия отклонена",
+      "patch": {
+        "receipts": [
+          {
+            "receipt_id": "r1",
+            "received_at": "2026-03-10T09:00:00Z",
+            "lines": [
+              {
+                "receipt_line_id": "r1l1",
+                "order_line_id": "o1",
+                "qty": 10
+              }
+            ]
+          }
+        ]
+      },
+      "actions": [
+        {
+          "op": "prepare_accept"
+        },
+        {
+          "op": "concurrent_accept",
+          "allocation": {
+            "allocation_id": "a1",
+            "invoice_line_id": "prev_i1",
+            "order_line_id": "o1",
+            "receipt_line_id": "r1l1",
+            "qty": 2
+          }
+        },
+        {
+          "op": "commit_accept",
+          "key": "stale",
+          "reason": "Подтверждена проверенная поставка."
+        }
+      ],
+      "expect": {
+        "check_status": "matched",
+        "decision_status": "pending",
+        "must_have": [],
+        "must_not_have": [
+          "PRICE_MISMATCH",
+          "ORDER_QTY_MISMATCH",
+          "RECEIPT_QTY_SHORT",
+          "ORDER_QTY_EXCEEDED"
+        ],
+        "amounts": {
+          "price_delta": "0.00",
+          "quantity_delta": "0.00",
+          "total_delta": "0.00"
+        },
+        "new_allocations": {},
+        "action_error": {
+          "http": 409,
+          "code": "STALE_ALLOCATION"
+        }
+      }
+    }
+  ]
+}

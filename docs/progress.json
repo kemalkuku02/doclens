@@ -8,7 +8,11 @@
     "evidence": "docs/quality/tasks/DL-02.md"
   },
   "DL-03": {
-    "state": "IN_PROGRESS",
-    "next": "Проверить изоляцию ответов в адаптере"
+    "evidence": "docs/quality/tasks/DL-03.md",
+    "state": "DONE"
+  },
+  "DL-04": {
+    "next": "Выполнить CPU-пробу OCR",
+    "state": "IN_PROGRESS"
   }
 }
