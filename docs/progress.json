@@ -1,0 +1,10 @@
+{
+  "DL-01": {
+    "state": "DONE",
+    "evidence": "docs/quality/tasks/DL-01.md"
+  },
+  "DL-02": {
+    "state": "IN_PROGRESS",
+    "next": "Проверить live без БД и профили"
+  }
+}
