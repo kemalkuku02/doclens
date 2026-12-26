@@ -24,7 +24,11 @@
     "evidence": "docs/quality/tasks/DL-06.md"
   },
   "DL-07": {
+    "state": "DONE",
+    "evidence": "docs/quality/tasks/DL-07.md"
+  },
+  "DL-08": {
     "state": "IN_PROGRESS",
-    "next": "Проверить обязательные значения и арифметику счёта независимо от заказа."
+    "next": "Сопоставить строки заказа и проверить компенсирующие отклонения."
   }
 }

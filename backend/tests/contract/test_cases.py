@@ -20,7 +20,14 @@ def test_isolated(case):
     data = to_snapshot_input(case)
     assert set(data) == {"input", "mode"}
     assert data["mode"] == ("two_way" if case.id.startswith("T") else "three_way")
-    assert data["input"] == case.input
+    from copy import deepcopy
+
+    copy = deepcopy(data["input"])
+    for key in ("order", "invoice"):
+        if copy.get(key) is not None:
+            assert copy[key]["vat_total"] == case.input[key]["vat_amount"]
+            copy[key]["vat_amount"] = copy[key].pop("vat_total")
+    assert copy == case.input
     data["input"]["invoice"].clear()
     assert case.input["invoice"]
 

@@ -20,4 +20,8 @@ def load_cases() -> list[Case]:
 
 
 def to_snapshot_input(case: Case) -> dict[str, Any]:
-    return {"mode": case.mode, "input": deepcopy(case.input)}
+    data = deepcopy(case.input)
+    for name in ("order", "invoice"):
+        if data.get(name) is not None:
+            data[name]["vat_total"] = data[name].pop("vat_amount", None)
+    return {"mode": case.mode, "input": data}
