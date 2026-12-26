@@ -56,7 +56,11 @@
     "evidence": "docs/quality/tasks/DL-14.md"
   },
   "DL-15": {
+    "state": "DONE",
+    "evidence": "docs/quality/tasks/DL-15.md"
+  },
+  "DL-16": {
     "state": "IN_PROGRESS",
-    "next": "Разделить подтверждение чтения и исправление значения, сохраняя исходные данные и аудит."
+    "next": "Построить отчёты JSON и XLSX по одному сохранённому снимку. Зафиксировать OpenAPI и типы клиента."
   }
 }

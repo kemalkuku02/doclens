@@ -83,7 +83,9 @@ def actions(view: Data) -> list[str]:
         return ["export"]
     if view["check"]["freshness"] == "stale":
         return ["link_order", "export"]
-    return ["link_order", "recheck", "export"]
+    if view["check"]["decision_status"] == "accepted":
+        return ["export"]
+    return ["link_order", "recheck", "export", "confirm_field", "correct_field"]
 
 
 def calculate(u: UnitOfWork, view: Data, *, as_of: datetime | None = None) -> Data:
@@ -123,6 +125,7 @@ def calculate(u: UnitOfWork, view: Data, *, as_of: datetime | None = None) -> Da
         return view
     result = reconcile(Snapshot.from_input(mode, {**inputs, "as_of": at}), policy)
     check = result.to_dict()
+    check["verification"] = {f["path"]: f["verification"] for f in fields}
     describe_findings(check, fields)
     check.update(
         id=str(uuid4()),
