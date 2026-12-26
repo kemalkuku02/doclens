@@ -1,9 +1,13 @@
-# DocLens · 26.12.2026 · codex/doclens
+# DocLens · 2026-12-26 · codex/doclens
 
-Завершено по DL-03 включительно. Отчёт и результаты — [DL-03](quality/tasks/DL-03.md).
+На базе f0af1d1 завершены DL-01–04. [Отчёт DL-04](quality/tasks/DL-04.md). Все проверки и история контрактов хранятся в docs/quality/tasks.
 
-В backend uv run --frozen pytest -q tests/contract/test_cases.py — 48/48, uv run --frozen pytest -q — 50/50 без пропусков. T05 отделяет 5700.00 от подтверждения и 5000.00. Проверка структуры 31 T и 14 R ещё не доказывает правильность расчётов.
+Целевая проверка 4/4. uv run --frozen --group cpu-ocr pytest -q в backend — 54/54 без пропусков. Ruff, mypy и два теста doctor прошли. python scripts/prepare_models.py --compare --offline подтвердил три контрольные суммы. В сравнении 12/12 цен на каждой конфигурации.
 
-DL-04 · Выполнить CPU-пробу OCR
+Только синтетика, одна рабочая станция Windows. На скане есть ошибки в неценовых полях. Поворот и выделение в интерфейсе будут проверены отдельно. Этап ранжирования ML не начат.
 
-Следующая команда — `python tools/plan.py show DL-04`.
+## DL-05 · Чистая база, изолированный тестовый профиль и CI
+
+Проверить миграцию и откат на PostgreSQL.
+
+Следующая команда — `python tools/plan.py show DL-05`.

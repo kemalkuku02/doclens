@@ -12,7 +12,11 @@
     "state": "DONE"
   },
   "DL-04": {
-    "next": "Выполнить CPU-пробу OCR",
-    "state": "IN_PROGRESS"
+    "state": "DONE",
+    "evidence": "docs/quality/tasks/DL-04.md"
+  },
+  "DL-05": {
+    "state": "IN_PROGRESS",
+    "next": "Проверить миграцию и откат на PostgreSQL."
   }
 }

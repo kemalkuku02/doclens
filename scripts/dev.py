@@ -53,8 +53,13 @@ def doctor():
         port(8171),
         Check(
             "OCR",
-            any(weights.glob("**/*.traineddata"))
-            or any(weights.glob("**/*.pdiparams")),
+            all(
+                (weights / name).is_file()
+                for name in (
+                    "PP-OCRv6_det_small.onnx",
+                    "cyrillic_PP-OCRv5_rec_mobile.onnx",
+                )
+            ),
             "var/weights, проверка наличия файлов",
         ),
     ]
