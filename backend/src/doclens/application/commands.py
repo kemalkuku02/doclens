@@ -156,3 +156,20 @@ def register_source(u: UnitOfWork, kind: str, blob_id: UUID, filename: str) -> U
         version=version,
     )
     return version
+
+
+def change_invoice(
+    db: Database,
+    command: Command,
+    invoice_id: UUID,
+    operation: str,
+    payload: Data,
+    apply: Callable[[UnitOfWork, Data], Data],
+) -> Data:
+    from doclens.application.queries import get_invoice
+
+    def execute(u: UnitOfWork) -> Data:
+        view = get_invoice(u, invoice_id, command=command)
+        return apply(u, view)
+
+    return transact(db, command, operation, [invoice_id, payload], execute)

@@ -10,6 +10,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from doclens.application.errors import Problem
 from doclens.extraction.models import checked_models
+from doclens.jobs.handlers import process_invoice
 from doclens.jobs.leases import JobQueue, Lease
 from doclens.settings import Settings
 from doclens.storage.db import Database
@@ -62,7 +63,7 @@ def run() -> None:
             if time.monotonic() >= heartbeat:
                 db.heartbeat(owner, ocr=checked_models() is not None)
                 heartbeat = time.monotonic() + 25
-            if not run_once(db, owner=owner, handler=None):
+            if not run_once(db, owner=owner, handler=process_invoice):
                 time.sleep(0.8)
         except (SQLAlchemyError, OSError):
             log.warning("worker_dependency_unavailable")

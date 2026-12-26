@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +17,7 @@ def parse_file(
     operation: str,
     *,
     timeout: int = 90,
+    save_preview: Callable[[Path], str] | None = None,
     options: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     env = {
@@ -74,4 +76,18 @@ def parse_file(
             raise Problem(
                 503, "INVALID_RESULT", "Не удалось проверить результат разбора"
             )
-        return dict(result["data"])
+        data = dict(result["data"])
+        if save_preview:
+            for index, page in enumerate(data["pages"], 1):
+                preview = Path(work) / f"page-{index}.png"
+                if (
+                    index > 20
+                    or index != page["page_no"]
+                    or preview.is_symlink()
+                    or not preview.is_file()
+                ):
+                    raise Problem(
+                        503, "INVALID_RESULT", "Отсутствует страница просмотра"
+                    )
+                page["preview_blob_id"] = save_preview(preview)
+        return data

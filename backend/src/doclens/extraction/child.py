@@ -13,7 +13,7 @@ def limit_resources() -> None:
 
         for key, limit in (
             (resource.RLIMIT_AS, 2048 * 1024**2),
-            (resource.RLIMIT_FSIZE, 64 * 1024**2),
+            (resource.RLIMIT_FSIZE, 80 * 1024**2),
             (resource.RLIMIT_CPU, 900),
             (resource.RLIMIT_NOFILE, 128),
             (resource.RLIMIT_CORE, 0),
@@ -40,6 +40,12 @@ def perform(action: str, source: Path, options: dict[str, Any]) -> dict[str, Any
 
     if action == "inspect":
         return asdict(inspect_document(source, options["kind"]))
+    if action == "extract":
+        from doclens.extraction import ExtractionConfig, extract_document
+
+        return extract_document(
+            source, ExtractionConfig(**options, preview_dir=Path.cwd())
+        ).to_dict()
     if action == "order":
         from doclens.adapters.orders_xlsx import read_order
 

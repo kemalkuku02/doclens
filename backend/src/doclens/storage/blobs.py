@@ -123,7 +123,40 @@ class BlobStore:
             key = uuid4()
             final = self.root / str(key)
             os.replace(stage, final)
-        sha = digest.hexdigest()
+        return self._persist(key, digest.hexdigest(), size, info.media_type, info.pages)
+
+    def put_preview(self, path: Path) -> str:
+        # Only worker-rendered pages, held in its private temporary directory.
+        size = path.stat().st_size
+        if not 33 <= size <= 80 * 1024**2:
+            raise limit("Страница превышает лимит просмотра")
+        self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if self.root.is_symlink() or path.is_symlink():
+            raise invalid()
+        key = uuid4()
+        digest = hashlib.sha256()
+        with (
+            path.open("rb") as stream,
+            NamedTemporaryFile(
+                dir=self.root, suffix=".part", delete_on_close=False
+            ) as out,
+        ):
+            if stream.read(8) != bytes.fromhex("89504e470d0a1a0a"):
+                raise invalid()
+            stream.seek(0)
+            while chunk := stream.read(65536):
+                out.write(chunk)
+                digest.update(chunk)
+            out.flush()
+            os.fsync(out.fileno())
+            out.close()
+            os.replace(out.name, self.root / str(key))
+        return str(self._persist(key, digest.hexdigest(), size, "image/png", 1).id)
+
+    def _persist(
+        self, key: UUID, sha: str, size: int, media_type: str, pages: int
+    ) -> BlobRef:
+        final = self.root / str(key)
         ws = self.db.workspace_id
         with self.db.open_uow(ws) as u:
             row = u.one(
@@ -133,7 +166,7 @@ class BlobStore:
                  RETURNING id,storage_key""",
                 key=key,
                 sha=sha,
-                mime=info.media_type,
+                mime=media_type,
                 size=size,
             )
         current = BlobRef(
@@ -142,8 +175,8 @@ class BlobStore:
             self.root / str(row["storage_key"]),
             sha,
             size,
-            info.media_type,
-            info.pages,
+            media_type,
+            pages,
         )
         if row["storage_key"] != key:
             current.verify()

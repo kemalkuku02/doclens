@@ -1,0 +1,195 @@
+"""Read the same saved result for review, evidence, and reports."""
+
+from datetime import date
+from uuid import UUID
+
+from doclens.application.checks import actions
+from doclens.application.commands import Command, Data
+from doclens.application.errors import Problem, missing
+from doclens.storage.blobs import BlobRef, BlobStore
+from doclens.storage.db import Database, UnitOfWork
+
+
+def get_invoice(
+    u: UnitOfWork, invoice_id: UUID, *, command: Command | None = None
+) -> Data:
+    if command:
+        # Wait before the join so a contender reads the committed check, too.
+        locked = u.find(
+            "SELECT revision FROM invoices WHERE workspace_id=:ws AND id=:id FOR UPDATE",
+            id=invoice_id,
+        )
+        if not locked:
+            raise missing()
+        command.check(locked["revision"])
+    row = u.find(
+        """SELECT i.*,j.status AS processing_status,j.error_code,d.original_filename,c.snapshot,
+              o.current_version_id AS current_order
+        FROM invoices i JOIN jobs j ON j.workspace_id=i.workspace_id AND j.id=i.job_id
+        JOIN document_versions d ON d.workspace_id=i.workspace_id AND d.id=i.document_version_id
+        LEFT JOIN checks c ON c.workspace_id=i.workspace_id AND c.id=i.current_check_id
+        LEFT JOIN order_versions v ON v.workspace_id=i.workspace_id AND v.id=i.order_version_id
+        LEFT JOIN orders o ON o.workspace_id=i.workspace_id AND o.id=v.order_id
+        WHERE i.workspace_id=:ws AND i.id=:id""",
+        id=invoice_id,
+    )
+    if row is None:
+        raise missing()
+    if command and (row["processing_status"] != "ready" or not row["snapshot"]):
+        raise Problem(409, "NOT_READY", "Дождитесь завершения обработки")
+    if row["snapshot"]:
+        view = dict(row["snapshot"])
+        if row["order_version_id"] != row["current_order"]:
+            view["check"]["freshness"] = "stale"
+            view["check"]["accept_allowed"] = False
+        view["allowed_actions"] = actions(view)
+        return view
+    return {
+        "invoice_id": str(invoice_id),
+        "job_id": str(row["job_id"]),
+        "document_version_id": str(row["document_version_id"]),
+        "revision": row["revision"],
+        "processing_status": row["processing_status"],
+        "error_code": row["error_code"],
+        "filename": row["original_filename"],
+        "check": None,
+        "fields": [],
+        "pages": [],
+        "invoice": None,
+        "order": None,
+        "diagnostics": [],
+        "allowed_actions": [],
+    }
+
+
+def get_check(u: UnitOfWork, check_id: UUID) -> Data:
+    row = u.find(
+        """SELECT c.snapshot,i.current_check_id,i.id,c.order_version_id,o.current_version_id
+        FROM checks c JOIN invoices i ON i.workspace_id=c.workspace_id AND i.id=c.invoice_id
+        LEFT JOIN order_versions v ON v.workspace_id=c.workspace_id AND v.id=c.order_version_id
+        LEFT JOIN orders o ON o.workspace_id=c.workspace_id AND o.id=v.order_id
+        WHERE c.workspace_id=:ws AND c.id=:id""",
+        id=check_id,
+    )
+    if row is None:
+        raise missing()
+    view = dict(row["snapshot"])
+    if row["current_check_id"] != check_id:
+        view["check"].update(freshness="superseded", accept_allowed=False)
+    elif row["order_version_id"] != row["current_version_id"]:
+        view["check"].update(freshness="stale", accept_allowed=False)
+    view["allowed_actions"] = actions(view)
+    return view
+
+
+def history(u: UnitOfWork, invoice_id: UUID) -> Data:
+    if not u.scalar(
+        "SELECT true FROM invoices WHERE workspace_id=:ws AND id=:id", id=invoice_id
+    ):
+        raise missing()
+    rows = u.rows(
+        """SELECT a.id,a.command,a.before_ref,a.after_ref,a.reason,a.details,a.created_at,a.actor,
+        p.login FROM audit_events a LEFT JOIN users p ON p.workspace_id=a.workspace_id AND p.id=a.actor
+        WHERE a.workspace_id=:ws AND a.object_id=:id ORDER BY a.created_at DESC,a.id DESC""",
+        id=invoice_id,
+    )
+    return {"items": rows}
+
+
+def get_file(
+    db: Database, ws: UUID, invoice_id: UUID, version: UUID, page: int | None = None
+) -> BlobRef:
+    with db.open_uow(ws) as u:
+        if page is None:
+            blob = u.scalar(
+                """SELECT d.blob_id FROM invoices i JOIN document_versions d
+                ON d.workspace_id=i.workspace_id AND d.id=i.document_version_id
+                WHERE i.workspace_id=:ws AND i.id=:id AND d.id=:v""",
+                id=invoice_id,
+                v=version,
+            )
+        else:
+            blob = u.scalar(
+                """SELECT p.preview_blob_id FROM extraction_runs r JOIN pages p
+                ON p.workspace_id=r.workspace_id AND p.run_id=r.id
+                WHERE r.workspace_id=:ws AND r.invoice_id=:id AND r.document_version_id=:v
+                AND p.page_no=:n ORDER BY r.created_at DESC LIMIT 1""",
+                id=invoice_id,
+                v=version,
+                n=page,
+            )
+    if not blob:
+        raise missing()
+    ref = BlobStore(db).get(ws, blob)
+    ref.verify()
+    return ref
+
+
+def suppliers(u: UnitOfWork) -> Data:
+    return {
+        "items": u.rows("""SELECT id,external_id,inn,name FROM suppliers WHERE workspace_id=:ws
+          AND verified_at IS NOT NULL ORDER BY name,id""")
+    }
+
+
+def list_invoices(
+    u: UnitOfWork,
+    *,
+    cursor: UUID | None,
+    limit: int,
+    supplier_id: UUID | None,
+    status: str | None,
+    since: date | None,
+    until: date | None,
+    question: str | None,
+    q: str = "",
+) -> Data:
+    filters = ["i.workspace_id=:ws"]
+    params: Data = {"n": limit + 1}
+    for name, value, condition in [
+        ("supplier", supplier_id, "i.supplier_id=:supplier"),
+        (
+            "status",
+            status,
+            "(:status IN (j.status,c.status,c.snapshot->'check'->>'decision_status'))",
+        ),
+        ("since", since, "i.invoice_date>=:since"),
+        ("until", until, "i.invoice_date<=:until"),
+        (
+            "question",
+            question,
+            "EXISTS(SELECT FROM findings f WHERE f.workspace_id=i.workspace_id AND f.check_id=c.id AND f.code=:question)",
+        ),
+        (
+            "cursor",
+            cursor,
+            "(i.created_at,i.id)<(SELECT created_at,id FROM invoices WHERE workspace_id=:ws AND id=:cursor)",
+        ),
+        (
+            "q",
+            q,
+            "strpos(lower(concat_ws(' ',d.original_filename,i.number,c.snapshot->'invoice'->>'supplier_name')),lower(:q))>0",
+        ),
+    ]:
+        if value:
+            filters.append(condition)
+            params[name] = value
+    rows = u.rows(
+        """SELECT i.id AS invoice_id,i.created_at,i.revision,i.number,i.invoice_date,i.supplier_id,
+        i.currency,i.total::text AS total,i.job_id,j.status AS processing_status,j.error_code,j.page_count,j.page_no,
+        c.snapshot->'invoice'->>'supplier_name' AS supplier_name,d.original_filename AS filename,c.id AS check_id,
+        c.status AS check_status,c.snapshot->'check'->>'decision_status' AS decision_status,
+        c.snapshot->'check'->'amounts'->>'total_delta' AS total_delta,c.mode,
+        jsonb_array_length(c.snapshot->'check'->'findings') AS finding_count
+        FROM invoices i JOIN jobs j ON j.workspace_id=i.workspace_id AND j.id=i.job_id
+        JOIN document_versions d ON d.workspace_id=i.workspace_id AND d.id=i.document_version_id
+        LEFT JOIN checks c ON c.workspace_id=i.workspace_id AND c.id=i.current_check_id
+        WHERE """
+        + " AND ".join(filters)
+        + " ORDER BY i.created_at DESC,i.id DESC LIMIT :n",
+        **params,
+    )
+    return {
+        "items": rows[:limit],
+        "next_cursor": rows[limit - 1]["invoice_id"] if len(rows) > limit else None,
+    }

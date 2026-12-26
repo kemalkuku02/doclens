@@ -16,6 +16,7 @@ class ExtractionConfig:
     version_id: str
     dpi: int = 200
     enable_ocr: bool = False
+    preview_dir: Path | None = None
 
 
 @dataclass(frozen=True)
@@ -51,6 +52,12 @@ def extract_document(source: Path, config: ExtractionConfig) -> Extraction:
     for page_no in range(1, info.pages + 1):
         frame = render_page(source, page_no, config.dpi)
         try:
+            if config.preview_dir:
+                frame.image.save(
+                    config.preview_dir / f"page-{page_no}.png",
+                    format="PNG",
+                    compress_level=2,
+                )
             words = extract_words(frame)
             if not words:
                 diagnostics.append(
