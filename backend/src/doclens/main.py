@@ -4,6 +4,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Response
 
 from doclens import __version__
+from doclens.http.access import LocalOnly
+from doclens.http.errors import register_errors
+from doclens.http.routes import sessions
 from doclens.settings import Settings
 from doclens.storage.db import Database
 
@@ -25,6 +28,9 @@ def create_app(settings: Settings) -> FastAPI:
         redoc_url=None,
         lifespan=lifespan,
     )
+    app.add_middleware(LocalOnly)
+    register_errors(app)
+    app.include_router(sessions.router)
     app.state.settings = settings
     app.state.db = db
 

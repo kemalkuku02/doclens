@@ -1,0 +1,50 @@
+from fastapi import APIRouter, Request, Response
+from pydantic import BaseModel, ConfigDict, Field
+
+from doclens.application.sessions import csrf, enter, revoke
+from doclens.http.access import DB, Current, cookie_name, request_id
+
+router = APIRouter(prefix="/api/v1", tags=["session"])
+
+
+class Login(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    code: str | None = Field(default=None, max_length=128)
+
+
+@router.get("/profile")
+def profile(db: DB) -> dict[str, str]:
+    return {"profile": db.settings.profile}
+
+
+@router.post("/sessions", status_code=201)
+def login(data: Login, db: DB, request: Request, response: Response) -> dict[str, str]:
+    token = enter(db, data.code)
+    response.set_cookie(
+        cookie_name(db),
+        token,
+        httponly=True,
+        samesite="strict",
+        secure=request.url.scheme == "https",
+        max_age=28800,
+        path="/api/v1",
+    )
+    return {"csrf": csrf(token)}
+
+
+@router.get("/me")
+def me(actor: Current, db: DB, request: Request) -> dict[str, str]:
+    return {
+        "id": str(actor.user_id),
+        "login": actor.login,
+        "role": actor.role,
+        "profile": db.settings.profile,
+        "csrf": csrf(request.cookies[cookie_name(db)]),
+    }
+
+
+@router.delete("/sessions/current", status_code=204)
+def logout(actor: Current, db: DB, request: Request, response: Response) -> None:
+    with db.open_uow(actor.workspace_id) as u:
+        revoke(u, actor, request_id(request))
+    response.delete_cookie(cookie_name(db), path="/api/v1")

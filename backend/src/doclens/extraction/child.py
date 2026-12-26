@@ -1,0 +1,68 @@
+"""Private child entry point. Receives a single trusted local staging path."""
+
+import json
+import sys
+from dataclasses import asdict
+from pathlib import Path
+from typing import Any
+
+
+def limit_resources() -> None:
+    if sys.platform == "linux":
+        import resource
+
+        for key, limit in (
+            (resource.RLIMIT_AS, 2048 * 1024**2),
+            (resource.RLIMIT_FSIZE, 64 * 1024**2),
+            (resource.RLIMIT_CPU, 900),
+            (resource.RLIMIT_NOFILE, 128),
+            (resource.RLIMIT_CORE, 0),
+        ):
+            resource.setrlimit(key, (limit, limit))
+
+    def audit(event: str, args: tuple[Any, ...]) -> None:
+        if event.startswith(
+            (
+                "socket.connect",
+                "socket.bind",
+                "socket.getaddrinfo",
+                "subprocess.Popen",
+                "os.system",
+            )
+        ):
+            raise PermissionError("External operation disabled")
+
+    sys.addaudithook(audit)
+
+
+def perform(action: str, source: Path, options: dict[str, Any]) -> dict[str, Any]:
+    from doclens.extraction.ingest import inspect_document
+
+    if action == "inspect":
+        return asdict(inspect_document(source, options["kind"]))
+    raise ValueError("Invalid operation")
+
+
+def main() -> None:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    limit_resources()
+    from doclens.application.errors import Problem
+
+    try:
+        result = {"data": perform(sys.argv[1], Path(sys.argv[2]), json.load(sys.stdin))}
+    except Problem as exc:
+        result = {
+            "error": {
+                "status": exc.status,
+                "code": exc.code,
+                "message": exc.message,
+                "details": exc.details,
+            }
+        }
+    Path("reply.json").write_text(
+        json.dumps(result, ensure_ascii=False, allow_nan=False), encoding="utf-8"
+    )
+
+
+if __name__ == "__main__":
+    main()

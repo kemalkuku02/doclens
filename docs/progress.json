@@ -32,7 +32,11 @@
     "evidence": "docs/quality/tasks/DL-08.md"
   },
   "DL-09": {
+    "state": "DONE",
+    "evidence": "docs/quality/tasks/DL-09.md"
+  },
+  "DL-10": {
     "state": "IN_PROGRESS",
-    "next": "Проверить ограничение файлов и доступ к оригиналам."
+    "next": "Проверить заказ из шаблона и явный commit."
   }
 }
