@@ -40,6 +40,10 @@ def perform(action: str, source: Path, options: dict[str, Any]) -> dict[str, Any
 
     if action == "inspect":
         return asdict(inspect_document(source, options["kind"]))
+    if action == "order":
+        from doclens.adapters.orders_xlsx import read_order
+
+        return read_order(source)
     raise ValueError("Invalid operation")
 
 

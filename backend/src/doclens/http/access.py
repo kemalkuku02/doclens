@@ -8,6 +8,7 @@ from starlette.datastructures import Headers, MutableHeaders
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from doclens.application.commands import Command
 from doclens.application.errors import Problem
 from doclens.application.sessions import Actor, authenticate, csrf
 from doclens.storage.db import Database
@@ -109,3 +110,18 @@ class LocalOnly:
             )
             return
         await self.app(scope, receive, secured)
+
+
+def from_request(request: Request, actor: Current) -> Command:
+    tag = request.headers.get("if-match")
+    if tag is not None and not re.fullmatch(r'"[0-9]{1,18}"', tag):
+        raise Problem(422, "INVALID_ETAG", "Передайте версию в двойных кавычках")
+    return Command(
+        actor,
+        request.headers["idempotency-key"],
+        request_id(request),
+        int(tag[1:-1]) if tag else None,
+    )
+
+
+Mutation = Annotated[Command, Depends(from_request)]

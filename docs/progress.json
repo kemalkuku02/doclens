@@ -36,7 +36,11 @@
     "evidence": "docs/quality/tasks/DL-09.md"
   },
   "DL-10": {
+    "state": "DONE",
+    "evidence": "docs/quality/tasks/DL-10.md"
+  },
+  "DL-11": {
     "state": "IN_PROGRESS",
-    "next": "Проверить заказ из шаблона и явный commit."
+    "next": "Проверить конкурентную загрузку и переиздание просроченной аренды."
   }
 }

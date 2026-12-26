@@ -94,3 +94,14 @@ def empty_database(postgres, tmp_path):
 def database(empty_database):
     empty_database.migrate()
     return empty_database
+
+
+@pytest.fixture
+def client(database):
+    from tests.support.api import Client
+
+    client = Client(database)
+    try:
+        yield client
+    finally:
+        client.app.state.db.dispose()
