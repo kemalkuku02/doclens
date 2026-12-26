@@ -1,8 +1,26 @@
-from typing import Literal
+import os
+from pathlib import Path
+from typing import Literal, Self
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, SecretStr
 
 
 class Settings(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
     profile: Literal["local", "demo", "test"]
+    db_host: str = "db"
+    db_port: int = 5432
+    db_name: str | None = None
+    db_password: SecretStr | None = None
+    data_dir: Path = Path("/data")
+
+    @classmethod
+    def from_env(cls) -> Self:
+        return cls.model_validate(
+            {
+                "profile": os.getenv("DOCLENS_PROFILE", "local"),
+                "db_name": os.getenv("POSTGRES_DB"),
+                "db_password": os.getenv("POSTGRES_PASSWORD"),
+                "data_dir": os.getenv("DOCLENS_DATA", "/data"),
+            }
+        )

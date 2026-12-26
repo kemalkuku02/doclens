@@ -16,7 +16,11 @@
     "evidence": "docs/quality/tasks/DL-04.md"
   },
   "DL-05": {
+    "state": "DONE",
+    "evidence": "docs/quality/tasks/DL-05.md"
+  },
+  "DL-06": {
     "state": "IN_PROGRESS",
-    "next": "Проверить миграцию и откат на PostgreSQL."
+    "next": "Проверить копейки, нормализацию и границы количеств в DL-06."
   }
 }

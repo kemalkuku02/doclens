@@ -131,6 +131,10 @@ def stack(command, profile, run_id):
         compose("down")
     else:
         if command == "up":
+            compose("up", "--wait", "--no-build", "db")
+            compose(
+                "run", "--rm", "--no-deps", "api", "python", "-m", "doclens.storage.db"
+            )
             compose("up", "--wait", "--no-build")
         address = compose("port", "api", "8000", capture=True).strip()
         if not re.fullmatch(r"127\.0\.0\.1:\d+", address) or (

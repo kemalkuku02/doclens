@@ -1,22 +1,47 @@
-import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 
 from doclens import __version__
 from doclens.settings import Settings
+from doclens.storage.db import Database
 
 
 def create_app(settings: Settings) -> FastAPI:
-    app = FastAPI(title="DocLens", version=__version__, docs_url=None, redoc_url=None)
+    db = Database(settings)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        try:
+            yield
+        finally:
+            db.dispose()
+
+    app = FastAPI(
+        title="DocLens",
+        version=__version__,
+        docs_url=None,
+        redoc_url=None,
+        lifespan=lifespan,
+    )
     app.state.settings = settings
+    app.state.db = db
 
     @app.get("/api/v1/health/live")
     def live() -> dict[str, str]:
         return {"status": "ok", "version": __version__}
 
+    @app.get("/api/v1/health/ready")
+    def ready(response: Response) -> dict[str, bool]:
+        status = db.readiness()
+        if not all(
+            status[key] for key in ("database", "migrations", "worker", "volume")
+        ):
+            response.status_code = 503
+        return status
+
     return app
 
 
-app = create_app(
-    Settings.model_validate({"profile": os.getenv("DOCLENS_PROFILE", "local")})
-)
+app = create_app(Settings.from_env())

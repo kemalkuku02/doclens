@@ -1,13 +1,13 @@
 # DocLens · 2026-12-26 · codex/doclens
 
-На базе f0af1d1 завершены DL-01–04. [Отчёт DL-04](quality/tasks/DL-04.md). Все проверки и история контрактов хранятся в docs/quality/tasks.
+На базе 8efe1e4 завершены DL-01–05. [Отчёт DL-05](quality/tasks/DL-05.md). Все проверки и история контрактов хранятся в docs/quality/tasks.
 
-Целевая проверка 4/4. uv run --frozen --group cpu-ocr pytest -q в backend — 54/54 без пропусков. Ruff, mypy и два теста doctor прошли. python scripts/prepare_models.py --compare --offline подтвердил три контрольные суммы. В сравнении 12/12 цен на каждой конфигурации.
+Целевые тесты с подготовленной .venv — 4/4. python scripts/verify.py fast — doctor 2/2 и pytest 50/50, Ruff и mypy прошли. python scripts/verify.py integration — 4/4, без пропусков. Подтверждены повтор миграции, откат, FK, истечение heartbeat и HTTP 503. prepare, up, smoke и down --profile demo прошли.
 
-Только синтетика, одна рабочая станция Windows. На скане есть ошибки в неценовых полях. Поворот и выделение в интерфейсе будут проверены отдельно. Этап ранжирования ML не начат.
+Воркера пока нет, ready без него возвращает 503. В integration heartbeat записывается через реальный адаптер. Проверена локальная сборка на Docker Desktop. Выполнение удалённого CI отслеживается после push.
 
-## DL-05 · Чистая база, изолированный тестовый профиль и CI
+## DL-06 · Точная арифметика и нормализация
 
-Проверить миграцию и откат на PostgreSQL.
+Проверить копейки, нормализацию и границы количеств в DL-06.
 
-Следующая команда — `python tools/plan.py show DL-05`.
+Следующая команда — `python tools/plan.py show DL-06`.

@@ -5,6 +5,8 @@ WORKDIR /app
 COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --frozen --no-dev && mkdir /data && chown 10001:10001 /data
 ENV PATH="/app/.venv/bin:$PATH" PYTHONPATH=/app/src PYTHONDONTWRITEBYTECODE=1
+COPY backend/alembic.ini ./
+COPY backend/migrations migrations
 COPY backend/src src
 USER 10001:10001
 CMD ["uvicorn", "doclens.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
