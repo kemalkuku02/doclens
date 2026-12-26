@@ -1,10 +1,13 @@
+import os
 from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
 
 from openpyxl import Workbook
 
-SAMPLES = Path(__file__).resolve().parents[3] / "samples"
+ROOT = Path(__file__).resolve().parents[3]
+SAMPLES = ROOT / "samples" if (ROOT / "samples").is_dir() else ROOT / "var/examples"
+SAMPLES = Path(os.getenv("DOCLENS_TEST_INPUTS", SAMPLES))
 ORDER_HEADER = [
     "supplier_id",
     "supplier_name",

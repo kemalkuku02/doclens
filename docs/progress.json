@@ -44,7 +44,11 @@
     "evidence": "docs/quality/tasks/DL-11.md"
   },
   "DL-12": {
+    "state": "DONE",
+    "evidence": "docs/quality/tasks/DL-12.md"
+  },
+  "DL-13": {
     "state": "IN_PROGRESS",
-    "next": "Привязать слова к координатам растра исходного PDF."
+    "next": "Извлечь заголовок и строки из двух исходных PDF без доступа к ответам."
   }
 }

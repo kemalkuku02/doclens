@@ -128,7 +128,7 @@ def stack(command, profile, run_id):
     if command == "prepare":
         compose("build")
     elif command == "login":
-        compose("exec","-T","api","python","-m","doclens.cli","login")
+        compose("exec", "-T", "api", "python", "-m", "doclens.cli", "login")
     elif command == "down":
         compose("down")
     else:
@@ -153,7 +153,9 @@ def stack(command, profile, run_id):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["doctor", "prepare", "up", "down", "smoke","login"])
+    parser.add_argument(
+        "command", choices=["doctor", "prepare", "up", "down", "smoke", "login"]
+    )
     parser.add_argument("--profile", choices=["demo", "test", "local"])
     parser.add_argument("--run-id", default="")
     args = parser.parse_args()

@@ -1,10 +1,8 @@
 import re
 import socket
-from pathlib import Path
 
 from doclens.extraction.probe import probe
-
-SAMPLES = Path(__file__).resolve().parents[3] / "samples"
+from tests.support.assets import SAMPLES
 
 
 def test_cpu_probe(monkeypatch):
