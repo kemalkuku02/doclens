@@ -1,5 +1,9 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from doclens.extraction.field_parser import Fields
 
 from doclens.extraction.page_geometry import Box, GeometryError, Polygon, bounds
 from doclens.extraction.text_layer import Word
@@ -62,3 +66,15 @@ def evidence_for(words: Sequence[Word], version_id: str) -> tuple[EvidenceRef, .
                 polygon = corners(box)
         refs.append(EvidenceRef(version_id, first.page_no, box, polygon, first.engine))
     return tuple(refs)
+
+
+def attach_evidence(
+    fields: "Fields", pages: set[int]
+) -> dict[str, tuple[EvidenceRef, ...]]:
+    result = {}
+    for field in fields.values:
+        for ref in field.evidence:
+            if ref.page_no not in pages:
+                raise GeometryError("Фрагмент ссылается на отсутствующую страницу")
+        result[field.id] = field.evidence
+    return result
