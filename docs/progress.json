@@ -20,7 +20,11 @@
     "evidence": "docs/quality/tasks/DL-05.md"
   },
   "DL-06": {
+    "state": "DONE",
+    "evidence": "docs/quality/tasks/DL-06.md"
+  },
+  "DL-07": {
     "state": "IN_PROGRESS",
-    "next": "Проверить копейки, нормализацию и границы количеств в DL-06."
+    "next": "Проверить обязательные значения и арифметику счёта независимо от заказа."
   }
 }
