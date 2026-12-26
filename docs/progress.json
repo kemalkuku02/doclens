@@ -40,7 +40,11 @@
     "evidence": "docs/quality/tasks/DL-10.md"
   },
   "DL-11": {
+    "state": "DONE",
+    "evidence": "docs/quality/tasks/DL-11.md"
+  },
+  "DL-12": {
     "state": "IN_PROGRESS",
-    "next": "Проверить конкурентную загрузку и переиздание просроченной аренды."
+    "next": "Привязать слова к координатам растра исходного PDF."
   }
 }
