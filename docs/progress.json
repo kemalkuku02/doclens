@@ -28,7 +28,11 @@
     "evidence": "docs/quality/tasks/DL-07.md"
   },
   "DL-08": {
+    "state": "DONE",
+    "evidence": "docs/quality/tasks/DL-08.md"
+  },
+  "DL-09": {
     "state": "IN_PROGRESS",
-    "next": "Сопоставить строки заказа и проверить компенсирующие отклонения."
+    "next": "Проверить ограничение файлов и доступ к оригиналам."
   }
 }
