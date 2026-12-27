@@ -1,0 +1,17 @@
+{
+  "name": "doclens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.24.x"
+  },
+  "packageManager": "npm@11.20.0",
+  "scripts": {
+    "api": "openapi-typescript ../docs/api/openapi.json -o src/api/schema.d.ts",
+    "check:api": "npm run api && git diff --exit-code -- src/api/schema.d.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.13.0"
+  }
+}

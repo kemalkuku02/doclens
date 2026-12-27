@@ -9,6 +9,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict
 from doclens.application import queries
 from doclens.application.checks import link_order, recheck
 from doclens.application.commands import Data
+from doclens.http import models
 from doclens.http.access import DB, Current, Mutation
 
 router = APIRouter(prefix="/api/v1", tags=["checks"])
@@ -32,13 +33,15 @@ def tagged(response: Response, view: Data) -> Data:
     return view
 
 
-@router.get("/suppliers")
+@router.get(
+    "/suppliers", response_model=models.Suppliers, response_model_exclude_unset=True
+)
 def suppliers(db: DB, actor: Current) -> Data:
     with db.open_uow(actor.workspace_id) as u:
         return queries.suppliers(u)
 
 
-@router.get("/invoices")
+@router.get("/invoices", response_model=models.Feed, response_model_exclude_unset=True)
 def invoices(
     db: DB,
     actor: Current,
@@ -65,13 +68,21 @@ def invoices(
         )
 
 
-@router.get("/invoices/{invoice_id}")
+@router.get(
+    "/invoices/{invoice_id}",
+    response_model=models.InvoiceView,
+    response_model_exclude_unset=True,
+)
 def invoice(db: DB, actor: Current, invoice_id: UUID, response: Response) -> Data:
     with db.open_uow(actor.workspace_id) as u:
         return tagged(response, queries.get_invoice(u, invoice_id))
 
 
-@router.post("/invoices/{invoice_id}/link-order")
+@router.post(
+    "/invoices/{invoice_id}/link-order",
+    response_model=models.InvoiceView,
+    response_model_exclude_unset=True,
+)
 def link(
     db: DB, command: Mutation, invoice_id: UUID, body: Selection, response: Response
 ) -> Data:
@@ -83,20 +94,32 @@ def link(
     )
 
 
-@router.post("/invoices/{invoice_id}/recheck")
+@router.post(
+    "/invoices/{invoice_id}/recheck",
+    response_model=models.InvoiceView,
+    response_model_exclude_unset=True,
+)
 def check_again(
     db: DB, command: Mutation, invoice_id: UUID, body: Recheck, response: Response
 ) -> Data:
     return tagged(response, recheck(db, command, invoice_id, body.mode, body.as_of))
 
 
-@router.get("/checks/{check_id}")
+@router.get(
+    "/checks/{check_id}",
+    response_model=models.InvoiceView,
+    response_model_exclude_unset=True,
+)
 def saved(db: DB, actor: Current, check_id: UUID) -> Data:
     with db.open_uow(actor.workspace_id) as u:
         return queries.get_check(u, check_id)
 
 
-@router.get("/invoices/{invoice_id}/history")
+@router.get(
+    "/invoices/{invoice_id}/history",
+    response_model=models.History,
+    response_model_exclude_unset=True,
+)
 def history(db: DB, actor: Current, invoice_id: UUID) -> Data:
     with db.open_uow(actor.workspace_id) as u:
         return queries.history(u, invoice_id)

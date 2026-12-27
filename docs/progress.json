@@ -60,7 +60,11 @@
     "evidence": "docs/quality/tasks/DL-15.md"
   },
   "DL-16": {
+    "state": "DONE",
+    "evidence": "docs/quality/tasks/DL-16.md"
+  },
+  "DL-17": {
     "state": "IN_PROGRESS",
-    "next": "Построить отчёты JSON и XLSX по одному сохранённому снимку. Зафиксировать OpenAPI и типы клиента."
+    "next": "Собрать русскоязычный интерфейс входящих, вход, предпросмотр заказа и загрузку счетов через API."
   }
 }

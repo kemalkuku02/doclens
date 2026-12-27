@@ -6,13 +6,19 @@ from fastapi import APIRouter, File, Form, UploadFile
 from doclens.application.commands import Data
 from doclens.application.errors import Problem
 from doclens.application.intake import Upload, submit_invoices
+from doclens.http import models
 from doclens.http.access import DB, Current, Mutation
 from doclens.storage.transactions import get_job
 
 router = APIRouter(prefix="/api/v1", tags=["invoices"])
 
 
-@router.post("/invoices", status_code=202)
+@router.post(
+    "/invoices",
+    status_code=202,
+    response_model=models.Batch,
+    response_model_exclude_unset=True,
+)
 def submit(
     db: DB,
     command: Mutation,
@@ -33,7 +39,9 @@ def submit(
     )
 
 
-@router.get("/jobs/{job_id}")
+@router.get(
+    "/jobs/{job_id}", response_model=models.Job, response_model_exclude_unset=True
+)
 def job(db: DB, actor: Current, job_id: UUID) -> Data:
     with db.open_uow(actor.workspace_id) as u:
         return dict(get_job(u, job_id))

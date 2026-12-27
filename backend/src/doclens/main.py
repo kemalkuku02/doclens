@@ -5,8 +5,9 @@ from fastapi import FastAPI, Response
 
 from doclens import __version__
 from doclens.http.access import LocalOnly
+from doclens.http.contract import DocLensAPI
 from doclens.http.errors import register_errors
-from doclens.http.routes import checks, fields, imports, invoices, sessions
+from doclens.http.routes import checks, exports, fields, imports, invoices, sessions
 from doclens.settings import Settings
 from doclens.storage.db import Database
 
@@ -21,7 +22,7 @@ def create_app(settings: Settings) -> FastAPI:
         finally:
             db.dispose()
 
-    app = FastAPI(
+    app = DocLensAPI(
         title="DocLens",
         version=__version__,
         docs_url=None,
@@ -35,6 +36,7 @@ def create_app(settings: Settings) -> FastAPI:
     app.include_router(invoices.router)
     app.include_router(checks.router)
     app.include_router(fields.router)
+    app.include_router(exports.router)
     app.state.settings = settings
     app.state.db = db
 

@@ -1,0 +1,295 @@
+"""Versioned response schemas shared with the generated browser client."""
+
+from datetime import date, datetime
+from typing import Any, Literal
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict
+
+from doclens.domain.types import CheckStatus, DecisionStatus, Mode, Verification
+
+
+class DTO(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+
+type Scalar = str | bool | int | None
+type State = Literal["queued", "processing", "ready", "cancelled", "failed"]
+
+
+class Profile(DTO):
+    profile: Literal["demo", "local", "test"]
+
+
+class Session(DTO):
+    csrf: str
+
+
+class Me(Session, Profile):
+    id: UUID
+    login: str
+    role: str
+
+
+class Line(DTO):
+    line_id: UUID | None = None
+    sku: str | None
+    name: str | None
+    qty: int | None
+    price: str | None
+    unit: str | None
+    line_total: str | None
+    vat_rate: str | None = None
+    source_row: int | None = None
+
+
+class Header(DTO):
+    number: str | None
+    date: str | None
+    supplier_id: str | None
+    supplier_name: str | None
+    supplier_inn: str | None
+    currency: str | None
+    vat_included: bool | None
+    vat_total: str | None = None
+    total: str | None
+
+
+class Invoice(Header):
+    complete: bool
+    lines: list[Line]
+
+
+class OrderHeader(Header):
+    order_id: UUID
+    version_id: UUID
+    version_no: int
+    revision: int
+    ledger_revision: int
+    row_count: int
+    mode: Mode
+    payment_basis: Literal["on_receipt", "prepaid", "unknown"]
+
+
+class Order(OrderHeader):
+    lines: list[Line]
+
+
+class ImportPreview(Header):
+    preview_id: UUID
+    proposed_version: int
+    revision: int
+    previous: Order | None
+    lines: list[Line]
+    row_count: int
+    expires_at: str
+
+
+class Orders(DTO):
+    items: list[OrderHeader]
+    next: int | None
+
+
+class Supplier(DTO):
+    id: UUID
+    external_id: str
+    name: str
+    inn: str
+
+
+class Suppliers(DTO):
+    items: list[Supplier]
+
+
+class Page(DTO):
+    page_no: int
+    width: int
+    height: int
+    engine: str
+    transforms: dict[str, Any]
+
+
+class Evidence(DTO):
+    version_id: UUID
+    page_no: int
+    bbox: tuple[float, float, float, float]
+    polygon: list[tuple[float, float]]
+    engine: str
+
+
+class Review(DTO):
+    actor_id: UUID
+    actor: str
+    reason: str | None
+    at: str
+    origin: Literal["manual", "source"]
+    previous_value: Scalar
+
+
+class Field(DTO):
+    id: UUID
+    line_id: UUID | None
+    path: str
+    field_type: str
+    raw_text: str | None
+    normalized_value: Scalar
+    effective_value: Scalar
+    confidence: float | None
+    reasons: list[str]
+    alternatives: list[str]
+    engine: str
+    status: Literal["parsed", "missing", "uncertain"]
+    verification: Verification
+    evidence: list[Evidence]
+    review: Review | None = None
+
+
+class Amounts(DTO):
+    price_delta: str
+    quantity_delta: str
+    total_delta: str
+
+
+class Finding(DTO):
+    id: UUID
+    code: str
+    path: str
+    field_id: UUID | None
+    line_id: UUID | None
+    order_line_id: UUID | None
+    expected: str | None
+    actual: str | None
+    evidence_refs: list[Evidence]
+    explanation: str
+    total_delta: str | None
+    blocking: bool
+    related: list[str]
+
+
+class ComparedLine(DTO):
+    line_id: UUID
+    order_line_id: UUID
+    covered: int
+    amounts: Amounts
+    unit_delta: str
+
+
+class Skipped(DTO):
+    path: str
+    reason: str
+
+
+class Check(DTO):
+    id: UUID
+    check_status: CheckStatus
+    decision_status: DecisionStatus
+    mode: Mode
+    as_of: str
+    freshness: Literal["current", "superseded", "stale"]
+    amounts: Amounts | None
+    positive: str | None
+    negative: str | None
+    is_partial: bool
+    accept_allowed: bool
+    input_digest: str
+    policy_version: str
+    findings: list[Finding]
+    pairs: list[ComparedLine]
+    performed: list[str]
+    skipped: list[Skipped]
+
+
+class InvoiceView(DTO):
+    invoice_id: UUID
+    revision: int
+    filename: str
+    supplier_id: UUID | None = None
+    processing_status: State
+    job_id: UUID
+    document_version_id: UUID
+    invoice: Invoice | None
+    order: Order | None
+    fields: list[Field]
+    diagnostics: list[str]
+    pages: list[Page]
+    check: Check | None
+    error_code: str | None = None
+    allowed_actions: list[str]
+
+
+class FeedItem(DTO):
+    invoice_id: UUID
+    filename: str
+    job_id: UUID
+    created_at: datetime
+    revision: int
+    supplier_id: UUID | None
+    supplier_name: str | None
+    number: str | None
+    invoice_date: date | None
+    check_id: UUID | None
+    check_status: CheckStatus | None
+    mode: Mode | None
+    processing_status: State
+    decision_status: DecisionStatus | None
+    total: str | None
+    currency: str | None
+    total_delta: str | None
+    page_count: int
+    page_no: int
+    error_code: str | None
+    finding_count: int | None
+
+
+class Feed(DTO):
+    items: list[FeedItem]
+    next_cursor: UUID | None
+
+
+class Job(DTO):
+    id: UUID
+    status: State
+    attempt: int
+    error_code: str | None
+    cancel_requested: bool
+    page_count: int
+    page_no: int
+    next_at: datetime
+    created_at: datetime
+
+
+class ErrorInfo(DTO):
+    code: str
+    message: str
+    details: dict[str, Any] | None = None
+
+
+class UploadItem(DTO):
+    filename: str
+    item_id: str
+    status: State
+    invoice_id: UUID | None = None
+    job_id: UUID | None = None
+    error: ErrorInfo | None = None
+    existing: bool | None = None
+    revision: int | None = None
+
+
+class Batch(DTO):
+    batch_id: UUID
+    items: list[UploadItem]
+
+
+class AuditEvent(DTO):
+    id: UUID
+    login: str | None
+    command: str
+    after_ref: str | None
+    before_ref: str | None
+    reason: str | None
+    details: dict[str, Any]
+    created_at: datetime
+
+
+class History(DTO):
+    items: list[AuditEvent]

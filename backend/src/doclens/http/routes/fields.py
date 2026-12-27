@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from doclens.application.commands import Data
 from doclens.application.fields import confirm_field, correct_field
+from doclens.http import models
 from doclens.http.access import DB, Mutation
 from doclens.http.routes.checks import tagged
 
@@ -30,7 +31,9 @@ class Confirmation(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-@router.post("/confirm")
+@router.post(
+    "/confirm", response_model=models.InvoiceView, response_model_exclude_unset=True
+)
 def confirm(
     db: DB,
     command: Mutation,
@@ -42,7 +45,9 @@ def confirm(
     return tagged(response, confirm_field(db, command, invoice_id, field_id))
 
 
-@router.post("/correct")
+@router.post(
+    "/correct", response_model=models.InvoiceView, response_model_exclude_unset=True
+)
 def correct(
     db: DB,
     command: Mutation,

@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict
 from doclens.application import imports
 from doclens.application.commands import Data
 from doclens.domain.types import Mode
+from doclens.http import models
 from doclens.http.access import DB, Current, Mutation
 from doclens.storage.blobs import BlobStore
 
@@ -19,7 +20,12 @@ class CommitRequest(BaseModel):
     payment_basis: Literal["on_receipt", "prepaid", "unknown"] = "unknown"
 
 
-@router.post("/imports/{kind}/preview", status_code=201)
+@router.post(
+    "/imports/{kind}/preview",
+    status_code=201,
+    response_model=models.ImportPreview,
+    response_model_exclude_unset=True,
+)
 def preview(
     kind: Literal["orders"], file: UploadFile, db: DB, command: Mutation
 ) -> Data:
@@ -28,7 +34,12 @@ def preview(
     return imports.stage_import(db, command, kind, blob, name)
 
 
-@router.post("/imports/{preview_id}/commit", status_code=201)
+@router.post(
+    "/imports/{preview_id}/commit",
+    status_code=201,
+    response_model=models.Order,
+    response_model_exclude_unset=True,
+)
 def commit(
     preview_id: UUID,
     payload: CommitRequest,
@@ -43,7 +54,7 @@ def commit(
     return order
 
 
-@router.get("/orders")
+@router.get("/orders", response_model=models.Orders, response_model_exclude_unset=True)
 def orders(
     db: DB,
     actor: Current,
@@ -55,7 +66,9 @@ def orders(
         return imports.list_orders(u, q, limit, offset)
 
 
-@router.get("/orders/{order_id}")
+@router.get(
+    "/orders/{order_id}", response_model=models.Order, response_model_exclude_unset=True
+)
 def order(
     order_id: UUID,
     db: DB,

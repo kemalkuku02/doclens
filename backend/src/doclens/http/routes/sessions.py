@@ -2,6 +2,7 @@ from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from doclens.application.sessions import csrf, enter, revoke
+from doclens.http import models
 from doclens.http.access import DB, Current, cookie_name, request_id
 
 router = APIRouter(prefix="/api/v1", tags=["session"])
@@ -12,12 +13,12 @@ class Login(BaseModel):
     code: str | None = Field(default=None, max_length=128)
 
 
-@router.get("/profile")
+@router.get("/profile", response_model=models.Profile)
 def profile(db: DB) -> dict[str, str]:
     return {"profile": db.settings.profile}
 
 
-@router.post("/sessions", status_code=201)
+@router.post("/sessions", status_code=201, response_model=models.Session)
 def login(data: Login, db: DB, request: Request, response: Response) -> dict[str, str]:
     token = enter(db, data.code)
     response.set_cookie(
@@ -32,7 +33,7 @@ def login(data: Login, db: DB, request: Request, response: Response) -> dict[str
     return {"csrf": csrf(token)}
 
 
-@router.get("/me")
+@router.get("/me", response_model=models.Me)
 def me(actor: Current, db: DB, request: Request) -> dict[str, str]:
     return {
         "id": str(actor.user_id),
