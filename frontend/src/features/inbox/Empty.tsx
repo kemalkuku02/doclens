@@ -1,7 +1,8 @@
 import { ArrowRight, FileSpreadsheet } from 'lucide-react'
+import { Example } from './Example'
 import { useWorkspace } from '../../app/context'
 export function Empty() {
-  const { importOrder } = useWorkspace()
+  const { importOrder, actor } = useWorkspace()
   return (
     <div className="empty-start">
       <svg className="paper-art" aria-hidden="true" viewBox="0 0 250 162" fill="none">
@@ -65,6 +66,7 @@ export function Empty() {
         Импортировать заказ
         <ArrowRight />
       </button>
+      {actor.profile === 'demo' && <Example />}
     </div>
   )
 }

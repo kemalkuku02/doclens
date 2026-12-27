@@ -140,6 +140,8 @@ def workbook(report: dict[str, Any]) -> bytes:
         ("Валюта", report["currency"]),
     ]:
         row(summary, [key, value])
+    for warning in report.get("diagnostics", []):
+        row(summary, ["Примечание", warning])
     row(summary, ["Сумма счёта", invoice.get("total")], money=(2,))
     row(summary, ["В том числе НДС", invoice.get("vat_total")], money=(2,))
     amounts = report["amounts"] or {}

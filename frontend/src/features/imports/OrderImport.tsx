@@ -4,13 +4,15 @@ import { api, ApiError, type Order, type Preview, type Types } from '../../api/c
 import { Busy, Dropzone, ErrorBox, Modal } from '../../components/ui'
 import { day, money } from '../../app/format'
 
-type Props = { onClose: () => void; onComplete: (order: Order) => void }
-export function OrderImport({ onClose, onComplete }: Props) {
-  const [preview, setPreview] = useState<Preview>()
+type Props = { initial?: Preview; onClose: () => void; onComplete: (order: Order) => void }
+export function OrderImport({ initial, onClose, onComplete }: Props) {
+  const [preview, setPreview] = useState<Preview | undefined>(initial)
   const [error, setError] = useState<unknown>()
   const [busy, setBusy] = useState<'read' | 'commit' | null>(null)
-  const [basis, setBasis] = useState<Types['CommitRequest']['payment_basis']>('unknown')
-  const [filename, setFilename] = useState('')
+  const [basis, setBasis] = useState<Types['CommitRequest']['payment_basis']>(
+    initial?.previous?.payment_basis ?? 'unknown',
+  )
+  const [filename, setFilename] = useState(initial ? 'Учебный заказ' : '')
   const lock = useRef(false)
   const key = useRef('')
   async function read(files: File[]) {
@@ -42,6 +44,7 @@ export function OrderImport({ onClose, onComplete }: Props) {
     setBusy('commit')
     setError(null)
     try {
+      if (!key.current) key.current = crypto.randomUUID()
       const order = await api.commitOrder(
         {
           preview_id: preview.preview_id,
@@ -93,6 +96,11 @@ export function OrderImport({ onClose, onComplete }: Props) {
             <div className="file-hint">
               <FileSpreadsheet /> {filename}
             </div>
+            {initial && (
+              <p className="note">
+                После подтверждения откроется учебный счёт. Выберите этот заказ для сверки.
+              </p>
+            )}
             <div className="split">
               <div>
                 <h3>
@@ -206,11 +214,15 @@ export function OrderImport({ onClose, onComplete }: Props) {
               disabled={!!busy}
               className="button plain"
               onClick={() => {
+                if (initial) {
+                  onClose()
+                  return
+                }
                 setPreview(undefined)
                 setError(null)
               }}
             >
-              Другой файл
+              {initial ? 'Отмена' : 'Другой файл'}
             </button>
             <button className="button primary" disabled={!!busy} onClick={commit}>
               {busy ? <LoaderCircle className="spin" /> : <Check />}

@@ -118,6 +118,23 @@ export class ApiClient {
     this.request<Types['Orders']>('/orders' + query({ q, offset, limit: 100 }))
   getOrder = (id: string, version?: number) => this.request<Order>('/orders/' + id + query({ version }))
   suppliers = () => this.request<Types['Suppliers']>('/suppliers')
+  async example(kind: 'order' | 'invoice') {
+    const response = await fetch('/api/v1/demo/examples/' + kind, {
+      credentials: 'same-origin',
+      cache: 'no-store',
+    })
+    if (!response.ok) {
+      const body = await response.json().catch(() => null)
+      throw new ApiError(
+        response.status,
+        body?.error ?? { code: 'MISSING_EXAMPLE', message: 'Учебный комплект недоступен' },
+      )
+    }
+    const blob = await response.blob()
+    return new File([blob], kind === 'order' ? 'Пример-заказ.xlsx' : 'Пример-счёт.pdf', {
+      type: blob.type,
+    })
+  }
   previewOrder(file: File) {
     const body = new FormData()
     body.append('file', file)

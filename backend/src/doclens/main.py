@@ -8,7 +8,15 @@ from doclens import __version__
 from doclens.http.access import LocalOnly
 from doclens.http.contract import DocLensAPI
 from doclens.http.errors import register_errors
-from doclens.http.routes import checks, exports, fields, imports, invoices, sessions
+from doclens.http.routes import (
+    checks,
+    exports,
+    fields,
+    imports,
+    invoices,
+    lesson,
+    sessions,
+)
 from doclens.http.static import WEB, serve_ui
 from doclens.settings import Settings
 from doclens.storage.db import Database
@@ -39,6 +47,7 @@ def create_app(settings: Settings, static_dir: Path = WEB) -> FastAPI:
     app.include_router(checks.router)
     app.include_router(fields.router)
     app.include_router(exports.router)
+    app.include_router(lesson.router)
     app.state.settings = settings
     app.state.db = db
 

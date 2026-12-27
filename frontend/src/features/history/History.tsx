@@ -5,8 +5,8 @@ import { ArrowLeft, ArrowUpRight, History as HistoryIcon } from 'lucide-react'
 import { api, type InvoiceView, type Types } from '../../api/client'
 import { when, checkLabels, money } from '../../app/format'
 import { Busy, ErrorBox, Modal } from '../../components/ui'
-import { display, labels } from './fields'
-import './Review.css'
+import { display, labels } from '../review/fields'
+import '../review/Review.css'
 
 const snapshots: Record<string, string> = {
   extracted: 'Прочитан документ',

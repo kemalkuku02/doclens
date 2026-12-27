@@ -8,6 +8,11 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+if __package__:
+    from .slots import active, volumes
+else:
+    from slots import active, volumes
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -65,12 +70,27 @@ def doctor():
     ]
 
 
-def stack(command, profile, run_id):
+def stack(command, profile, run_id, *, browser=False, replay=""):
     import json
     import re
     import secrets
-    from urllib.request import urlopen
+    from urllib.request import ProxyHandler, build_opener
 
+    if profile not in ("local", "demo", "test") or command not in (
+        "up",
+        "prepare",
+        "login",
+        "smoke",
+        "down",
+        "discard-test",
+    ):
+        raise SystemExit("Неизвестный профиль или команда")
+    if (
+        (browser and profile != "test")
+        or (replay and not browser)
+        or (command == "discard-test" and not browser)
+    ):
+        raise SystemExit("Эта операция доступна только в одноразовом тесте")
     if profile == "test":
         if not re.fullmatch("[a-f0-9]{12}", run_id):
             raise SystemExit("test требует --run-id из 12 шестнадцатеричных цифр")
@@ -79,6 +99,9 @@ def stack(command, profile, run_id):
         suffix = profile
     project = "doclens_" + suffix
     secret = ROOT / "var" / suffix / "password"
+    owned = secret.parent / "e2e"
+    if browser and (not owned.is_file() or owned.read_text() != project):
+        raise SystemExit("Нет маркера временного теста")
     if command == "prepare":
         secret.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         if os.name == "nt":
@@ -107,17 +130,31 @@ def stack(command, profile, run_id):
     if not re.fullmatch("[a-f0-9]{64}", password):
         raise SystemExit("Проверьте файл пароля профиля")
     number = {"demo": 8171, "local": 8170, "test": 0}[profile]
+    slot, state = active(ROOT) if profile == "demo" else ("original", {})
+    database, documents = volumes(project, slot)
     env = dict(
         os.environ,
         POSTGRES_PASSWORD=password,
         DB_NAME=project,
         DOCLENS_PROFILE=profile,
         API_PORT=str(number),
+        DOCLENS_DATABASE_VOLUME=database,
+        DOCLENS_DOCUMENT_VOLUME=documents,
+        DOCLENS_TEACHING_REPLAY=state.get("replay", "")
+        if profile == "demo"
+        else replay,
+        DOCLENS_IMAGE="doclens_demo-api" if browser else project + "-api",
+    )
+
+    extra = (
+        ["-f", "compose.demo.yaml"]
+        if profile == "demo" and (ROOT / "var/examples").is_dir()
+        else []
     )
 
     def compose(*args, capture=False):
         return subprocess.run(
-            ["docker", "compose", "-f", "compose.yaml", "-p", project, *args],
+            ["docker", "compose", "-f", "compose.yaml", *extra, "-p", project, *args],
             cwd=ROOT,
             env=env,
             check=True,
@@ -126,27 +163,38 @@ def stack(command, profile, run_id):
         ).stdout
 
     if command == "prepare":
-        compose("build")
+        if not browser:
+            compose("build")
+            compose("pull", "--policy", "missing", "db")
+    elif command == "discard-test":
+        compose("down", "--volumes", "--timeout", "4")
     elif command == "login":
-        compose("exec", "-T", "api", "python", "-m", "doclens.cli", "login")
+        login = compose(
+            "exec", "-T", "api", "python", "-m", "doclens.cli", "login", capture=browser
+        )
+        if browser:
+            return login.strip().split()[-1]
     elif command == "down":
         compose("down")
     else:
         if command == "up":
-            compose("up", "--wait", "--no-build", "db")
+            compose("up", "--wait", "--no-build", "--pull", "never", "db")
             compose(
                 "run", "--rm", "--no-deps", "api", "python", "-m", "doclens.storage.db"
             )
-            compose("up", "--wait", "--no-build")
+            compose("up", "--wait", "--no-build", "--pull", "never")
         address = compose("port", "api", "8000", capture=True).strip()
         if not re.fullmatch(r"127\.0\.0\.1:\d+", address) or (
             number and address != f"127.0.0.1:{number}"
         ):
             raise SystemExit("Неожиданный адрес API")
-        with urlopen(f"http://{address}/api/v1/health/live", timeout=5) as response:
+        local = build_opener(ProxyHandler({}))
+        with local.open(f"http://{address}/api/v1/health/live", timeout=5) as response:
             result = json.load(response)
             if result.get("status") != "ok" or not result.get("version"):
                 raise SystemExit("Ошибка проверки API")
+            if browser:
+                return f"http://{address}"
             print(f"http://{address}", result["version"])
     return 0
 

@@ -108,6 +108,7 @@ def build_report(view: Data, workspace: str, events: list[Data]) -> Data:
     ]
     return {
         "schema_version": "1.0",
+        "diagnostics": view.get("diagnostics", []),
         "generated_at": datetime.now(UTC).isoformat(),
         "workspace_ref": workspace,
         "check_id": check["id"],

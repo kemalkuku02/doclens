@@ -5,6 +5,7 @@ from doclens.application.commands import Data, pack
 from doclens.application.errors import Problem
 from doclens.extraction.isolated import parse_file
 from doclens.jobs.leases import JobQueue, Lease
+from doclens.jobs.teaching import replay_price
 from doclens.storage.blobs import BlobStore
 from doclens.storage.checks import insert_run
 from doclens.storage.db import UnitOfWork
@@ -68,5 +69,6 @@ def process_invoice(queue: JobQueue, lease: Lease) -> None:
     )
     if source.sha256 != data["source_hash"] or len(data["pages"]) != row["page_count"]:
         raise Problem(409, "SOURCE_CHANGED", "Проверьте исходный документ")
+    replay_price(data, queue.db.settings.profile, queue.db.settings.teaching_replay)
     data["filename"] = row["original_filename"]
     queue.finish_job(lease, data, save_extraction)

@@ -1,6 +1,7 @@
 """Reproducible checks. Install dependencies separately with uv sync --frozen."""
 
 import argparse
+import shutil
 import subprocess
 import sys
 import time
@@ -12,6 +13,8 @@ UV = ["uv", "run", "--frozen", "--no-sync", "--offline"]
 
 
 def checks():
+    npm = shutil.which("npm") or "npm"
+    frontend = ROOT / "frontend"
     return {
         "fast": [
             (ROOT, [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]),
@@ -25,7 +28,11 @@ def checks():
             (ROOT, [sys.executable, "scripts/prepare_models.py", "--offline"]),
             (BACKEND, [*UV, "pytest", "-q", "tests/extraction"]),
         ],
-        "e2e": [],
+        "web": [
+            (frontend, [npm, "run", name])
+            for name in ("check:format", "lint", "test:unit", "build")
+        ],
+        "e2e": [(frontend, [npm, "run", "e2e"])],
     }
 
 

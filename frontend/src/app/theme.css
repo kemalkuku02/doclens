@@ -1041,3 +1041,10 @@
     }
   }
 }
+
+.sample-action {
+  margin-top: 8px;
+}
+.sample-action .alert {
+  margin-top: 8px;
+}

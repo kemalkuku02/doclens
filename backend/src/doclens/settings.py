@@ -13,6 +13,7 @@ class Settings(BaseModel):
     db_name: str | None = None
     db_password: SecretStr | None = None
     data_dir: Path = Path("/data")
+    teaching_replay: str = ""
 
     @classmethod
     def from_env(cls) -> Self:
@@ -21,6 +22,9 @@ class Settings(BaseModel):
                 "profile": os.getenv("DOCLENS_PROFILE", "local"),
                 "db_name": os.getenv("POSTGRES_DB"),
                 "db_password": os.getenv("POSTGRES_PASSWORD"),
+                "teaching_replay": os.getenv("DOCLENS_TEACHING_REPLAY", "")
+                if os.getenv("DOCLENS_PROFILE") in ("demo", "test")
+                else "",
                 "data_dir": os.getenv("DOCLENS_DATA", "/data"),
             }
         )

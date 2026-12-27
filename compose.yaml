@@ -13,12 +13,13 @@ services:
       timeout: 3s
       retries: 30
   worker:
-    image: ${COMPOSE_PROJECT_NAME}-api
+    image: ${DOCLENS_IMAGE:?}
     pull_policy: never
     command: ["python", "-m", "doclens.jobs.runner"]
     environment:
       <<: *db
       DOCLENS_PROFILE: ${DOCLENS_PROFILE:?}
+      DOCLENS_TEACHING_REPLAY: ${DOCLENS_TEACHING_REPLAY:-}
     depends_on:
       db:
         condition: service_healthy
@@ -37,7 +38,7 @@ services:
       timeout: 6s
       retries: 10
   api:
-    image: ${COMPOSE_PROJECT_NAME}-api
+    image: ${DOCLENS_IMAGE:?}
     build:
       context: .
       dockerfile: backend/Dockerfile
@@ -64,5 +65,7 @@ networks:
     internal: true
   web: {}
 volumes:
-  database: {}
-  documents: {}
+  database:
+    name: ${DOCLENS_DATABASE_VOLUME:?}
+  documents:
+    name: ${DOCLENS_DOCUMENT_VOLUME:?}

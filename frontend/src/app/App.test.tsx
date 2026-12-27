@@ -64,3 +64,24 @@ it('при истечении сессии очищает данные пред�
   expect(await screen.findByLabelText('Одноразовый код')).toBeVisible()
   expect(screen.queryByText('Здесь появятся счета')).toBeNull()
 })
+
+it('учебный комплект открывает предпросмотр без автоматической записи', async () => {
+  const profile = { profile: 'demo' as const, has_session: false }
+  vi.spyOn(api, 'profile').mockResolvedValue(profile)
+  vi.spyOn(api, 'login').mockResolvedValue({ ...actor, ...profile })
+  vi.spyOn(api, 'invoices').mockResolvedValue({ items: [], next_cursor: null })
+  vi.spyOn(api, 'example').mockResolvedValue(new File(['file'], 'order.xlsx'))
+  const preview = vi
+    .spyOn(api, 'previewOrder')
+    .mockRejectedValue(new ApiError(422, { code: 'SHEET', message: 'Проверьте ячейку' }))
+  const commit = vi.spyOn(api, 'commitOrder')
+  render(
+    <MemoryRouter initialEntries={['/inbox']}>
+      <App />
+    </MemoryRouter>,
+  )
+  await userEvent.click(await screen.findByRole('button', { name: 'Открыть учебный пример' }))
+  expect(await screen.findByText('Проверьте ячейку')).toBeVisible()
+  expect(preview).toHaveBeenCalledOnce()
+  expect(commit).not.toHaveBeenCalled()
+})

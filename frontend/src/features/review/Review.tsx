@@ -13,7 +13,6 @@ import {
   ChevronDown,
   ClipboardList,
   Download,
-  FileJson,
   History,
   RefreshCw,
   ShieldAlert,
@@ -24,6 +23,7 @@ import { useWorkspace } from '../../app/context'
 import { Busy, ErrorBox, Status } from '../../components/ui'
 import { PageCanvas } from '../../components/PageCanvas'
 import { processing } from '../inbox/Inbox'
+import { ExportPanel } from '../checks/ExportPanel'
 import { Findings } from '../checks/Findings'
 import { OrderPicker } from './OrderPicker'
 import { Positions } from './Positions'
@@ -162,7 +162,6 @@ function Document({
     data.fields.find((f) => f.id === (selection?.field ?? issue?.field_id)) ??
     (!issue && !selection ? data.fields.find((f) => f.field_type === 'price') : undefined)
   const index = issue ? findings.indexOf(issue) : -1
-  const report = '/api/v1/checks/' + check.id + '/export?format='
   const moneyDelta = check.amounts?.total_delta
   function choose(i: number) {
     const next = findings[i]
@@ -341,23 +340,7 @@ function Document({
         </div>
         <span className="decision-label">{decisions[check.decision_status]}</span>
         <div className="row review-actions">
-          {data.allowed_actions.includes('export') && (
-            <>
-              <a
-                className="icon-btn"
-                href={report + 'json'}
-                aria-label="Скачать JSON"
-                title="Скачать JSON"
-                download
-              >
-                <FileJson />
-              </a>
-              <a className="button" href={report + 'xlsx'} download>
-                <Download />
-                Отчёт XLSX
-              </a>
-            </>
-          )}
+          <ExportPanel data={data} />
           {!snapshot && data.allowed_actions.includes('recheck') && (
             <button className="button primary" disabled={busy} onClick={recheck}>
               <RefreshCw />
