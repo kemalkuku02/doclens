@@ -19,6 +19,7 @@ type State = Literal["queued", "processing", "ready", "cancelled", "failed"]
 
 class Profile(DTO):
     profile: Literal["demo", "local", "test"]
+    has_session: bool | None = None
 
 
 class Session(DTO):

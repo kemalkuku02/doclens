@@ -132,3 +132,19 @@ def test_old_preview_after_new_import(client):
     updated = preview(client, book({"M2": "5400.00", "N2": "54000.00"})).json()
     assert commit(client, updated, mode="three_way", version=1).status_code == 409
     assert client.get("/orders").json()["items"][0]["total"] == "53000.00"
+
+
+def test_empty_template_roundtrip(client):
+    from io import BytesIO
+
+    from openpyxl import load_workbook
+
+    response = client.get("/imports/orders/template")
+    assert response.status_code == 200
+    wb = load_workbook(BytesIO(response.content))
+    assert wb.sheetnames == ["Order"]
+    assert wb.active.max_row == 1
+    wb.active.append(ORDER_ROW)
+    out = BytesIO()
+    wb.save(out)
+    assert preview(client, out.getvalue()).status_code == 201

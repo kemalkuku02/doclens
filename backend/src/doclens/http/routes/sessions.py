@@ -14,8 +14,10 @@ class Login(BaseModel):
 
 
 @router.get("/profile", response_model=models.Profile)
-def profile(db: DB) -> dict[str, str]:
-    return {"profile": db.settings.profile}
+def profile(db: DB, request: Request) -> models.Profile:
+    return models.Profile(
+        profile=db.settings.profile, has_session=cookie_name(db) in request.cookies
+    )
 
 
 @router.post("/sessions", status_code=201, response_model=models.Session)

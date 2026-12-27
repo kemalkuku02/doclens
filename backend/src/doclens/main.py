@@ -1,5 +1,6 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Response
 
@@ -8,11 +9,12 @@ from doclens.http.access import LocalOnly
 from doclens.http.contract import DocLensAPI
 from doclens.http.errors import register_errors
 from doclens.http.routes import checks, exports, fields, imports, invoices, sessions
+from doclens.http.static import WEB, serve_ui
 from doclens.settings import Settings
 from doclens.storage.db import Database
 
 
-def create_app(settings: Settings) -> FastAPI:
+def create_app(settings: Settings, static_dir: Path = WEB) -> FastAPI:
     db = Database(settings)
 
     @asynccontextmanager
@@ -53,6 +55,7 @@ def create_app(settings: Settings) -> FastAPI:
             response.status_code = 503
         return status
 
+    serve_ui(app, static_dir)
     return app
 
 

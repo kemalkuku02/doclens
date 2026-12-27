@@ -6,3 +6,13 @@
 !backend/alembic.ini
 **/__pycache__/
 **/*.pyc
+
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/index.html
+!frontend/tsconfig.json
+!frontend/vite.config.ts
+!frontend/src/**
+!frontend/public/**
+frontend/src/**/*.test.*
+frontend/src/test/

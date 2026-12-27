@@ -4,9 +4,11 @@ from uuid import UUID
 from fastapi import APIRouter, Query, Response, UploadFile
 from pydantic import BaseModel, ConfigDict
 
+from doclens.adapters.templates import template
 from doclens.application import imports
 from doclens.application.commands import Data
 from doclens.domain.types import Mode
+from doclens.extraction.ingest import XLSX
 from doclens.http import models
 from doclens.http.access import DB, Current, Mutation
 from doclens.storage.blobs import BlobStore
@@ -80,3 +82,18 @@ def order(
         result = imports.get_order(u, order_id, version)
     response.headers["ETag"] = f'"{result["revision"]}"'
     return result
+
+
+@router.get(
+    "/imports/orders/template",
+    response_class=Response,
+    responses={
+        200: {"content": {XLSX: {"schema": {"type": "string", "format": "binary"}}}}
+    },
+)
+def order_template(actor: Current) -> Response:
+    return Response(
+        template(),
+        media_type=XLSX,
+        headers={"Content-Disposition": 'attachment; filename="DocLens-order.xlsx"'},
+    )
