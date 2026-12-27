@@ -16,6 +16,7 @@ import { Brand, Busy, ErrorBox } from '../components/ui'
 import { Inbox } from '../features/inbox/Inbox'
 import { OrderImport } from '../features/imports/OrderImport'
 import { Orders } from '../features/imports/Orders'
+import { History } from '../features/review/History'
 import { Review } from '../features/review/Review'
 import { Settings } from './Settings'
 import { WorkspaceContext } from './context'
@@ -170,11 +171,13 @@ function Workspace({ actor, logout }: { actor: Account; logout: () => Promise<vo
     document.title =
       (location.pathname.startsWith('/orders')
         ? 'Заказы'
-        : location.pathname.startsWith('/invoices')
-          ? 'Проверка счёта'
-          : location.pathname === '/settings'
-            ? 'Настройки'
-            : 'Входящие') + ' · DocLens'
+        : location.pathname.startsWith('/checks')
+          ? 'Снимок сверки'
+          : location.pathname.startsWith('/invoices')
+            ? 'Проверка счёта'
+            : location.pathname === '/settings'
+              ? 'Настройки'
+              : 'Входящие') + ' · DocLens'
   }, [location.pathname])
   return (
     <WorkspaceContext.Provider
@@ -232,6 +235,8 @@ function Workspace({ actor, logout }: { actor: Account; logout: () => Promise<vo
           <Route path="/orders" element={<Orders />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/invoices/:id" element={<Review />} />
+          <Route path="/invoices/:id/history" element={<History />} />
+          <Route path="/checks/:id" element={<Review snapshot />} />
           <Route
             path="*"
             element={

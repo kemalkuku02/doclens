@@ -1,0 +1,173 @@
+import { it, expect, vi } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter, Routes, Route } from 'react-router-dom'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { api, ApiError } from '../../api/client'
+import { WorkspaceContext } from '../../app/context'
+import { documentView } from '../../test/review'
+import { Review } from './Review'
+import { rotatePoint } from '../../components/PageCanvas'
+
+function launch(view = documentView()) {
+  const notify = vi.fn()
+  vi.spyOn(api, 'getInvoice').mockResolvedValue(view)
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <WorkspaceContext.Provider
+        value={{
+          actor: { id: 'a', login: 'test', profile: 'test', csrf: 'test', role: 'operator' },
+          notify,
+          importOrder: vi.fn(),
+        }}
+      >
+        <MemoryRouter initialEntries={['/invoices/bill-id']}>
+          <Routes>
+            <Route path="/invoices/:id" element={<Review />} />
+          </Routes>
+        </MemoryRouter>
+      </WorkspaceContext.Provider>
+    </QueryClientProvider>,
+  )
+  return { user: userEvent.setup(), notify }
+}
+it('test_confirm_preserves_difference', async () => {
+  const changed = documentView()
+  changed.fields[0]!.verification = 'confirmed'
+  changed.revision = 5
+  const confirm = vi.spyOn(api, 'confirm').mockResolvedValue(changed)
+  const { user, notify } = launch()
+  expect(await screen.findByAltText('Оригинал, страница 2')).toHaveAttribute(
+    'src',
+    '/api/v1/invoices/bill-id/versions/pdf/pages/2',
+  )
+  const box = await screen.findByRole('button', { name: 'Цена на странице 2' })
+  const initial = box.getAttribute('points')
+  expect(initial).toContain('0.63,0.43')
+  await user.click(screen.getByRole('button', { name: 'Увеличить' }))
+  expect(box.getAttribute('points')).toBe(initial)
+  await user.click(screen.getByRole('button', { name: 'Предыдущая страница' }))
+  expect(screen.getByAltText('Оригинал, страница 1')).toBeVisible()
+  await user.click(screen.getByRole('button', { name: 'Артикул на странице 1' }))
+  expect(screen.getByRole('heading', { name: 'Артикул' })).toHaveFocus()
+  await user.click(screen.getByRole('button', { name: 'Цена по счёту, строка 1' }))
+  expect(screen.getByAltText('Оригинал, страница 2')).toBeVisible()
+  await user.click(screen.getByRole('button', { name: 'Цифра прочитана верно' }))
+  await waitFor(() =>
+    expect(notify).toHaveBeenCalledWith(expect.stringContaining('ещё не согласовано')),
+  )
+  expect(confirm).toHaveBeenCalledOnce()
+  expect(screen.getAllByText(/\+5\s000,00\s₽/).length).toBeGreaterThan(0)
+  expect(screen.getByText('Ожидает решения')).toBeVisible()
+  expect(screen.getByText('Прочтение подтверждено')).toBeVisible()
+})
+it('сохраняет правку с основанием и показывает историю', async () => {
+  const after = documentView()
+  Object.assign(after.fields[0]!, {
+    effective_value: '5200.00',
+    verification: 'corrected',
+    review: {
+      reason: 'По оригиналу',
+      actor: 'Анна',
+      at: '2026-03-10T12:53:00Z',
+      previous_value: '5700.00',
+      origin: 'source',
+    },
+  })
+  after.revision++
+  after.check!.findings = []
+  after.check!.check_status = 'matched'
+  const save = vi.spyOn(api, 'correct').mockResolvedValue(after)
+  const { user } = launch()
+  await user.click(await screen.findByRole('button', { name: 'Исправить' }))
+  const input = screen.getByLabelText('Новое значение')
+  await user.clear(input)
+  await user.type(input, '5 200,00')
+  await user.type(screen.getByLabelText('Основание'), 'По оригиналу')
+  await user.click(screen.getByRole('button', { name: 'Сохранить исправление' }))
+  expect(save).toHaveBeenCalledWith(
+    expect.objectContaining({ revision: 4 }),
+    'price',
+    expect.objectContaining({ value: '5200.00', reason: 'По оригиналу' }),
+  )
+  expect(await screen.findByText(/Анна.*По оригиналу/)).toBeVisible()
+  expect(screen.getByRole('link', { name: 'История' })).toHaveAttribute(
+    'href',
+    '/invoices/bill-id/history',
+  )
+})
+it('при конфликте оставляет черновик и требует обновления', async () => {
+  vi.spyOn(api, 'correct').mockRejectedValue(
+    new ApiError(409, { code: 'VERSION_CONFLICT', message: 'Версия изменилась' }),
+  )
+  const { user } = launch()
+  await user.click(await screen.findByRole('button', { name: 'Исправить' }))
+  const input = screen.getByLabelText('Новое значение')
+  await user.clear(input)
+  await user.type(input, '123,45')
+  await user.type(screen.getByLabelText('Основание'), 'Сверено')
+  await user.click(screen.getByRole('button', { name: 'Сохранить исправление' }))
+  expect(await screen.findByText('Есть новая версия')).toBeVisible()
+  expect(input).toHaveValue('123,45')
+  expect(screen.getByRole('button', { name: 'Сохранить исправление' })).toBeDisabled()
+})
+it('привязка поворачивается вместе с видимой страницей', () => {
+  expect(rotatePoint([0.2, 0.25], 90)).toEqual([0.75, 0.2])
+  expect(rotatePoint([0.2, 0.25], 180)).toEqual([0.8, 0.75])
+  expect(rotatePoint([0.2, 0.25], 270)).toEqual([0.25, 0.8])
+})
+
+it('видно что фильтр скрыл спорную позицию, можно снять фильтр', async () => {
+  const { user } = launch()
+  await user.type(await screen.findByRole('searchbox', { name: 'Найти позицию' }), 'другое')
+  expect(screen.queryByRole('button', { name: 'Цена по счёту, строка 1' })).toBeNull()
+  await user.click(screen.getByRole('button', { name: 'Скрыто спорных строк — 1. Показать все' }))
+  expect(screen.getByRole('button', { name: 'Цена по счёту, строка 1' })).toBeVisible()
+})
+it('требует явного повторного сохранения после сравнения с новой версией', async () => {
+  const latest = documentView()
+  latest.revision = 7
+  latest.fields[0]!.effective_value = '5300.00'
+  const correct = vi
+    .spyOn(api, 'correct')
+    .mockRejectedValueOnce(
+      new ApiError(409, { code: 'VERSION_CONFLICT', message: 'Версия изменилась' }),
+    )
+    .mockResolvedValue({ ...latest, revision: 8 })
+  const { user } = launch()
+  await user.click(await screen.findByRole('button', { name: 'Исправить' }))
+  vi.mocked(api.getInvoice).mockResolvedValue(latest)
+  const input = screen.getByLabelText('Новое значение')
+  await user.clear(input)
+  await user.type(input, '5200')
+  await user.type(screen.getByLabelText('Основание'), 'Оригинал')
+  await user.click(screen.getByRole('button', { name: 'Сохранить исправление' }))
+  await user.click(await screen.findByRole('button', { name: 'Перечитать и сравнить' }))
+  expect(await screen.findByText(/Сейчас в счёте 5\s300,00/)).toBeVisible()
+  expect(correct).toHaveBeenCalledTimes(1)
+  expect(input).toHaveValue('5200')
+  await user.click(screen.getByRole('button', { name: 'Сохранить исправление' }))
+  expect(correct).toHaveBeenLastCalledWith(
+    expect.objectContaining({ revision: 7 }),
+    'price',
+    expect.objectContaining({ value: '5200.00' }),
+  )
+})
+
+it('при сбое перечтения защита старого черновика сохраняется', async () => {
+  vi.spyOn(api, 'correct').mockRejectedValue(
+    new ApiError(409, { code: 'VERSION_CONFLICT', message: 'Версия изменилась' }),
+  )
+  const { user } = launch()
+  await user.click(await screen.findByRole('button', { name: 'Исправить' }))
+  vi.mocked(api.getInvoice).mockRejectedValue(new Error('offline'))
+  const input = screen.getByLabelText('Новое значение')
+  await user.clear(input)
+  await user.type(input, '123')
+  await user.type(screen.getByLabelText('Основание'), 'Сверено')
+  await user.click(screen.getByRole('button', { name: 'Сохранить исправление' }))
+  await user.click(await screen.findByRole('button', { name: 'Перечитать и сравнить' }))
+  expect(await screen.findByText(/Сервис недоступен/)).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Сохранить исправление' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Перечитать и сравнить' })).toBeEnabled()
+})

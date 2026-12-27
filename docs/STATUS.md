@@ -1,13 +1,13 @@
 # DocLens · 2026-12-27 · codex/doclens
 
-На базе d6b806b завершены DL-01–17. [Отчёт DL-17](quality/tasks/DL-17.md). Все проверки и история контрактов хранятся в docs/quality/tasks.
+На базе 26e578c завершены DL-01–18. [Отчёт DL-18](quality/tasks/DL-18.md). Все проверки и история контрактов хранятся в docs/quality/tasks.
 
-npx vitest run src/features/imports/OrderImport.test.tsx и npm test — 7 тестов в 3 файлах. Проверены D2, двойное нажатие, пустая очередь, клавиатура и очистка сессии. npm run check:format и build прошли. test_orders.py 18/18, python scripts/verify.py fast — 2 + 182. Docker prepare, up, smoke и локальный Chrome через Skyvern SDK. Проверены ширины 1440 и 390, подтверждение заказа и пакетная загрузка двух созданных PDF.
+npx vitest run src/features/review/Review.test.tsx — 7/7. npm test — 16/16 в 6 файлах, check:format, TypeScript и build прошли. python scripts/verify.py fast — 2 + 182. uv run --frozen pytest -q tests/integration/test_field_actions.py tests/integration/test_reports.py — 5/5 на PostgreSQL. Docker prepare, up, smoke прошли. В Chrome через Skyvern проверены 1440, 1024, 390 px, рост на 5000.00, снимок до привязки, поворот при 120% и Esc с возвратом к правке.
 
-Автоматические UI-проверки выполнены на синтетике. Полноценная панель с доказательствами и поправками реализуется на следующем шаге. Участники пилота не привлекались.
+Проверено на синтетических файлах и моделях ответа API. Тест 1000 строк проверяет ограничение числа узлов DOM и стабильное выделение. Удобство для закупщиков ещё не измерялось.
 
-## DL-18 · Экран оригинала и исправления
+## DL-19 · Первый проход от загрузки до выгрузки
 
-Связать выбранную цену с областью оригинала. Дать подтвердить или исправить значение с последующим пересчётом.
+Проверить первое демо от загрузки заказа до отчёта, повторяемость и изоляцию учебных данных.
 
-Следующая команда — `python tools/plan.py show DL-18`.
+Следующая команда — `python tools/plan.py show DL-19`.

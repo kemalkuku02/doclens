@@ -1,0 +1,186 @@
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardList,
+  Info,
+} from 'lucide-react'
+import type { Field, Finding, InvoiceView } from '../../api/client'
+import { money } from '../../app/format'
+import { fieldLabel, display } from '../review/fields'
+import { FieldEditor, type Save } from '../review/FieldEditor'
+
+export function Findings({
+  data,
+  selected,
+  issue,
+  index,
+  choose,
+  source,
+  save,
+  readOnly,
+  openOrder,
+}: {
+  data: InvoiceView
+  selected?: Field
+  issue?: Finding
+  index: number
+  choose: (n: number) => void
+  source: () => void
+  save: Save
+  readOnly: boolean
+  openOrder: () => void
+}) {
+  const check = data.check!
+  const count = check.findings.length
+  const line = data.invoice?.lines.find((l) => l.line_id === selected?.line_id)
+  const pair = check.pairs.find((p) => p.line_id === line?.line_id)
+  const order = data.order?.lines.find((l) => l.line_id === pair?.order_line_id)
+  const unit = selected?.field_type
+  const currency = data.invoice?.currency
+  const problem = issue?.blocking
+  const price = issue?.code === 'PRICE_MISMATCH'
+  const compare = unit === 'price' && order && pair
+  const none = issue?.code === 'ORDER_NOT_SELECTED'
+  return (
+    <section className="card finding-panel" aria-label="Проверка данных">
+      <header className="finding-nav">
+        <h2>Проверка</h2>
+        {count ? (
+          <div className="question-count">
+            {index < 0 ? (
+              <button className="link" onClick={() => choose(0)}>
+                К вопросам ({count})
+              </button>
+            ) : (
+              <span>
+                Вопрос {index + 1} из {count}
+              </span>
+            )}
+            <button
+              className="icon-btn"
+              disabled={index <= 0}
+              onClick={() => choose(index - 1)}
+              aria-label="Предыдущий вопрос"
+            >
+              <ChevronLeft />
+            </button>
+            <button
+              className="icon-btn"
+              disabled={index >= count - 1}
+              onClick={() => choose(index + 1)}
+              aria-label="Следующий вопрос"
+            >
+              <ChevronRight />
+            </button>
+          </div>
+        ) : (
+          <span className="badge matched">
+            <CheckCircle2 />
+            Нет расхождений
+          </span>
+        )}
+      </header>
+      <div className="finding-content">
+        {issue && (
+          <div
+            className={'issue-title ' + (problem ? 'issue-block' : none ? 'issue-info' : 'issue-diff')}
+          >
+            {problem || !none ? <AlertTriangle /> : <Info />}
+            <div>
+              <strong>
+                {none && check.check_status === 'not_run'
+                  ? 'Арифметика проверена. Сверка с заказом не выполнена'
+                  : issue.code === 'OCR_UNCERTAIN' && unit === 'price'
+                    ? 'Проверьте цену в оригинале'
+                    : issue.explanation}
+              </strong>
+              {none && !readOnly && (
+                <button className="link" onClick={openOrder}>
+                  <ClipboardList />
+                  Выбрать заказ
+                </button>
+              )}
+              {price && selected?.verification === 'confirmed' && (
+                <small>Изменение цены ещё не согласовано</small>
+              )}
+            </div>
+          </div>
+        )}
+        {data.diagnostics.map((p) => (
+          <p className="note" key={p}>
+            {p}
+          </p>
+        ))}
+        {selected ? (
+          <div className="chosen-field">
+            <div className="chosen-heading">
+              <h3 tabIndex={-1} id="field-heading">
+                {fieldLabel(selected)}
+              </h3>
+              {line && (
+                <span>
+                  {line.sku} · {line.name}
+                </span>
+              )}
+            </div>
+            {compare ? (
+              <div className="comparison">
+                <div>
+                  <small>Заказ · за {line?.unit}</small>
+                  <strong>{money(order.price, false, currency)}</strong>
+                </div>
+                <div>
+                  <small>Счёт · за {line?.unit}</small>
+                  <strong>{money(line?.price, false, currency)}</strong>
+                </div>
+                <div className={pair.amounts.price_delta !== '0.00' ? 'delta' : ''}>
+                  <small>
+                    Разница · {pair.covered} {line?.unit}
+                  </small>
+                  <strong>{money(pair.amounts.price_delta, true, currency)}</strong>
+                </div>
+              </div>
+            ) : (
+              issue &&
+              (issue.expected != null || issue.actual != null) && (
+                <div className="comparison">
+                  <div>
+                    <small>Ожидалось</small>
+                    <strong>{display(unit ?? '', issue.expected, currency)}</strong>
+                  </div>
+                  <div>
+                    <small>В документе</small>
+                    <strong>{display(unit ?? '', issue.actual, currency)}</strong>
+                  </div>
+                </div>
+              )
+            )}
+            <FieldEditor
+              key={selected.id}
+              data={data}
+              field={selected}
+              onSource={source}
+              save={save}
+              readOnly={readOnly}
+            />
+          </div>
+        ) : (
+          !issue && (
+            <div className="empty-small">
+              <CheckCircle2 />
+              <h3>Выберите поле на странице или в таблице</h3>
+            </div>
+          )
+        )}
+        {!selected && issue && issue.order_line_id && (
+          <p>
+            Позиция заказа · {data.order?.lines.find((l) => l.line_id === issue.order_line_id)?.name}
+          </p>
+        )}
+        {check.is_partial && <p className="note">Частично проверено. Общая разница не рассчитана.</p>}
+      </div>
+    </section>
+  )
+}
