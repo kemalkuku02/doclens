@@ -29,13 +29,11 @@ test('Дубли · два артикула, явный выбор строки 
     await page.getByRole('link', { name: 'Входящие', exact: true }).first().click()
     await click('Загрузить счета')
     const bytes = await readFile(example('invoice-a.pdf'))
-    await page
-      .getByLabel('Выбрать счета')
-      .setInputFiles({
-        name: 'second.pdf',
-        mimeType: 'application/pdf',
-        buffer: Buffer.concat([bytes, Buffer.from('\n% copy\n')]),
-      })
+    await page.getByLabel('Выбрать счета').setInputFiles({
+      name: 'second.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.concat([bytes, Buffer.from('\n% copy\n')]),
+    })
     await page.getByRole('link', { name: 'Открыть', exact: true }).click()
     await click('Сравнить версии')
     await page.getByRole('radio', { name: /Связать как копию/ }).check()
