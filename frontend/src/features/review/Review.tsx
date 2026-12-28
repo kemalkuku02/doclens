@@ -171,6 +171,7 @@ function Document({
     }
     const next = findings[i]
     if (!next) return
+    switchTo('check')
     select({ field: next.field_id ?? undefined, question: next.id })
     focus((k) => k + 1)
   }
@@ -195,8 +196,12 @@ function Document({
   useLayoutEffect(() => {
     const panel = review.current?.querySelector('.finding-content')
     if (panel) panel.scrollTop = 0
-    if (selection?.focus) document.getElementById('field-heading')?.focus()
-  }, [selection])
+    if (tab === 'original') {
+      const area = review.current?.querySelector<HTMLElement>('.page-scroll')
+      area?.focus({ preventScroll: true })
+      area?.scrollIntoView?.({ block: 'nearest' })
+    } else if (selection?.focus) document.getElementById('field-heading')?.focus()
+  }, [selection, tab])
   function pick(f: Field, fromCanvas = false, page?: number) {
     select({ field: f.id, focus: fromCanvas, page })
     switchTo('check')
@@ -301,7 +306,7 @@ function Document({
         style={{ '--split': width + '%', '--rows': height + '%' } as CSSProperties}
       >
         <div className="review-columns" ref={review} data-tab={tab}>
-          <div className="tabs review-tabs">
+          <div className="tabs review-tabs" role="group" aria-label="Вид документа">
             <button
               aria-pressed={tab === 'original'}
               onClick={() => {
@@ -346,8 +351,8 @@ function Document({
         <Sizer value={height} change={setHeight} />
         <Positions data={data} selected={selected} onSelect={pick} />
       </div>
-      <footer className="review-footer">
-        <div className="review-sum">
+      <footer className="review-footer" aria-label="Итог сверки и действия">
+        <div className="review-sum" aria-live="polite" aria-atomic="true">
           {check.is_partial
             ? 'Частично проверено'
             : moneyDelta != null

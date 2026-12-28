@@ -29,7 +29,7 @@ it('для тысячи позиций ограничивает DOM и сохр�
   expect(container.querySelectorAll('tbody tr').length).toBeLessThan(80)
   expect(screen.getByRole('table')).toHaveAttribute('aria-rowcount', '1001')
   await user.type(screen.getByRole('searchbox', { name: 'Найти позицию' }), 'Z-998')
-  const button = screen.getByRole('button', { name: 'Цена по счёту, строка 999' })
+  const button = screen.getByRole('button', { name: /^5\s700,00\s₽ · Цена по счёту, строка 999$/ })
   expect(button).toHaveClass('selected')
   await user.click(button)
   expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: 'p998' }))

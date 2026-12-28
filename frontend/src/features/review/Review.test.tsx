@@ -50,7 +50,7 @@ it('test_confirm_preserves_difference', async () => {
   expect(screen.getByAltText('Оригинал, страница 1')).toBeVisible()
   await user.click(screen.getByRole('button', { name: 'Артикул на странице 1' }))
   expect(screen.getByRole('heading', { name: 'Артикул' })).toHaveFocus()
-  await user.click(screen.getByRole('button', { name: 'Цена по счёту, строка 1' }))
+  await user.click(screen.getByRole('button', { name: /^5\s700,00\s₽ · Цена по счёту, строка 1$/ }))
   expect(screen.getByAltText('Оригинал, страница 2')).toBeVisible()
   await user.click(screen.getByRole('button', { name: 'Цифра прочитана верно' }))
   await waitFor(() =>
@@ -120,9 +120,9 @@ it('привязка поворачивается вместе с видимой
 it('видно что фильтр скрыл спорную позицию, можно снять фильтр', async () => {
   const { user } = launch()
   await user.type(await screen.findByRole('searchbox', { name: 'Найти позицию' }), 'другое')
-  expect(screen.queryByRole('button', { name: 'Цена по счёту, строка 1' })).toBeNull()
+  expect(screen.queryByRole('button', { name: /^5\s700,00\s₽ · Цена по счёту, строка 1$/ })).toBeNull()
   await user.click(screen.getByRole('button', { name: 'Скрыто спорных строк — 1. Показать все' }))
-  expect(screen.getByRole('button', { name: 'Цена по счёту, строка 1' })).toBeVisible()
+  expect(screen.getByRole('button', { name: /^5\s700,00\s₽ · Цена по счёту, строка 1$/ })).toBeVisible()
 })
 it('требует явного повторного сохранения после сравнения с новой версией', async () => {
   const latest = documentView()
@@ -338,4 +338,46 @@ it('спор требует отдельного основания и сохр�
   expect(screen.getByLabelText('Причина спора')).toHaveValue('Условия не согласованы')
   expect(submit).toBeDisabled()
   expect(decide).toHaveBeenCalledOnce()
+})
+
+it('задаёт область клавишами после поворота и возвращает фокус без отправки формы', async () => {
+  const update = vi.spyOn(api, 'correct').mockResolvedValue(documentView())
+  const { user } = launch()
+  await user.click(await screen.findByRole('button', { name: 'Исправить' }))
+  await user.click(screen.getByRole('button', { name: 'Указать область на странице' }))
+  const dialog = screen.getByRole('dialog')
+  const rotate = dialog.querySelector<HTMLButtonElement>('[aria-label="Повернуть"]')!
+  await user.click(rotate)
+  const region = dialog.querySelector<HTMLElement>('.page-scroll')!
+  region.focus()
+  await user.keyboard('{ArrowRight}{Shift>}{ArrowDown}{/Shift}{Enter}')
+  expect(screen.getByText('Выделено вручную · страница 2')).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Изменить область' })).toHaveFocus()
+  expect(update).not.toHaveBeenCalled()
+  await user.clear(screen.getByLabelText('Новое значение'))
+  await user.type(screen.getByLabelText('Новое значение'), '5200,00')
+  await user.type(screen.getByLabelText('Основание'), 'Другая строка')
+  await user.click(screen.getByRole('button', { name: 'Сохранить исправление' }))
+  await waitFor(() => expect(update).toHaveBeenCalledOnce())
+  const selected = update.mock.calls[0]![2].evidence!
+  expect(selected.page_no).toBe(2)
+  expect(selected.bbox.map((x) => Math.round(x * 100))).toEqual([63, 42, 78, 47])
+})
+
+it('Tab ведёт на выбранную область, стрелки и Home переходят между полями', async () => {
+  const data = documentView()
+  data.fields[1]!.evidence[0]!.page_no = 2
+  const { user } = launch(data)
+  const price = await screen.findByRole('button', { name: 'Цена на странице 2' })
+  const sku = screen.getByRole('button', { name: 'Артикул на странице 2' })
+  expect(sku).toHaveAttribute('tabindex', '-1')
+  screen.getByRole('region', { name: 'Область страницы' }).focus()
+  await user.tab()
+  expect(price).toHaveFocus()
+  await user.keyboard('{ArrowDown}')
+  expect(sku).toHaveFocus()
+  await user.keyboard('{Home}')
+  expect(price).toHaveFocus()
+  await user.keyboard('{End}{Enter}')
+  expect(screen.getByRole('heading', { name: 'Артикул' })).toHaveFocus()
 })

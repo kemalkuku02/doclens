@@ -35,6 +35,11 @@ def start(run, case):
             from tests.support.assets import book, ORDER_ROW
 
             (path.parent / "repeated.xlsx").write_bytes(book(extra=ORDER_ROW))
+        if case == "large":
+            sys.path.insert(0, str(ROOT / "backend"))
+            from tests.support.page_cases import large_invoice
+
+            large_invoice(path.parent)
         if case == "pages":
             sys.path.insert(0, str(ROOT / "backend"))
             from tests.support.page_cases import pages_pdf
@@ -87,7 +92,7 @@ if __name__ == "__main__":
             "case",
             nargs="?",
             default="A",
-            choices=["A", "B", "C", "D", "E", "scan", "pages", "duplicate"],
+            choices=["A", "B", "C", "D", "E", "scan", "pages", "duplicate", "large"],
         )
         args = p.parse_args()
         if not re.fullmatch(r"[a-f0-9]{12}", args.run):

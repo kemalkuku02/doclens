@@ -20,8 +20,10 @@ async function open(page: Page, file: string, simulated: boolean) {
   await page.getByRole('button', { name: 'Сверить с заказом' }).click()
   await expect(page.locator('.order-strip')).toContainText('Заказ № 42')
   await expect(page.locator('.mode-text')).toContainText('Склад не проверялся')
-  await expect(page.locator('.paper img')).toBeVisible()
-  await page.waitForFunction(() => document.querySelector<HTMLImageElement>('.paper img')?.naturalWidth)
+  await expect(page.locator('.paper img:visible')).toBeVisible()
+  await page.waitForFunction(
+    () => document.querySelector<HTMLImageElement>('.paper img:not([hidden])')?.naturalWidth,
+  )
 }
 async function download(page: Page, kind: 'json' | 'xlsx', path: string) {
   const event = page.waitForEvent('download')

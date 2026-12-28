@@ -63,12 +63,13 @@ export function Positions({
     getItemKey: (i) => filtered[i]?.line.line_id ?? i,
     estimateSize: () => 60,
     initialRect: { width: 1080, height: 260 },
-    scrollPaddingStart: 38,
+    // The sticky header already takes up space before tbody. Align its first
+    // visible row with the start of tbody, without subtracting the header twice.
     overscan: 6,
   })
   const chosen = selected?.line_id ? filtered.findIndex((x) => x.line.line_id === selected.line_id) : -1
   useLayoutEffect(() => {
-    if (virtual && chosen >= 0) rows.scrollToIndex(chosen, { align: 'center' })
+    if (virtual && chosen >= 0) rows.scrollToIndex(chosen, { align: 'start' })
     else if (chosen >= 0) {
       const parent = scroller.current
       const row = parent?.querySelector('.current-line')
@@ -94,7 +95,11 @@ export function Positions({
           (selected?.id === f.id ? ' selected' : '') +
           (isUncertain(f) ? ' uncertain' : '')
         }
-        aria-label={label ?? fieldLabel(f) + ', строка ' + (i + 1)}
+        aria-label={
+          display(f.field_type, f.effective_value, data.invoice?.currency) +
+          ' · ' +
+          (label ?? fieldLabel(f) + ', строка ' + (i + 1))
+        }
         onClick={() => onSelect(f)}
       >
         {isUncertain(f) && <AlertCircle />}
@@ -212,7 +217,7 @@ export function Positions({
                   className={line.line_id === selected?.line_id ? 'current-line' : ''}
                 >
                   <td>
-                    {issue && <span className="issue-mark" aria-label="Есть вопрос" />}
+                    {issue && <span className="issue-mark" role="img" aria-label="Есть вопрос" />}
                     {cell(fields('sku'), i)}
                   </td>
                   <td>{cell(fields('name'), i)}</td>

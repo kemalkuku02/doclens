@@ -135,7 +135,7 @@ export function Orders() {
             </p>
           </div>
         ) : (
-          <div className="table-scroll">
+          <div className="table-scroll" tabIndex={0} role="region" aria-label="Список заказов">
             <table>
               <thead>
                 <tr>

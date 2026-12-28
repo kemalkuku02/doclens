@@ -98,7 +98,7 @@
     -webkit-font-smoothing: antialiased;
   }
   body {
-    min-width: 300px;
+    min-width: 0;
   }
   body:has(dialog[open]) {
     overflow: hidden;
@@ -885,7 +885,7 @@
   }
   .toast-region {
     position: fixed;
-    bottom: 24px;
+    bottom: 88px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 25;
@@ -901,7 +901,7 @@
     box-shadow: 0 8px 22px #0f24451c;
     border-radius: 12px;
     padding: 8px 8px 8px 18px;
-    min-width: 280px;
+    min-width: min(280px, 94vw);
     width: max-content;
     max-width: min(620px, 94vw);
   }
@@ -1047,4 +1047,86 @@
 }
 .sample-action .alert {
   margin-top: 8px;
+}
+
+@media (max-width: 320px) {
+  :root {
+    --gutter: 8px;
+  }
+  .shell-inner,
+  .shell nav,
+  .shell-tools {
+    height: auto;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .shell nav a {
+    height: 40px;
+  }
+  .page {
+    padding-block: 12px 24px;
+  }
+  .button,
+  .link,
+  .badge,
+  .modal,
+  .modal-body,
+  .toast,
+  .alert,
+  .stack,
+  .modal-title h2 {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .modal-title,
+  .modal-actions,
+  .modal-body,
+  .button,
+  .panel,
+  .toolbar,
+  .login {
+    padding: 8px;
+    gap: 8px;
+  }
+  .modal-title h2 {
+    font-size: 18px;
+  }
+  .modal-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .modal-actions .button {
+    width: 100%;
+  }
+  .toast {
+    padding: 8px;
+    gap: 4px;
+  }
+  .toast > .lucide {
+    display: none;
+  }
+  .tabs {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tabs button {
+    max-width: 100%;
+    white-space: normal;
+  }
+  .toolbar,
+  .page-heading,
+  .searchbox,
+  .control,
+  .control :is(input, textarea, select) {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+@media (max-height: 520px), (max-width: 320px) {
+  .modal-actions,
+  .modal-title {
+    position: static;
+  }
 }

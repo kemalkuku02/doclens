@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft, ArrowUpRight, History as HistoryIcon } from 'lucide-react'
 import { api, type InvoiceView, type Types } from '../../api/client'
-import { when, checkLabels, money } from '../../app/format'
+import { when, checkLabels, money, decisions } from '../../app/format'
 import { Busy, ErrorBox, Modal } from '../../components/ui'
 import { display, labels } from '../review/fields'
 import '../review/Review.css'
@@ -51,13 +51,13 @@ export function History() {
                   {when(event.created_at)} ·{' '}
                   {event.login === 'operator' ? 'Оператор' : (event.login ?? 'Система')}
                 </small>
-                <h3>
+                <h2>
                   {event.details.decision === 'accepted'
                     ? 'Счёт согласован'
                     : event.details.decision === 'disputed'
                       ? 'Счёт оспорен'
                       : (events[event.command] ?? event.command)}
-                </h3>
+                </h2>
                 {event.details.reason_by_finding && typeof event.details.reason_by_finding === 'object'
                   ? Object.entries(event.details.reason_by_finding).map(([id, reason]) => (
                       <p key={id}>{String(reason)}</p>
@@ -134,6 +134,7 @@ function describeSnapshot(view: InvoiceView) {
     ['Распознавание', extractor],
     ['Заказ', view.order ? '№ ' + view.order.number + ' · в. ' + view.order.version_no : 'Не выбран'],
     ['Проверка', checkLabels[check.check_status]],
+    ['Решение', decisions[check.decision_status]],
     ['Вопросы', String(check.findings.length)],
     [
       'Разница',
@@ -184,7 +185,7 @@ function Versions({ before, after }: { before: InvoiceView; after: InvoiceView }
     )
   }
   return (
-    <div className="table-scroll">
+    <div className="table-scroll" tabIndex={0} role="region" aria-label="Изменения реквизитов и строк">
       <table aria-label="Сравнение версий">
         <thead>
           <tr>

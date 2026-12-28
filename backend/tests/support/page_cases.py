@@ -61,3 +61,55 @@ def pages_pdf(folder, *, ambiguous=False):
     write(464, 798, "Страница 2 из 2")
     c.save()
     return target
+
+
+def large_invoice(folder, *, count=1000):
+    """Fifty positions on each page. The last pages use the same repeated header."""
+    font = os.getenv(
+        "PROBE_FONT",
+        "C:/Windows/Fonts/arial.ttf"
+        if os.name == "nt"
+        else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    )
+    pdfmetrics.registerFont(TTFont("LargeForm", font))
+    path = folder / f"positions-{count}.pdf"
+    page = Canvas(str(path), pagesize=(595, 940), invariant=True)
+    total_pages = (count + 49) // 50
+    for n in range(total_pages):
+        page.setFont("LargeForm", 10)
+        page.setFillColor("#152C43")
+        if not n:
+            for i, text in enumerate(
+                [
+                    "Счёт № 0000087 от 10.10.2026",
+                    "Поставщик ООО Весна",
+                    "ИНН 0123456789",
+                    "Валюта RUB",
+                    "Без НДС",
+                ]
+            ):
+                page.drawString(33, 915 - 16 * i, text)
+
+        def line(y, values):
+            for x, value in zip((33, 116, 302, 355, 422, 503), values, strict=True):
+                page.drawString(x, y, value)
+
+        line(822, ["Код", "Наименование", "Ед.", "Кол-во", "Цена", "Сумма"])
+        for i in range(50):
+            index = n * 50 + i + 1
+            if index > count:
+                break
+            price = f"{1000 + index},00"
+            line(
+                798 - 14 * i,
+                [f"R-{index:04}", "Кабель монтажный", "шт.", "1", price, price],
+            )
+        if n == total_pages - 1:
+            page.drawString(33, 82, f"Всего позиций {count}")
+            page.drawString(
+                420, 60, f"Итого {1000 * count + count * (count + 1) // 2},00"
+            )
+        page.drawString(432, 24, f"Страница {n + 1} из {total_pages}")
+        page.showPage()
+    page.save()
+    return path

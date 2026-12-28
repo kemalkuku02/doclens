@@ -24,6 +24,7 @@ function CorrectionDialog({
   const [reason, setReason] = useState('')
   const [region, setRegion] = useState<ManualRegion>()
   const [drawing, setDrawing] = useState(false)
+  const areaButton = useRef<HTMLButtonElement>(null)
   const [changed, setChanged] = useState(false)
   const [error, setError] = useState<unknown>()
   const [invalid, setInvalid] = useState('')
@@ -181,7 +182,13 @@ function CorrectionDialog({
             />
           </label>
           <div>
-            <button type="button" className="link" onClick={() => setDrawing(!drawing)}>
+            <button
+              ref={areaButton}
+              type="button"
+              className="link"
+              aria-expanded={drawing}
+              onClick={() => setDrawing(!drawing)}
+            >
               <ScanLine />
               {drawing
                 ? 'Закрыть просмотр'
@@ -193,7 +200,10 @@ function CorrectionDialog({
           </div>
           {drawing && (
             <div className="draw-field">
-              <p>Выделите прямоугольник мышью или пальцем.</p>
+              <p>
+                Выделите прямоугольник мышью или пальцем. С клавиатуры перейдите к области страницы.
+                Стрелки перемещают рамку, Shift со стрелками меняет размер, Enter сохраняет выделение.
+              </p>
               <PageCanvas
                 data={base}
                 selected={field}
@@ -202,6 +212,7 @@ function CorrectionDialog({
                 draw={(value) => {
                   setRegion(value)
                   setDrawing(false)
+                  areaButton.current?.focus()
                 }}
               />
             </div>

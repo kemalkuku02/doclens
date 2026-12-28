@@ -29,7 +29,7 @@
 .job-progress small {
   display: block;
   color: var(--text);
-  font-size: 13px;
+  font-size: 14px;
   overflow-wrap: anywhere;
   white-space: normal;
 }
@@ -50,7 +50,7 @@
   flex-wrap: wrap;
 }
 .job-description span {
-  font-size: 13px;
+  font-size: 14px;
 }
 .job-done {
   color: var(--teal);

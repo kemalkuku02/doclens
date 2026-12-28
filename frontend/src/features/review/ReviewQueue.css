@@ -42,17 +42,10 @@
 }
 .finding-nav .queue-button {
   min-height: 40px;
+  min-width: 40px;
   font-size: 14px;
 }
-@container (max-width: 425px) {
-  .queue-button span {
-    display: none;
-  }
-}
 @media (max-width: 680px) {
-  .queue-button span {
-    display: none;
-  }
   .queue-item {
     display: grid;
     grid-template-columns: 1fr auto;
