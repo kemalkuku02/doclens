@@ -151,18 +151,25 @@ export class ApiClient {
       key,
     })
   }
-  createInvoices(files: File[], key?: string) {
+  createInvoices(files: File[], key?: string, ids?: string[]) {
     const body = new FormData()
     files.forEach((f, i) => {
       body.append('files[]', f)
-      body.append('item_ids', String(i))
+      body.append('item_ids', ids?.[i] ?? String(i))
     })
     return this.request<Types['Batch']>('/invoices', { method: 'POST', body, key })
   }
-  getInvoice = (id: string) => this.request<InvoiceView>('/invoices/' + id)
+  getInvoice = (id: string, signal?: AbortSignal) =>
+    this.request<InvoiceView>('/invoices/' + id, { signal })
   invoices = (filters: Record<string, string | number | undefined | null> = {}) =>
     this.request<Types['Feed']>('/invoices' + query(filters))
-  job = (id: string) => this.request<Types['Job']>('/jobs/' + id)
+  job = (id: string, signal?: AbortSignal) => this.request<Types['Job']>('/jobs/' + id, { signal })
+  jobAction = (job: Types['Job'], action: 'retry' | 'cancel') =>
+    this.request<Types['Job']>('/jobs/' + job.id + '/' + action, {
+      method: 'POST',
+      revision: job.revision,
+      body: {},
+    })
   getCheck = (id: string) => this.request<InvoiceView>('/checks/' + id)
   history = (id: string) => this.request<Types['History']>('/invoices/' + id + '/history')
   health = () => this.request<Record<string, boolean>>('/health/ready')

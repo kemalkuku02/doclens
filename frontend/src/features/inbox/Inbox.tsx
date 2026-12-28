@@ -15,6 +15,7 @@ import { useWorkspace } from '../../app/context'
 import { Busy, ErrorBox, SearchBox, Status } from '../../components/ui'
 import { Empty } from './Empty'
 import { Upload } from './Upload'
+import { JobProgress } from './BatchUpload'
 
 export const processing = (status: Types['State']) => status === 'queued' || status === 'processing'
 const statuses = [
@@ -36,7 +37,14 @@ export function Inbox() {
   const cache = useQueryClient()
   const { notify } = useWorkspace()
   const status = params.get('status') ?? ''
+  const suppliers = useQuery({
+    queryKey: ['suppliers'],
+    queryFn: () => api.suppliers(),
+    enabled: filters,
+  })
   const options = {
+    supplier_id: params.get('supplier_id'),
+    question: params.get('question'),
     status,
     q: deferred,
     cursor: params.get('cursor'),
@@ -95,7 +103,17 @@ export function Inbox() {
             />
             <div className="row">
               <button
-                className={'button ' + (filters || options.since || options.until ? 'active' : '')}
+                className={
+                  'button ' +
+                  (filters ||
+                  options.since ||
+                  options.until ||
+                  options.supplier_id ||
+                  options.question ||
+                  !statuses.some(([id]) => id === status)
+                    ? 'active'
+                    : '')
+                }
                 aria-expanded={filters}
                 onClick={() => setFilters(!filters)}
               >
@@ -114,6 +132,52 @@ export function Inbox() {
           </div>
           {filters && (
             <div className="extra-filters">
+              <label className="control">
+                Поставщик
+                <select
+                  value={options.supplier_id ?? ''}
+                  onChange={(e) => change('supplier_id', e.target.value)}
+                >
+                  <option value="">Все поставщики</option>
+                  {suppliers.data?.items.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} · {s.inn}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <ErrorBox error={suppliers.error} retry={() => void suppliers.refetch()} />
+              <label className="control">
+                Статус
+                <select value={status} onChange={(e) => change('status', e.target.value)}>
+                  {statuses.map(([id, text]) => (
+                    <option value={id} key={id}>
+                      {text}
+                    </option>
+                  ))}
+                  <option value="queued">В очереди</option>
+                  <option value="processing">Обработка</option>
+                  <option value="cancelled">Отменены</option>
+                  <option value="pending">Ожидают решения</option>
+                  <option value="accepted">Согласованы</option>
+                  <option value="disputed">Оспорены</option>
+                </select>
+              </label>
+              <label className="control">
+                Вопрос
+                <select
+                  value={options.question ?? ''}
+                  onChange={(e) => change('question', e.target.value)}
+                >
+                  <option value="">Все вопросы</option>
+                  <option value="OCR_UNCERTAIN">Распознавание</option>
+                  <option value="PRICE_MISMATCH">Цена</option>
+                  <option value="ORDER_QTY_MISMATCH">Количество</option>
+                  <option value="POSSIBLE_DUPLICATE">Дубли</option>
+                  <option value="VAT_MISMATCH">НДС</option>
+                  <option value="SKU_NOT_FOUND">Артикул</option>
+                </select>
+              </label>
               <label className="control">
                 С даты
                 <input
@@ -209,6 +273,9 @@ export function Inbox() {
                                 ? 'Выберите заказ'
                                 : mode(item.mode)}
                           </small>
+                          {['failed', 'cancelled'].includes(item.processing_status) && (
+                            <JobProgress key={item.job_id} id={item.job_id} compact />
+                          )}
                         </td>
                         <td>
                           {item.closed_as
@@ -218,7 +285,9 @@ export function Inbox() {
                               : '—'}
                         </td>
                         <td className="right">
-                          {item.decision_status === 'accepted' ? 0 : (item.finding_count ?? '—')}
+                          {item.closed_as || item.decision_status === 'accepted'
+                            ? 0
+                            : (item.finding_count ?? '—')}
                         </td>
                         <td>
                           <ChevronRight />

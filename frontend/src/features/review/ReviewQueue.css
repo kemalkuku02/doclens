@@ -1,0 +1,66 @@
+.queue-modal {
+  font-size: 15px;
+}
+.queue-modal p {
+  color: var(--text);
+  font-size: 14px;
+  margin-top: 8px;
+}
+.queue-modal ol {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+.queue-modal li + li {
+  border-top: 1px solid var(--line);
+}
+.queue-item {
+  padding: 12px 8px;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  width: 100%;
+  border-radius: 8px;
+}
+.queue-item:hover,
+.queue-item:focus-visible {
+  background: #f1f7f8;
+}
+.queue-item > span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.queue-reason {
+  display: block;
+  color: var(--text);
+  font-size: 14px;
+}
+.queue-item .queue-delta {
+  white-space: nowrap;
+  color: var(--warm);
+}
+.finding-nav .queue-button {
+  min-height: 40px;
+  font-size: 14px;
+}
+@container (max-width: 425px) {
+  .queue-button span {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  .queue-button span {
+    display: none;
+  }
+  .queue-item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .queue-item > span {
+    grid-column: 1/-1;
+  }
+  .queue-item .lucide {
+    grid-column: 2;
+  }
+}

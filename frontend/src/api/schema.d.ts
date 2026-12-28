@@ -396,6 +396,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/jobs/{job_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel */
+        post: operations["cancel_api_v1_jobs__job_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{job_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry */
+        post: operations["retry_api_v1_jobs__job_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -1113,6 +1147,7 @@ export interface components {
             /** Previous Invoice Id */
             previous_invoice_id?: string | null;
             processing_status: components["schemas"]["State"];
+            review_queue?: components["schemas"]["ReviewQueue"] | null;
             /** Revision */
             revision: number;
             /** Supplier Id */
@@ -1122,6 +1157,8 @@ export interface components {
         };
         /** Job */
         Job: {
+            /** Allowed Actions */
+            allowed_actions: ("cancel" | "retry")[];
             /** Attempt */
             attempt: number;
             /** Cancel Requested */
@@ -1139,6 +1176,11 @@ export interface components {
              */
             id: string;
             /**
+             * Invoice Id
+             * Format: uuid
+             */
+            invoice_id: string;
+            /**
              * Next At
              * Format: date-time
              */
@@ -1147,10 +1189,14 @@ export interface components {
             page_count: number;
             /** Page No */
             page_no: number;
+            /** Revision */
+            revision: number;
             status: components["schemas"]["State"];
         } & {
             [key: string]: unknown;
         };
+        /** JobAction */
+        JobAction: Record<string, never>;
         /** Line */
         Line: {
             /** Line Id */
@@ -1407,6 +1453,40 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** ReviewItem */
+        ReviewItem: {
+            /** Confidence */
+            confidence: number | null;
+            /** Field Id */
+            field_id: string | null;
+            /** Finding Id */
+            finding_id: string | null;
+            /** Page No */
+            page_no: number | null;
+            /** Path */
+            path: string;
+            /** Reason */
+            reason: string;
+            /** Total Delta */
+            total_delta: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** ReviewQueue */
+        ReviewQueue: {
+            /** Additional */
+            additional: components["schemas"]["ReviewItem"][];
+            /** Budget */
+            budget: number;
+            /** Eligible */
+            eligible: number;
+            /** Mandatory */
+            mandatory: components["schemas"]["ReviewItem"][];
+            /** Policy */
+            policy: string;
+        } & {
+            [key: string]: unknown;
+        };
         Scalar: string | boolean | number | null;
         /** Selection */
         Selection: {
@@ -1471,6 +1551,8 @@ export interface components {
             item_id: string;
             /** Job Id */
             job_id?: string | null;
+            /** Request Id */
+            request_id?: string | null;
             /** Revision */
             revision?: number | null;
             status: components["schemas"]["State"];
@@ -3604,6 +3686,200 @@ export interface operations {
             /** @description Successful Response */
             200: {
                 headers: {
+                    /** @description Версия счёта */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+            /** @description Ошибка запроса */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+        };
+    };
+    cancel_api_v1_jobs__job_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header: {
+                Origin: string;
+                "Idempotency-Key": string;
+                "X-CSRF-Token": string;
+                "If-Match": string;
+            };
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["JobAction"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    /** @description Версия счёта */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+            /** @description Ошибка запроса */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+        };
+    };
+    retry_api_v1_jobs__job_id__retry_post: {
+        parameters: {
+            query?: never;
+            header: {
+                Origin: string;
+                "Idempotency-Key": string;
+                "X-CSRF-Token": string;
+                "If-Match": string;
+            };
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["JobAction"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    /** @description Версия счёта */
+                    ETag?: string;
                     [name: string]: unknown;
                 };
                 content: {

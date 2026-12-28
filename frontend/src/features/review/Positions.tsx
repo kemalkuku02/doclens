@@ -22,7 +22,11 @@ export function Positions({
     const map = new Map(data.fields.map((f) => [f.path, f]))
     const pairs = new Map(check.pairs.map((p) => [p.line_id, p]))
     const orders = new Map(data.order?.lines.map((l) => [l.line_id, l]))
-    const issues = new Set(check.findings.map((f) => f.line_id))
+    const open = check.decision_status !== 'accepted' && !data.closed_as
+    const issues = new Set(open ? check.findings.map((f) => f.line_id) : [])
+    const additional = new Map(
+      (open ? (data.review_queue?.additional ?? []) : []).map((q, i) => [q.field_id, i]),
+    )
     const blocked = new Set(check.findings.filter((f) => f.blocking).map((f) => f.line_id))
     const list = (data.invoice?.lines ?? []).map((line, i) => {
       const fields = (name: string) => map.get('invoice.lines.' + i + '.' + name)
@@ -33,7 +37,8 @@ export function Positions({
       const uncertain = values.some((f) => f && isUncertain(f))
       const unreviewed = values.some((f) => f && f.verification === 'unreviewed')
       const issue = issues.has(line.line_id!)
-      const priority = blocked.has(line.line_id!) ? 0 : uncertain ? 1 : issue ? 2 : 3
+      const risk = Math.min(...values.map((f) => (f && additional.get(f.id)) ?? additional.size))
+      const priority = !open ? 0 : blocked.has(line.line_id!) ? 0 : uncertain ? 1 : issue ? 2 : 3 + risk
       return { i, line, fields, pair, order, unreviewed, issue, priority }
     })
     return { list, header: data.fields.filter((f) => !f.line_id), unused: [...orders.values()] }

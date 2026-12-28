@@ -26,8 +26,14 @@ def enqueue(u: UnitOfWork, source: UUID, pages: int, revision: int = 1) -> UUID:
 
 def get_job(u: UnitOfWork, job_id: UUID) -> Row:
     row = u.find(
-        """SELECT id,status,attempt,page_no,page_count,error_code,cancel_requested,
-                      created_at,next_at FROM jobs WHERE workspace_id=:ws AND id=:id""",
+        """SELECT j.id,j.status,j.attempt,j.page_no,j.page_count,j.error_code,j.cancel_requested,
+                j.created_at,j.next_at,j.input_revision AS revision,i.id AS invoice_id,
+                CASE WHEN j.id<>i.job_id OR i.current_check_id IS NOT NULL OR j.input_revision<>i.revision THEN ARRAY[]::text[]
+                     WHEN j.status IN ('failed','cancelled') THEN ARRAY['retry']
+                     WHEN j.status IN ('queued','processing') AND NOT j.cancel_requested THEN ARRAY['cancel']
+                     ELSE ARRAY[]::text[] END AS allowed_actions
+            FROM jobs j JOIN invoices i ON i.workspace_id=j.workspace_id AND i.document_version_id=j.document_version_id
+            WHERE j.workspace_id=:ws AND j.id=:id""",
         id=job_id,
     )
     if row is None:

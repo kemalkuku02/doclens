@@ -48,6 +48,9 @@ def run_once(db: Database, *, owner: str, handler: Handler | None) -> bool:
         )
     except (SQLAlchemyError, OSError):
         queue.finish_job(lease, {"error_code": "TEMPORARY", "retryable": True})
+    except Exception:  # noqa: BLE001 - isolate handler failures without logging document content
+        log.error("processing_failed job_id=%s", lease.id)
+        queue.finish_job(lease, {"error_code": "PROCESSING_FAILED"})
     finally:
         stop.set()
         thread.join(timeout=3)

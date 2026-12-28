@@ -231,7 +231,26 @@ class Decision(DTO):
     created_at: datetime
 
 
+class ReviewItem(DTO):
+    field_id: UUID | None
+    finding_id: UUID | None
+    path: str
+    page_no: int | None
+    reason: str
+    confidence: float | None
+    total_delta: str | None
+
+
+class ReviewQueue(DTO):
+    mandatory: list[ReviewItem]
+    additional: list[ReviewItem]
+    eligible: int
+    budget: int
+    policy: str
+
+
 class InvoiceView(DTO):
+    review_queue: ReviewQueue | None = None
     decisions: list[Decision] | None = None
     decision_version: int | None = None
     duplicates: list[DuplicateCandidate] | None = None
@@ -290,6 +309,9 @@ class Feed(DTO):
 
 
 class Job(DTO):
+    invoice_id: UUID
+    revision: int
+    allowed_actions: list[Literal["cancel", "retry"]]
     id: UUID
     status: State
     attempt: int
@@ -308,6 +330,7 @@ class ErrorInfo(DTO):
 
 
 class UploadItem(DTO):
+    request_id: UUID | None = None
     filename: str
     item_id: str
     status: State

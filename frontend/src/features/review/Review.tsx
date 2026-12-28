@@ -23,6 +23,7 @@ import { useWorkspace } from '../../app/context'
 import { Busy, ErrorBox, Status } from '../../components/ui'
 import { PageCanvas } from '../../components/PageCanvas'
 import { processing } from '../inbox/Inbox'
+import { JobProgress } from '../inbox/BatchUpload'
 import { DecisionControls } from '../checks/DecisionDialog'
 import { ExportPanel } from '../checks/ExportPanel'
 import { Findings } from '../checks/Findings'
@@ -34,7 +35,7 @@ export function Review({ snapshot = false }: { snapshot?: boolean }) {
   const { id = '' } = useParams()
   const item = useQuery({
     queryKey: [snapshot ? 'check' : 'invoice', id],
-    queryFn: () => (snapshot ? api.getCheck(id) : api.getInvoice(id)),
+    queryFn: ({ signal }) => (snapshot ? api.getCheck(id) : api.getInvoice(id, signal)),
     refetchOnWindowFocus: false,
     refetchInterval: (q) => (q.state.data && processing(q.state.data.processing_status) ? 1200 : false),
   })
@@ -56,28 +57,11 @@ export function Review({ snapshot = false }: { snapshot?: boolean }) {
           <div className="panel stack">
             <h1>{data.filename}</h1>
             <Status status={data.processing_status} />
-            {processing(data.processing_status) ? (
-              <Busy text="Обрабатываем счёт…" />
-            ) : (
-              <p role="alert">
-                {data.error_code === 'MODEL_UNAVAILABLE' ? (
-                  <>
-                    Для распознавания нужны проверенные веса OCR. На компьютере с DocLens выполните{' '}
-                    <code>python scripts/prepare_models.py</code> и повторите обработку. Текстовые PDF
-                    доступны и без весов.
-                  </>
-                ) : data.error_code === 'PARSE_TIMEOUT' ? (
-                  'Превышено время разбора. Проверьте качество страниц и подготовьте менее объёмную копию файла.'
-                ) : data.error_code === 'LIMIT_EXCEEDED' ? (
-                  'Документ превышает лимиты обработки. Уменьшите разрешение скана, сохранив читаемость цифр.'
-                ) : (
-                  <>
-                    Проверьте исходный PDF, PNG или JPEG и загрузите исправленный файл.{' '}
-                    {data.error_code}
-                  </>
-                )}
-              </p>
-            )}
+            <JobProgress
+              key={data.job_id}
+              id={data.job_id}
+              initialError={data.processing_status === 'failed' ? data.error_code : null}
+            />
             <a
               className="link"
               download
@@ -220,7 +204,10 @@ function Document({
     if (!fromCanvas && window.innerWidth <= 1024) review.current?.scrollIntoView?.({ block: 'start' })
   }
   function save(updated: InvoiceView, notice: string) {
-    cache.setQueryData(['invoice', id], updated)
+    void cache.cancelQueries({ queryKey: ['invoice', id] })
+    cache.setQueryData<InvoiceView>(['invoice', id], (previous) =>
+      previous && previous.revision > updated.revision ? previous : updated,
+    )
     if (updated.previous_invoice_id)
       void cache.invalidateQueries({ queryKey: ['invoice', updated.previous_invoice_id] })
     for (const name of ['inbox', 'history', 'check']) void cache.invalidateQueries({ queryKey: [name] })
@@ -350,6 +337,10 @@ function Document({
             save={save}
             readOnly={readOnly}
             openOrder={() => setPicker(data)}
+            pickQueueField={(fieldId) => {
+              const field = data.fields.find((f) => f.id === fieldId)
+              if (field) pick(field, true)
+            }}
           />
         </div>
         <Sizer value={height} change={setHeight} />

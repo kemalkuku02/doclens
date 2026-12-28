@@ -50,7 +50,12 @@ def _stage(store: BlobStore, file: Upload) -> Intake:
 def _register(u: UnitOfWork, command: Command, item: Intake) -> Data:
     base: Data = {"item_id": item.item_id, "filename": item.filename}
     if item.blob is None:
-        return {**base, "status": "failed", "error": item.error}
+        return {
+            **base,
+            "status": "failed",
+            "error": item.error,
+            "request_id": str(command.request_id),
+        }
     source = register_source(u, "invoices", item.blob.id, item.filename)
     current = u.find(
         """SELECT i.id,i.job_id,i.revision,j.status FROM invoices i JOIN jobs j

@@ -4,6 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, File, Form, Response, UploadFile
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
+from doclens.application import job_commands
 from doclens.application.commands import Data
 from doclens.application.duplicates import resolve_duplicate
 from doclens.application.errors import Problem
@@ -46,9 +47,35 @@ def submit(
 @router.get(
     "/jobs/{job_id}", response_model=models.Job, response_model_exclude_unset=True
 )
-def job(db: DB, actor: Current, job_id: UUID) -> Data:
+def job(db: DB, actor: Current, job_id: UUID, response: Response) -> Data:
     with db.open_uow(actor.workspace_id) as u:
-        return dict(get_job(u, job_id))
+        return tagged(response, dict(get_job(u, job_id)))
+
+
+class JobAction(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+@router.post("/jobs/{job_id}/retry", response_model=models.Job)
+def retry(
+    db: DB,
+    command: Mutation,
+    job_id: UUID,
+    response: Response,
+    body: JobAction | None = None,
+) -> Data:
+    return tagged(response, job_commands.retry(db, command, job_id))
+
+
+@router.post("/jobs/{job_id}/cancel", response_model=models.Job)
+def cancel(
+    db: DB,
+    command: Mutation,
+    job_id: UUID,
+    response: Response,
+    body: JobAction | None = None,
+) -> Data:
+    return tagged(response, job_commands.cancel(db, command, job_id))
 
 
 class Resolution(BaseModel):

@@ -36,8 +36,10 @@ class DocLensAPI(FastAPI):
                     optional = []
                     if not public:
                         required += ["Idempotency-Key", "X-CSRF-Token"]
-                        if "{invoice_id}" in path or path.endswith(
-                            ("/decisions", "/reverse", "/returns")
+                        if (
+                            "{invoice_id}" in path
+                            or "{job_id}" in path
+                            or path.endswith(("/decisions", "/reverse", "/returns"))
                         ):
                             required.append("If-Match")
                         elif path.endswith("/commit"):
@@ -62,7 +64,7 @@ class DocLensAPI(FastAPI):
                         },
                     }
                 if (
-                    "{invoice_id}" in path
+                    ("{invoice_id}" in path or "{job_id}" in path)
                     and "200" in responses
                     and "/versions/" not in path
                     and not path.endswith("/history")

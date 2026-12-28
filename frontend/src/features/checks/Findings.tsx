@@ -7,6 +7,7 @@ import {
   Info,
 } from 'lucide-react'
 import { useState } from 'react'
+import { ReviewQueue } from '../review/ReviewQueue'
 import { ResolveDialog } from '../review/ResolveDialog'
 import type { Field, Finding, InvoiceView } from '../../api/client'
 import { money, when } from '../../app/format'
@@ -23,6 +24,7 @@ export function Findings({
   save,
   readOnly,
   openOrder,
+  pickQueueField,
 }: {
   data: InvoiceView
   selected?: Field
@@ -33,6 +35,7 @@ export function Findings({
   save: Save
   readOnly: boolean
   openOrder: () => void
+  pickQueueField: (id: string) => void
 }) {
   const [dialog, open] = useState<{ data: InvoiceView; lineId?: string }>()
   const check = data.check!
@@ -52,6 +55,13 @@ export function Findings({
     <section className="card finding-panel" aria-label="Проверка данных">
       <header className="finding-nav">
         <h2>Проверка</h2>
+        <ReviewQueue
+          data={data}
+          select={(q) => {
+            if (q.finding_id) choose(check.findings.findIndex((f) => f.id === q.finding_id))
+            else if (q.field_id) pickQueueField(q.field_id)
+          }}
+        />
         {count ? (
           <div className="question-count">
             {index < 0 ? (

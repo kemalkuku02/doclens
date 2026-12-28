@@ -10,6 +10,7 @@ from doclens.application.duplicates import refresh
 from doclens.application.errors import Problem, missing
 from doclens.domain.reconcile import reconcile
 from doclens.domain.types import Policy, Snapshot
+from doclens.ml.risk_queue import pin_queue
 from doclens.storage.checks import store_snapshot
 from doclens.storage.db import Database, UnitOfWork
 
@@ -173,6 +174,7 @@ def calculate(u: UnitOfWork, view: Data, *, as_of: datetime | None = None) -> Da
     )
     view["check"] = check
     view["allowed_actions"] = actions(view)
+    pin_queue(view)
     store_snapshot(u, view)
     return view
 

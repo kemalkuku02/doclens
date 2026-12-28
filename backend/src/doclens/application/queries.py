@@ -6,6 +6,7 @@ from uuid import UUID
 from doclens.application.checks import actions
 from doclens.application.commands import Command, Data
 from doclens.application.errors import Problem, missing
+from doclens.ml.risk_queue import pin_queue
 from doclens.storage.blobs import BlobRef, BlobStore
 from doclens.storage.db import Database, UnitOfWork
 
@@ -22,6 +23,8 @@ def project_decisions(
 ) -> None:
     if version is not None and not 0 <= version <= len(events):
         raise missing()
+    if "review_queue" not in view:
+        pin_queue(view)
     decisions = events[:version]
     view.update(decisions=decisions, decision_version=len(decisions))
     if decisions:

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowRight, FileText, CheckCircle2, AlertCircle } from 'lucide-react'
+import { FileText } from 'lucide-react'
+import { BatchUpload } from './BatchUpload'
 import { api, ApiError, type Types } from '../../api/client'
 import { Modal, Busy, ErrorBox, Dropzone } from '../../components/ui'
 import { useWorkspace } from '../../app/context'
@@ -40,29 +40,7 @@ export function Upload({ onClose, onBatch }: Props) {
     <Modal locked={busy} onClose={onClose} title={stage ? 'Результат загрузки' : 'Загрузка счетов'}>
       <div className="modal-body stack">
         {stage ? (
-          <>
-            {stage.items.map((item) => (
-              <div key={item.item_id} className="file-result">
-                {item.error ? (
-                  <AlertCircle className="danger-text" />
-                ) : (
-                  <CheckCircle2 className="ok-text" />
-                )}
-                <div>
-                  <strong>{item.filename}</strong>
-                  <p>
-                    {item.error?.message ?? (item.existing ? 'Уже загружен' : 'Передан на обработку')}
-                  </p>
-                </div>
-                {item.invoice_id && (
-                  <Link className="link" to={'/invoices/' + item.invoice_id}>
-                    Открыть
-                    <ArrowRight />
-                  </Link>
-                )}
-              </div>
-            ))}
-          </>
+          <BatchUpload batch={stage} files={files} onChange={onBatch} />
         ) : busy ? (
           <>
             <Busy text="Загружаем документы…" />

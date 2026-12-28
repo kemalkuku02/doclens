@@ -19,6 +19,8 @@ const snapshots: Record<string, string> = {
 }
 const events: Record<string, string> = {
   ...snapshots,
+  'job.retry': 'Обработка запущена повторно',
+  'job.cancel': 'Запрошена отмена обработки',
   decide_check: 'Решение по счёту',
   reverse_decision: 'Решение отменено',
   duplicate_linked: 'Связана копия счёта',
