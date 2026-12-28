@@ -300,3 +300,42 @@ it('ручная связь привязана к показанной стро�
     confirmed: true,
   })
 })
+
+it('основание исключения вводится вручную, Enter не согласует счёт', async () => {
+  const view = documentView()
+  view.allowed_actions.push('dispute', 'accept_with_reason', 'draft')
+  const decide = vi.spyOn(api, 'decide').mockResolvedValue(view)
+  const { user } = launch(view)
+  await user.click(await screen.findByRole('button', { name: 'Принять решение' }))
+  expect(screen.getByText('Склад не проверялся')).toBeVisible()
+  const submit = screen.getByRole('button', { name: 'Подтвердить согласование' })
+  const input = screen.getByLabelText('Основание по вопросу 1')
+  expect(input).toHaveValue('')
+  expect(submit).toBeDisabled()
+  await user.type(input, '{Enter}По заявке 42-А')
+  expect(decide).not.toHaveBeenCalled()
+  await user.click(submit)
+  expect(decide).toHaveBeenCalledWith(view, {
+    decision: 'accepted',
+    check_id: 'saved',
+    reason_by_finding: { mismatch: 'По заявке 42-А' },
+  })
+})
+it('спор требует отдельного основания и сохраняет текст при конфликте версий', async () => {
+  const view = documentView()
+  view.allowed_actions.push('dispute')
+  const decide = vi
+    .spyOn(api, 'decide')
+    .mockRejectedValue(new ApiError(409, { code: 'VERSION_CONFLICT', message: 'Версия изменилась' }))
+  const { user } = launch(view)
+  await user.click(await screen.findByRole('button', { name: 'Принять решение' }))
+  expect(screen.queryByRole('button', { name: 'Подтвердить согласование' })).toBeNull()
+  const submit = screen.getByRole('button', { name: 'Подтвердить спор' })
+  expect(submit).toBeDisabled()
+  await user.type(screen.getByLabelText('Причина спора'), 'Условия не согласованы')
+  await user.click(submit)
+  expect(await screen.findByText('Есть новая версия')).toBeVisible()
+  expect(screen.getByLabelText('Причина спора')).toHaveValue('Условия не согласованы')
+  expect(submit).toBeDisabled()
+  expect(decide).toHaveBeenCalledOnce()
+})

@@ -10,6 +10,7 @@ from doclens.http.contract import DocLensAPI
 from doclens.http.errors import register_errors
 from doclens.http.routes import (
     checks,
+    decisions,
     exports,
     fields,
     imports,
@@ -45,6 +46,7 @@ def create_app(settings: Settings, static_dir: Path = WEB) -> FastAPI:
     app.include_router(imports.router)
     app.include_router(invoices.router)
     app.include_router(checks.router)
+    app.include_router(decisions.router)
     app.include_router(fields.router)
     app.include_router(exports.router)
     app.include_router(lesson.router)

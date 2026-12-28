@@ -82,15 +82,27 @@ def actions(view: Data) -> list[str]:
         return []
     if view.get("closed_as") or view["check"]["freshness"] == "superseded":
         return ["export"]
-    if view["check"]["freshness"] == "stale":
-        return ["link_order", "export"]
-    if view["check"]["decision_status"] == "accepted":
-        return ["export"]
+    check = view["check"]
+    if check["decision_status"] == "accepted":
+        return ["reverse", "export"]
+    if check["freshness"] == "stale":
+        return ["link_order", "export"] + (
+            ["reverse"] if check["decision_status"] == "disputed" else []
+        )
     allowed = ["link_order", "recheck", "export", "confirm_field", "correct_field"]
     if view.get("duplicates"):
         allowed.append("resolve_duplicate")
     if view["order"]:
         allowed.append("link_line")
+    if check["decision_status"] == "disputed":
+        allowed.append("reverse")
+    else:
+        if check["accept_allowed"]:
+            allowed.append("accept_with_reason" if check["findings"] else "accept")
+        if check["check_status"] != "not_run":
+            allowed.append("dispute")
+    if check["findings"] and view.get("order"):
+        allowed.append("draft")
     return allowed
 
 
@@ -104,11 +116,15 @@ def calculate(u: UnitOfWork, view: Data, *, as_of: datetime | None = None) -> Da
         for f in fields
         if f["status"] == "uncertain" and f["verification"] == "unreviewed"
     ]
+    # Decision events advance the ETag but do not change the calculation inputs.
+    revision = view["revision"]
+    if view.get("decisions") and view["decisions"][-1]["revision"] == revision:
+        revision = view["check"]["input_versions"]["invoice_revision"]
     versions = {
         "document": view["document_version_id"],
         "run": view["run_id"],
         "order": order.get("version_id"),
-        "invoice_revision": view["revision"],
+        "invoice_revision": revision,
         "extractor": view["extractor_version"],
         "policy": policy.version,
         "normalization": policy.normalization_version,
@@ -140,6 +156,7 @@ def calculate(u: UnitOfWork, view: Data, *, as_of: datetime | None = None) -> Da
     )
     if view.get("check") and view["check"]["input_digest"] == fingerprint:
         return view
+    view.update(decisions=[], decision_version=0)
     result = reconcile(Snapshot.from_input(mode, {**inputs, "as_of": at}), policy)
     check = result.to_dict()
     check["verification"] = {f["path"]: f["verification"] for f in fields}

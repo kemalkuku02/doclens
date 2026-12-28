@@ -217,7 +217,23 @@ class DuplicateCandidate(DTO):
     reasons: list[Literal["inn", "supplier", "order"]]
 
 
+class Decision(DTO):
+    id: UUID
+    check_id: UUID
+    version: int
+    revision: int
+    decision: Literal["accepted", "disputed", "reversed"]
+    actor: UUID
+    login: str
+    reason: str | None
+    reason_by_finding: dict[str, str]
+    previous_decision_id: UUID | None
+    created_at: datetime
+
+
 class InvoiceView(DTO):
+    decisions: list[Decision] | None = None
+    decision_version: int | None = None
     duplicates: list[DuplicateCandidate] | None = None
     manual_links: dict[str, UUID] | None = None
     edition: int | None = None

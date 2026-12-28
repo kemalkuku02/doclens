@@ -9,7 +9,7 @@ import {
 import { useState } from 'react'
 import { ResolveDialog } from '../review/ResolveDialog'
 import type { Field, Finding, InvoiceView } from '../../api/client'
-import { money } from '../../app/format'
+import { money, when } from '../../app/format'
 import { fieldLabel, display } from '../review/fields'
 import { FieldEditor, type Save } from '../review/FieldEditor'
 
@@ -36,6 +36,8 @@ export function Findings({
 }) {
   const [dialog, open] = useState<{ data: InvoiceView; lineId?: string }>()
   const check = data.check!
+  const decision = data.decisions?.at(-1)
+  const agreed = check.decision_status === 'accepted'
   const count = check.findings.length
   const line = data.invoice?.lines.find((l) => l.line_id === selected?.line_id)
   const pair = check.pairs.find((p) => p.line_id === line?.line_id)
@@ -86,6 +88,19 @@ export function Findings({
         )}
       </header>
       <div className="finding-content">
+        {decision && decision.decision !== 'reversed' && (
+          <div className="decision-note">
+            <strong>{agreed ? 'Согласовано' : 'Оспорено'}</strong>
+            <small>
+              {decision.login === 'operator' ? 'Оператор' : decision.login} ·{' '}
+              {when(decision.created_at)}
+            </small>
+            {decision.reason && <p>{decision.reason}</p>}
+            {issue && decision.reason_by_finding[issue.id] && (
+              <p>{decision.reason_by_finding[issue.id]}</p>
+            )}
+          </div>
+        )}
         {issue && (
           <div
             className={'issue-title ' + (problem ? 'issue-block' : none ? 'issue-info' : 'issue-diff')}
@@ -105,9 +120,11 @@ export function Findings({
                   Выбрать заказ
                 </button>
               )}
-              {price && selected?.verification === 'confirmed' && (
-                <small>Изменение цены ещё не согласовано</small>
-              )}
+              {price &&
+                check.decision_status === 'pending' &&
+                selected?.verification === 'confirmed' && (
+                  <small>Изменение цены ещё не согласовано</small>
+                )}
             </div>
           </div>
         )}

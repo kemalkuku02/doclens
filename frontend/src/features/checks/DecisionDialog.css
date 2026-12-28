@@ -1,0 +1,73 @@
+.decision-summary,
+.decision-conflict {
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: #f3f7fa;
+  font-size: 14px;
+  color: var(--text);
+  display: grid;
+  gap: 4px;
+}
+.decision-summary > strong {
+  font-size: 17px;
+}
+.decision-amount {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.decision-amount strong {
+  font-size: 17px;
+}
+.decision-body {
+  overflow-wrap: anywhere;
+}
+.decision-body summary {
+  cursor: pointer;
+  padding: 6px 0;
+}
+.decision-tabs {
+  width: 100%;
+  justify-content: space-around;
+}
+.decision-tabs button {
+  flex: 1;
+}
+.decision-question {
+  display: grid;
+  gap: 12px;
+}
+.decision-question p {
+  font-size: 14px;
+  color: var(--text);
+}
+.decision-conflict {
+  gap: 12px;
+  background: #fff4dc;
+}
+.decision-body .control textarea {
+  min-height: 76px;
+}
+.decision-note {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--soft);
+  overflow-wrap: anywhere;
+}
+.decision-note small {
+  display: block;
+}
+@media (min-width: 1025px) and (max-width: 1340px) {
+  .review-actions .draft-btn span {
+    display: none;
+  }
+  .review-footer {
+    gap: 10px;
+  }
+  .review-footer .decision-label {
+    padding-left: 12px;
+    font-size: 14px;
+  }
+}

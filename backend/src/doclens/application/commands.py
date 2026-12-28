@@ -170,6 +170,12 @@ def change_invoice(
 
     def execute(u: UnitOfWork) -> Data:
         view = get_invoice(u, invoice_id, command=command)
+        if view["check"]["decision_status"] == "accepted":
+            raise Problem(
+                409,
+                "ACTIVE_DECISION",
+                "Сначала отмените согласование и укажите основание",
+            )
         return apply(u, view)
 
     return transact(db, command, operation, [invoice_id, payload], execute)

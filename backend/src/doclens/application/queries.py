@@ -9,6 +9,27 @@ from doclens.application.errors import Problem, missing
 from doclens.storage.blobs import BlobRef, BlobStore
 from doclens.storage.db import Database, UnitOfWork
 
+# Fetch events and the check in the same statement so parallel commits cannot
+# mix two invoice versions in one HTTP response. Always scope by check id.
+DECISION_LOG = """(SELECT coalesce(jsonb_agg(to_jsonb(d)-'workspace_id'-'invoice_id'
+    || jsonb_build_object('login',p.login) ORDER BY d.version),'[]'::jsonb)
+    FROM decisions d JOIN users p ON p.workspace_id=d.workspace_id AND p.id=d.actor
+    WHERE d.workspace_id=c.workspace_id AND d.check_id=c.id) AS decision_log"""
+
+
+def project_decisions(
+    view: Data, events: list[Data], version: int | None = None
+) -> None:
+    if version is not None and not 0 <= version <= len(events):
+        raise missing()
+    decisions = events[:version]
+    view.update(decisions=decisions, decision_version=len(decisions))
+    if decisions:
+        last = decisions[-1]
+        view["revision"] = last["revision"]
+        if last["decision"] != "reversed":
+            view["check"].update(decision_status=last["decision"], accept_allowed=False)
+
 
 def get_invoice(
     u: UnitOfWork, invoice_id: UUID, *, command: Command | None = None
@@ -24,7 +45,9 @@ def get_invoice(
         command.check(locked["revision"])
     row = u.find(
         """SELECT i.*,j.status AS processing_status,j.error_code,d.original_filename,c.snapshot,
-              o.current_version_id AS current_order
+              o.current_version_id AS current_order, """
+        + DECISION_LOG
+        + """
         FROM invoices i JOIN jobs j ON j.workspace_id=i.workspace_id AND j.id=i.job_id
         JOIN document_versions d ON d.workspace_id=i.workspace_id AND d.id=i.document_version_id
         LEFT JOIN checks c ON c.workspace_id=i.workspace_id AND c.id=i.current_check_id
@@ -41,6 +64,7 @@ def get_invoice(
         raise Problem(409, "NOT_READY", "Дождитесь завершения обработки")
     if row["snapshot"]:
         view = dict(row["snapshot"])
+        project_decisions(view, row["decision_log"])
         if row["closed_as"]:
             view.update(
                 closed_as=row["closed_as"],
@@ -71,9 +95,13 @@ def get_invoice(
     }
 
 
-def get_check(u: UnitOfWork, check_id: UUID) -> Data:
+def get_check(
+    u: UnitOfWork, check_id: UUID, decision_version: int | None = None
+) -> Data:
     row = u.find(
-        """SELECT c.snapshot,i.current_check_id,i.id,i.closed_as,c.order_version_id,o.current_version_id
+        """SELECT c.snapshot,i.current_check_id,i.id,i.closed_as,c.order_version_id,o.current_version_id, """
+        + DECISION_LOG
+        + """
         FROM checks c JOIN invoices i ON i.workspace_id=c.workspace_id AND i.id=c.invoice_id
         LEFT JOIN order_versions v ON v.workspace_id=c.workspace_id AND v.id=c.order_version_id
         LEFT JOIN orders o ON o.workspace_id=c.workspace_id AND o.id=v.order_id
@@ -83,6 +111,7 @@ def get_check(u: UnitOfWork, check_id: UUID) -> Data:
     if row is None:
         raise missing()
     view = dict(row["snapshot"])
+    project_decisions(view, row["decision_log"], decision_version)
     if row["closed_as"] or row["current_check_id"] != check_id:
         view["check"].update(freshness="superseded", accept_allowed=False)
     elif row["order_version_id"] != row["current_version_id"]:
@@ -160,7 +189,7 @@ def list_invoices(
         (
             "status",
             status,
-            "(:status IN (j.status,c.status,c.snapshot->'check'->>'decision_status'))",
+            "(:status IN (j.status,c.status,coalesce(nullif(latest.decision,'reversed'),c.snapshot->'check'->>'decision_status')))",
         ),
         ("since", since, "i.invoice_date>=:since"),
         ("until", until, "i.invoice_date<=:until"),
@@ -187,12 +216,14 @@ def list_invoices(
         """SELECT i.id AS invoice_id,i.created_at,i.revision,i.closed_as,i.canonical_id,i.edition,i.number,i.invoice_date,i.supplier_id,
         i.currency,i.total::text AS total,i.job_id,j.status AS processing_status,j.error_code,j.page_count,j.page_no,
         c.snapshot->'invoice'->>'supplier_name' AS supplier_name,d.original_filename AS filename,c.id AS check_id,
-        c.status AS check_status,c.snapshot->'check'->>'decision_status' AS decision_status,
+        c.status AS check_status,coalesce(nullif(latest.decision,'reversed'),c.snapshot->'check'->>'decision_status') AS decision_status,
         c.snapshot->'check'->'amounts'->>'total_delta' AS total_delta,c.mode,
         jsonb_array_length(c.snapshot->'check'->'findings') AS finding_count
         FROM invoices i JOIN jobs j ON j.workspace_id=i.workspace_id AND j.id=i.job_id
         JOIN document_versions d ON d.workspace_id=i.workspace_id AND d.id=i.document_version_id
         LEFT JOIN checks c ON c.workspace_id=i.workspace_id AND c.id=i.current_check_id
+        LEFT JOIN LATERAL (SELECT decision FROM decisions WHERE workspace_id=i.workspace_id AND check_id=c.id
+            ORDER BY version DESC LIMIT 1) latest ON true
         WHERE """
         + " AND ".join(filters)
         + " ORDER BY i.created_at DESC,i.id DESC LIMIT :n",

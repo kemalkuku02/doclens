@@ -55,13 +55,15 @@ def candidates(u: UnitOfWork, invoice_id: UUID | str) -> list[Data]:
           o.invoice_date AS date,o.currency,o.total::text AS total,d.original_filename AS filename,
           c.snapshot->'invoice'->>'supplier_name' AS supplier_name,
           c.snapshot->'invoice'->>'supplier_inn' AS supplier_inn,
-          c.snapshot->'check'->>'decision_status' AS decision_status,
+          coalesce(nullif(latest.decision,'reversed'),'pending') AS decision_status,
           a.purpose
         FROM invoice_claims a
         JOIN invoice_claims b ON b.workspace_id=a.workspace_id AND b.purpose=a.purpose
                 AND b.key_hash=a.key_hash AND b.priority<a.priority
         JOIN invoices o ON o.workspace_id=b.workspace_id AND o.id=b.invoice_id AND o.closed_as IS NULL
         JOIN checks c ON c.workspace_id=o.workspace_id AND c.id=o.current_check_id
+        LEFT JOIN LATERAL (SELECT decision FROM decisions WHERE workspace_id=o.workspace_id AND check_id=c.id
+            ORDER BY version DESC LIMIT 1) latest ON true
         JOIN document_versions d ON d.workspace_id=o.workspace_id AND d.id=o.document_version_id
         WHERE a.workspace_id=:ws AND a.invoice_id=:id
         ORDER BY b.priority,o.id,a.purpose""",

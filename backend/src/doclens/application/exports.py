@@ -6,7 +6,6 @@ from uuid import UUID
 
 from doclens.adapters.export_xlsx import workbook
 from doclens.application.commands import Data, pack
-from doclens.application.errors import missing
 from doclens.application.queries import get_check
 from doclens.extraction.ingest import XLSX
 from doclens.storage.db import Database
@@ -147,6 +146,7 @@ def build_report(view: Data, workspace: str, events: list[Data]) -> Data:
         "currency": invoice.get("currency"),
         "lines": lines,
         "findings": findings,
+        "decision_version": len(decisions),
         "decisions": decisions,
         "open_questions": [] if check["decision_status"] == "accepted" else findings,
         "fields": fields,
@@ -171,17 +171,16 @@ def export_saved(
     db: Database, ws: UUID, check_id: UUID, decision_version: int | None, format: str
 ) -> ExportFile:
     with db.open_uow(ws) as u:
-        view = get_check(u, check_id)
-        if decision_version not in {None, 0}:
-            raise missing()
+        view = get_check(u, check_id, decision_version)
         events = u.rows(
             """SELECT a.id,a.command,a.reason,a.after_ref,a.created_at,p.login,
                 a.details->>'path' AS path,a.details->'previous_value' AS previous_value,a.details->'value' AS value
             FROM audit_events a LEFT JOIN users p ON p.workspace_id=a.workspace_id AND p.id=a.actor
-            WHERE a.workspace_id=:ws AND a.object_id=:invoice AND a.created_at<=
+            WHERE a.workspace_id=:ws AND a.object_id=:invoice AND (a.after_ref=ANY(CAST(:events AS text[])) OR a.created_at<=
               coalesce((SELECT min(created_at) FROM audit_events WHERE workspace_id=:ws
-                AND object_id=:invoice AND after_ref=:check),(SELECT created_at FROM checks WHERE workspace_id=:ws AND id=:id))
+                AND object_id=:invoice AND after_ref=:check),(SELECT created_at FROM checks WHERE workspace_id=:ws AND id=:id)))
             ORDER BY a.created_at,a.id""",
+            events=[d["id"] for d in view["decisions"]],
             invoice=view["invoice_id"],
             check=str(check_id),
             id=check_id,

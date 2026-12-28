@@ -23,6 +23,7 @@ import { useWorkspace } from '../../app/context'
 import { Busy, ErrorBox, Status } from '../../components/ui'
 import { PageCanvas } from '../../components/PageCanvas'
 import { processing } from '../inbox/Inbox'
+import { DecisionControls } from '../checks/DecisionDialog'
 import { ExportPanel } from '../checks/ExportPanel'
 import { Findings } from '../checks/Findings'
 import { OrderPicker } from './OrderPicker'
@@ -379,11 +380,12 @@ function Document({
         <div className="row review-actions">
           <ExportPanel data={data} />
           {!snapshot && data.allowed_actions.includes('recheck') && (
-            <button className="button primary" disabled={busy} onClick={recheck}>
+            <button className="button" disabled={busy} onClick={recheck}>
               <RefreshCw />
               {busy ? 'Проверяем…' : 'Проверить заново'}
             </button>
           )}
+          <DecisionControls data={data} busy={busy} save={save} snapshot={snapshot} />
         </div>
         {error != null && (
           <div className="footer-error">

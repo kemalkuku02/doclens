@@ -116,6 +116,7 @@ def workbook(report: dict[str, Any]) -> bytes:
         ("Срез", report["as_of"]),
         ("Создан", report["generated_at"]),
         ("Версия счёта", report["revision"]),
+        ("Версия решения", report.get("decision_version", 0)),
         ("Правила", report["policy_version"]),
         ("Статус на дату", LABEL[report["freshness"]]),
         ("Сверка", LABEL[report["check_status"]]),
@@ -204,7 +205,7 @@ def workbook(report: dict[str, Any]) -> bytes:
         book,
         "Вопросы",
         title,
-        [33, 37, 48, 20, 20, 20, 11, 20],
+        [33, 37, 48, 20, 20, 20, 11, 20, 52],
         [
             "Код",
             "Поле",
@@ -214,7 +215,13 @@ def workbook(report: dict[str, Any]) -> bytes:
             "Δ по позиции",
             "Стр.",
             "Состояние",
+            "Основание исключения",
         ],
+    )
+    reasons = (
+        report["decisions"][-1]["reason_by_finding"]
+        if report["decisions"] and report["decision_status"] == "accepted"
+        else {}
     )
     for f in report["findings"]:
         row(
@@ -228,6 +235,7 @@ def workbook(report: dict[str, Any]) -> bytes:
                 f.get("total_delta"),
                 ", ".join(str(e["page_no"]) for e in f.get("evidence_refs", [])),
                 "Открыт" if f in report["open_questions"] else "Согласован",
+                reasons.get(f["id"]),
             ],
             signed=(6,),
         )
@@ -247,13 +255,21 @@ def workbook(report: dict[str, Any]) -> bytes:
             "Связанный объект",
         ],
     )
+    recorded = {d["id"]: d for d in report["decisions"]}
+    issues = {f["id"]: f for f in report["findings"]}
+    actions = {
+        "accepted": "Счёт согласован",
+        "disputed": "Счёт оспорен",
+        "reversed": "Решение отменено",
+    }
     for e in report["history"]:
+        event = recorded.get(e["after_ref"], {})
         row(
             history,
             [
                 str(e["created_at"]),
                 e["login"] or "DocLens",
-                e["command"],
+                actions.get(event.get("decision"), e["command"]),
                 e.get("path"),
                 e.get("previous_value"),
                 e.get("value"),
@@ -261,6 +277,22 @@ def workbook(report: dict[str, Any]) -> bytes:
                 e["after_ref"],
             ],
         )
+        # A reversal closes the exception but must not erase the earlier operator's justification.
+        for key, reason in event.get("reason_by_finding", {}).items():
+            issue = issues[key]
+            row(
+                history,
+                [
+                    str(e["created_at"]),
+                    e["login"],
+                    "Принято исключение",
+                    issue["path"],
+                    issue.get("expected"),
+                    issue.get("actual"),
+                    reason,
+                    key,
+                ],
+            )
     for sheet in (items, questions, history):
         sheet.auto_filter.ref = (
             f"A2:{get_column_letter(sheet.max_column)}{sheet.max_row}"

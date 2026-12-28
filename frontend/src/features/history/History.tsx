@@ -19,6 +19,8 @@ const snapshots: Record<string, string> = {
 }
 const events: Record<string, string> = {
   ...snapshots,
+  decide_check: 'Решение по счёту',
+  reverse_decision: 'Решение отменено',
   duplicate_linked: 'Связана копия счёта',
   invoice_replaced: 'Счёт заменён новой редакцией',
   'invoice.received': 'Счёт загружен',
@@ -47,7 +49,34 @@ export function History() {
                   {when(event.created_at)} ·{' '}
                   {event.login === 'operator' ? 'Оператор' : (event.login ?? 'Система')}
                 </small>
-                <h3>{events[event.command] ?? event.command}</h3>
+                <h3>
+                  {event.details.decision === 'accepted'
+                    ? 'Счёт согласован'
+                    : event.details.decision === 'disputed'
+                      ? 'Счёт оспорен'
+                      : (events[event.command] ?? event.command)}
+                </h3>
+                {event.details.reason_by_finding && typeof event.details.reason_by_finding === 'object'
+                  ? Object.entries(event.details.reason_by_finding).map(([id, reason]) => (
+                      <p key={id}>{String(reason)}</p>
+                    ))
+                  : null}
+                {typeof event.details.check_id === 'string' &&
+                  typeof event.details.decision_version === 'number' && (
+                    <a
+                      className="link"
+                      download
+                      href={
+                        '/api/v1/checks/' +
+                        event.details.check_id +
+                        '/export?decision_version=' +
+                        event.details.decision_version +
+                        '&format=xlsx'
+                      }
+                    >
+                      Отчёт на момент решения
+                    </a>
+                  )}
                 {typeof event.details.path === 'string' && (
                   <small>
                     {describe(event.details.path)} · {String(event.details.previous_value ?? '—')} →{' '}

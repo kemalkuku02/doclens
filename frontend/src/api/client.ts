@@ -171,6 +171,10 @@ export class ApiClient {
     this.change(view, 'resolve-duplicate', body)
   linkLine = (view: InvoiceView, lineId: string, body: Types['LineLink']) =>
     this.change(view, 'lines/' + lineId + '/link', body)
+  decide = (view: InvoiceView, body: Types['DecisionRequest']) => this.change(view, 'decisions', body)
+  reverse = (view: InvoiceView, body: Types['ReverseRequest']) => this.change(view, 'reverse', body)
+  draft = (id: string) =>
+    this.request<Types['Draft']>('/checks/' + id + '/draft', { method: 'POST', body: {} })
   recheck = (view: InvoiceView) => this.change(view, 'recheck', {})
   confirm = (view: InvoiceView, id: string) => this.change(view, 'fields/' + id + '/confirm', {})
   correct = (view: InvoiceView, id: string, body: Types['Correction']) =>
