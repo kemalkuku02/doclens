@@ -57,7 +57,7 @@ def perform(action: str, source: Path, options: dict[str, Any]) -> dict[str, Any
     if action == "order":
         from doclens.adapters.orders_xlsx import read_order
 
-        return read_order(source)
+        return read_order(source, **options)
     raise ValueError("Invalid operation")
 
 

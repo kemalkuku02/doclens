@@ -226,6 +226,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/invoices/{invoice_id}/lines/{line_id}/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Choose Line */
+        post: operations["choose_line_api_v1_invoices__invoice_id__lines__line_id__link_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/invoices/{invoice_id}/link-order": {
         parameters: {
             query?: never;
@@ -254,6 +271,23 @@ export interface paths {
         put?: never;
         /** Check Again */
         post: operations["check_again_api_v1_invoices__invoice_id__recheck_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoices/{invoice_id}/resolve-duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve */
+        post: operations["resolve_api_v1_invoices__invoice_id__resolve_duplicate_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -594,6 +628,64 @@ export interface components {
          * @enum {string}
          */
         DecisionStatus: "pending" | "accepted" | "disputed";
+        /** DuplicateCandidate */
+        DuplicateCandidate: {
+            /** Currency */
+            currency: string | null;
+            /** Date */
+            date: string | null;
+            decision_status: components["schemas"]["DecisionStatus"];
+            /**
+             * Document Version Id
+             * Format: uuid
+             */
+            document_version_id: string;
+            /** Edition */
+            edition: number;
+            /** Filename */
+            filename: string;
+            /**
+             * Invoice Id
+             * Format: uuid
+             */
+            invoice_id: string;
+            /** Number */
+            number: string | null;
+            /** Reasons */
+            reasons: ("inn" | "supplier" | "order")[];
+            /** Revision */
+            revision: number;
+            /** Supplier Inn */
+            supplier_inn: string | null;
+            /** Supplier Name */
+            supplier_name: string | null;
+            /** Total */
+            total: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** DuplicateResolution */
+        DuplicateResolution: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "link" | "replace";
+            /**
+             * Confirmed
+             * @default false
+             */
+            confirmed: boolean;
+            /**
+             * Other Invoice Id
+             * Format: uuid
+             */
+            other_invoice_id: string;
+            /** Other Revision */
+            other_revision: number;
+            /** Reason */
+            reason?: string | null;
+        };
         /** ErrorInfo */
         ErrorInfo: {
             /** Code */
@@ -644,9 +736,13 @@ export interface components {
         };
         /** FeedItem */
         FeedItem: {
+            /** Canonical Id */
+            canonical_id?: string | null;
             /** Check Id */
             check_id: string | null;
             check_status: components["schemas"]["CheckStatus"] | null;
+            /** Closed As */
+            closed_as?: ("duplicate" | "replaced") | null;
             /**
              * Created At
              * Format: date-time
@@ -655,6 +751,8 @@ export interface components {
             /** Currency */
             currency: string | null;
             decision_status: components["schemas"]["DecisionStatus"] | null;
+            /** Edition */
+            edition?: number | null;
             /** Error Code */
             error_code: string | null;
             /** Filename */
@@ -797,6 +895,8 @@ export interface components {
             previous: components["schemas"]["Order"] | null;
             /** Proposed Version */
             proposed_version: number;
+            /** Repeated Skus */
+            repeated_skus?: string[] | null;
             /** Revision */
             revision: number;
             /** Row Count */
@@ -847,7 +947,11 @@ export interface components {
         InvoiceView: {
             /** Allowed Actions */
             allowed_actions: string[];
+            /** Canonical Id */
+            canonical_id?: string | null;
             check: components["schemas"]["Check"] | null;
+            /** Closed As */
+            closed_as?: ("duplicate" | "replaced") | null;
             /** Diagnostics */
             diagnostics: string[];
             /**
@@ -855,6 +959,10 @@ export interface components {
              * Format: uuid
              */
             document_version_id: string;
+            /** Duplicates */
+            duplicates?: components["schemas"]["DuplicateCandidate"][] | null;
+            /** Edition */
+            edition?: number | null;
             /** Error Code */
             error_code?: string | null;
             /** Fields */
@@ -872,9 +980,15 @@ export interface components {
              * Format: uuid
              */
             job_id: string;
+            /** Manual Links */
+            manual_links?: {
+                [key: string]: string;
+            } | null;
             order: components["schemas"]["Order"] | null;
             /** Pages */
             pages: components["schemas"]["Page"][];
+            /** Previous Invoice Id */
+            previous_invoice_id?: string | null;
             processing_status: components["schemas"]["State"];
             /** Revision */
             revision: number;
@@ -936,6 +1050,23 @@ export interface components {
             vat_rate?: string | null;
         } & {
             [key: string]: unknown;
+        };
+        /** LineLink */
+        LineLink: {
+            /**
+             * Confirmed
+             * @default false
+             */
+            confirmed: boolean;
+            /** Order Line Id */
+            order_line_id: string | null;
+            /**
+             * Order Version Id
+             * Format: uuid
+             */
+            order_version_id: string;
+            /** Reason */
+            reason?: string | null;
         };
         /** Login */
         Login: {
@@ -1755,7 +1886,9 @@ export interface operations {
     };
     preview_api_v1_imports__kind__preview_post: {
         parameters: {
-            query?: never;
+            query?: {
+                keep_repeated?: boolean;
+            };
             header: {
                 Origin: string;
                 "Idempotency-Key": string;
@@ -2489,6 +2622,103 @@ export interface operations {
             };
         };
     };
+    choose_line_api_v1_invoices__invoice_id__lines__line_id__link_post: {
+        parameters: {
+            query?: never;
+            header: {
+                Origin: string;
+                "Idempotency-Key": string;
+                "X-CSRF-Token": string;
+                "If-Match": string;
+            };
+            path: {
+                invoice_id: string;
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LineLink"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    /** @description Версия счёта */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceView"];
+                };
+            };
+            /** @description Ошибка запроса */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+        };
+    };
     link_api_v1_invoices__invoice_id__link_order_post: {
         parameters: {
             query?: never;
@@ -2602,6 +2832,102 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Recheck"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    /** @description Версия счёта */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceView"];
+                };
+            };
+            /** @description Ошибка запроса */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+        };
+    };
+    resolve_api_v1_invoices__invoice_id__resolve_duplicate_post: {
+        parameters: {
+            query?: never;
+            header: {
+                Origin: string;
+                "Idempotency-Key": string;
+                "X-CSRF-Token": string;
+                "If-Match": string;
+            };
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DuplicateResolution"];
             };
         };
         responses: {

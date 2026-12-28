@@ -452,6 +452,177 @@
         "title": "DecisionStatus",
         "type": "string"
       },
+      "DuplicateCandidate": {
+        "additionalProperties": true,
+        "properties": {
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "decision_status": {
+            "$ref": "#/components/schemas/DecisionStatus"
+          },
+          "document_version_id": {
+            "format": "uuid",
+            "title": "Document Version Id",
+            "type": "string"
+          },
+          "edition": {
+            "title": "Edition",
+            "type": "integer"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "invoice_id": {
+            "format": "uuid",
+            "title": "Invoice Id",
+            "type": "string"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number"
+          },
+          "reasons": {
+            "items": {
+              "enum": [
+                "inn",
+                "supplier",
+                "order"
+              ],
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "supplier_inn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Inn"
+          },
+          "supplier_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Name"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          }
+        },
+        "required": [
+          "invoice_id",
+          "revision",
+          "edition",
+          "document_version_id",
+          "filename",
+          "supplier_name",
+          "supplier_inn",
+          "number",
+          "date",
+          "currency",
+          "total",
+          "decision_status",
+          "reasons"
+        ],
+        "title": "DuplicateCandidate",
+        "type": "object"
+      },
+      "DuplicateResolution": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "link",
+              "replace"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "confirmed": {
+            "default": false,
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "other_invoice_id": {
+            "format": "uuid",
+            "title": "Other Invoice Id",
+            "type": "string"
+          },
+          "other_revision": {
+            "minimum": 1.0,
+            "title": "Other Revision",
+            "type": "integer"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "action",
+          "other_invoice_id",
+          "other_revision"
+        ],
+        "title": "DuplicateResolution",
+        "type": "object"
+      },
       "ErrorInfo": {
         "additionalProperties": true,
         "properties": {
@@ -580,6 +751,18 @@
       "FeedItem": {
         "additionalProperties": true,
         "properties": {
+          "canonical_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canonical Id"
+          },
           "check_id": {
             "anyOf": [
               {
@@ -601,6 +784,21 @@
                 "type": "null"
               }
             ]
+          },
+          "closed_as": {
+            "anyOf": [
+              {
+                "enum": [
+                  "duplicate",
+                  "replaced"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed As"
           },
           "created_at": {
             "format": "date-time",
@@ -627,6 +825,17 @@
                 "type": "null"
               }
             ]
+          },
+          "edition": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edition"
           },
           "error_code": {
             "anyOf": [
@@ -1129,6 +1338,20 @@
             "title": "Proposed Version",
             "type": "integer"
           },
+          "repeated_skus": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repeated Skus"
+          },
           "revision": {
             "title": "Revision",
             "type": "integer"
@@ -1363,6 +1586,18 @@
             "title": "Allowed Actions",
             "type": "array"
           },
+          "canonical_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canonical Id"
+          },
           "check": {
             "anyOf": [
               {
@@ -1372,6 +1607,21 @@
                 "type": "null"
               }
             ]
+          },
+          "closed_as": {
+            "anyOf": [
+              {
+                "enum": [
+                  "duplicate",
+                  "replaced"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed As"
           },
           "diagnostics": {
             "items": {
@@ -1384,6 +1634,31 @@
             "format": "uuid",
             "title": "Document Version Id",
             "type": "string"
+          },
+          "duplicates": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/DuplicateCandidate"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duplicates"
+          },
+          "edition": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edition"
           },
           "error_code": {
             "anyOf": [
@@ -1427,6 +1702,21 @@
             "title": "Job Id",
             "type": "string"
           },
+          "manual_links": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manual Links"
+          },
           "order": {
             "anyOf": [
               {
@@ -1443,6 +1733,18 @@
             },
             "title": "Pages",
             "type": "array"
+          },
+          "previous_invoice_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Invoice Id"
           },
           "processing_status": {
             "$ref": "#/components/schemas/State"
@@ -1658,6 +1960,50 @@
           "line_total"
         ],
         "title": "Line",
+        "type": "object"
+      },
+      "LineLink": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmed": {
+            "default": false,
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "order_line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order Line Id"
+          },
+          "order_version_id": {
+            "format": "uuid",
+            "title": "Order Version Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "order_version_id",
+          "order_line_id"
+        ],
+        "title": "LineLink",
         "type": "object"
       },
       "Login": {
@@ -3284,6 +3630,16 @@
             }
           },
           {
+            "in": "query",
+            "name": "keep_repeated",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Keep Repeated",
+              "type": "boolean"
+            }
+          },
+          {
             "in": "header",
             "name": "Origin",
             "required": true,
@@ -4526,6 +4882,180 @@
         ]
       }
     },
+    "/api/v1/invoices/{invoice_id}/lines/{line_id}/link": {
+      "post": {
+        "operationId": "choose_line_api_v1_invoices__invoice_id__lines__line_id__link_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoice_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Invoice Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LineLink"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceView"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "ETag": {
+                "description": "Версия счёта",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "428": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          }
+        },
+        "security": [
+          {
+            "demoSession": []
+          },
+          {
+            "testSession": []
+          },
+          {
+            "localSession": []
+          }
+        ],
+        "summary": "Choose Line",
+        "tags": [
+          "invoices"
+        ]
+      }
+    },
     "/api/v1/invoices/{invoice_id}/link-order": {
       "post": {
         "operationId": "link_api_v1_invoices__invoice_id__link_order_post",
@@ -4851,6 +5381,170 @@
         "summary": "Check Again",
         "tags": [
           "checks"
+        ]
+      }
+    },
+    "/api/v1/invoices/{invoice_id}/resolve-duplicate": {
+      "post": {
+        "operationId": "resolve_api_v1_invoices__invoice_id__resolve_duplicate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoice_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Invoice Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DuplicateResolution"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceView"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "ETag": {
+                "description": "Версия счёта",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "428": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          }
+        },
+        "security": [
+          {
+            "demoSession": []
+          },
+          {
+            "testSession": []
+          },
+          {
+            "localSession": []
+          }
+        ],
+        "summary": "Resolve",
+        "tags": [
+          "invoices"
         ]
       }
     },

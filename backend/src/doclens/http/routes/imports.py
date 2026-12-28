@@ -29,11 +29,17 @@ class CommitRequest(BaseModel):
     response_model_exclude_unset=True,
 )
 def preview(
-    kind: Literal["orders"], file: UploadFile, db: DB, command: Mutation
+    kind: Literal["orders"],
+    file: UploadFile,
+    db: DB,
+    command: Mutation,
+    keep_repeated: bool = False,
 ) -> Data:
     name = file.filename or ""
     blob = BlobStore(db).put_stream(file.file, filename=name, kind=kind)
-    return imports.stage_import(db, command, kind, blob, name)
+    return imports.stage_import(
+        db, command, kind, blob, name, keep_repeated=keep_repeated
+    )
 
 
 @router.post(

@@ -135,10 +135,13 @@ export class ApiClient {
       type: blob.type,
     })
   }
-  previewOrder(file: File) {
+  previewOrder(file: File, keepRepeated = false) {
     const body = new FormData()
     body.append('file', file)
-    return this.request<Preview>('/imports/orders/preview', { method: 'POST', body })
+    return this.request<Preview>(
+      '/imports/orders/preview' + (keepRepeated ? '?keep_repeated=true' : ''),
+      { method: 'POST', body },
+    )
   }
   commitOrder({ preview_id, revision, ...body }: Commit, key?: string) {
     return this.request<Order>('/imports/' + preview_id + '/commit', {
@@ -164,6 +167,10 @@ export class ApiClient {
   history = (id: string) => this.request<Types['History']>('/invoices/' + id + '/history')
   health = () => this.request<Record<string, boolean>>('/health/ready')
   linkOrder = (view: InvoiceView, body: Types['Selection']) => this.change(view, 'link-order', body)
+  resolveDuplicate = (view: InvoiceView, body: Types['DuplicateResolution']) =>
+    this.change(view, 'resolve-duplicate', body)
+  linkLine = (view: InvoiceView, lineId: string, body: Types['LineLink']) =>
+    this.change(view, 'lines/' + lineId + '/link', body)
   recheck = (view: InvoiceView) => this.change(view, 'recheck', {})
   confirm = (view: InvoiceView, id: string) => this.change(view, 'fields/' + id + '/confirm', {})
   correct = (view: InvoiceView, id: string, body: Types['Correction']) =>

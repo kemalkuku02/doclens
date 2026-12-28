@@ -114,24 +114,44 @@ def match_lines(snapshot: Snapshot, validation: Validation) -> Pairs:
     ord_counts = Counter(ord_keys.values())
     by_sku = {v: k for k, v in ord_keys.items() if ord_counts[v] == 1}
     by_id = {row.line_id: (index, row) for index, row in enumerate(order.lines)}
-    assigned = set()
+    manual = dict(snapshot.manual_links)
+    destinations = Counter(manual.values())
+    assigned: set[str] = set()
     pairs = []
     for i, line in enumerate(doc.lines):
         base = f"invoice.lines.{i}."
         key = inv.get(line.line_id)
         if key is None:
             continue
-        if inv_counts[key] > 1 or ord_counts[key] > 1:
-            issues.append(
-                Finding(Code.SKU_AMBIGUOUS, base + "sku", line.line_id, observed=key)
-            )
-            continue
-        ref = by_sku.get(key)
-        if not ref:
-            issues.append(
-                Finding(Code.SKU_NOT_FOUND, base + "sku", line.line_id, observed=key)
-            )
-            continue
+        ref = manual.get(line.line_id)
+        if ref is not None:
+            if ref not in ord_keys or destinations[ref] != 1:
+                issues.append(
+                    Finding(
+                        Code.SKU_AMBIGUOUS, base + "sku", line.line_id, observed=key
+                    )
+                )
+                continue
+        else:
+            ref = by_sku.get(key)
+            if (
+                inv_counts[key] > 1
+                or ord_counts[key] > 1
+                or (ref and destinations[ref])
+            ):
+                issues.append(
+                    Finding(
+                        Code.SKU_AMBIGUOUS, base + "sku", line.line_id, observed=key
+                    )
+                )
+                continue
+            if not ref:
+                issues.append(
+                    Finding(
+                        Code.SKU_NOT_FOUND, base + "sku", line.line_id, observed=key
+                    )
+                )
+                continue
         j, ordered = by_id[ref]
         assigned.add(ref)
         target = f"order.lines.{j}."
@@ -171,6 +191,10 @@ def match_lines(snapshot: Snapshot, validation: Validation) -> Pairs:
                 code = (
                     Code.SKU_AMBIGUOUS
                     if ord_counts[ord_keys[ordered.line_id]] > 1
+                    and not any(
+                        ord_keys.get(id_) == ord_keys[ordered.line_id]
+                        for id_ in manual.values()
+                    )
                     else Code.ORDER_LINE_MISSING
                 )
                 issues.append(

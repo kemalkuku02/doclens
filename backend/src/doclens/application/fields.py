@@ -151,7 +151,9 @@ def review_field(
             if field["field_type"] in {"supplier_name", "supplier_inn"}:
                 select_supplier(u, view)
                 view["manual_links"] = {}
-            if field["field_type"] == "sku":
+            if field["field_type"] in {"currency", "vat_included"}:
+                view["manual_links"] = {}
+            if field["field_type"] in {"sku", "unit", "name", "vat_rate"}:
                 view["manual_links"].pop(field["line_id"], None)
             if field["line_id"]:
                 write_lines(u, view)

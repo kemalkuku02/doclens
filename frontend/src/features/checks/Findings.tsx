@@ -6,6 +6,8 @@ import {
   ClipboardList,
   Info,
 } from 'lucide-react'
+import { useState } from 'react'
+import { ResolveDialog } from '../review/ResolveDialog'
 import type { Field, Finding, InvoiceView } from '../../api/client'
 import { money } from '../../app/format'
 import { fieldLabel, display } from '../review/fields'
@@ -32,6 +34,7 @@ export function Findings({
   readOnly: boolean
   openOrder: () => void
 }) {
+  const [dialog, open] = useState<{ data: InvoiceView; lineId?: string }>()
   const check = data.check!
   const count = check.findings.length
   const line = data.invoice?.lines.find((l) => l.line_id === selected?.line_id)
@@ -107,6 +110,33 @@ export function Findings({
               )}
             </div>
           </div>
+        )}
+        {!readOnly &&
+          issue?.code === 'POSSIBLE_DUPLICATE' &&
+          data.allowed_actions.includes('resolve_duplicate') && (
+            <button className="button" onClick={() => open({ data })}>
+              Сравнить версии
+            </button>
+          )}
+        {!readOnly &&
+          selected?.line_id &&
+          data.allowed_actions.includes('link_line') &&
+          ((issue && ['SKU_AMBIGUOUS', 'SKU_NOT_FOUND'].includes(issue.code)) ||
+            (unit === 'sku' && data.manual_links?.[selected.line_id])) && (
+            <button className="button" onClick={() => open({ data, lineId: selected.line_id! })}>
+              {data.manual_links?.[selected.line_id] ? 'Изменить ручную связь' : 'Сопоставить вручную'}
+            </button>
+          )}
+        {dialog && (
+          <ResolveDialog
+            data={dialog.data}
+            lineId={dialog.lineId}
+            close={() => open(undefined)}
+            save={(updated, message) => {
+              save(updated, message)
+              choose(-1)
+            }}
+          />
         )}
         {data.diagnostics.map((p) => (
           <p className="note" key={p}>

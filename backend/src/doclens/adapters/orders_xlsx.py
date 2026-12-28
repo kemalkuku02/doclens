@@ -119,10 +119,11 @@ def rows(path: Path, title: str, header: list[str]) -> list[list[Any]]:
     return result
 
 
-def read_order(path: Path) -> dict[str, Any]:
+def read_order(path: Path, *, keep_repeated: bool = False) -> dict[str, Any]:
     items = rows(path, "Order", HEADER)
     lines = []
     seen = set()
+    repeated: set[str] = set()
     total = Decimal("0.00")
     first = items[0][:8]
     for i, values in enumerate(items, 2):
@@ -134,7 +135,14 @@ def read_order(path: Path) -> dict[str, Any]:
                 text(value, cell)
         sku = normalize_sku(text(values[8], f"I{i}"))
         if sku in seen:
-            raise issue(f"I{i}", "Артикул повторяется. Уточните позицию")
+            if not keep_repeated:
+                raise Problem(
+                    422,
+                    "REPEATED_SKU",
+                    "Артикул повторяется. Проверьте каждую позицию.",
+                    cell=f"I{i}",
+                )
+            repeated.add(sku)
         seen.add(sku)
         name = text(values[9], f"J{i}")
         try:
@@ -201,11 +209,14 @@ def read_order(path: Path) -> dict[str, Any]:
         "total": format_money(total),
         "lines": lines,
         "row_count": len(lines),
+        "repeated_skus": sorted(repeated),
     }
 
 
-def preview_order(blob: Any) -> ImportPreview:
+def preview_order(blob: Any, *, keep_repeated: bool = False) -> ImportPreview:
     from doclens.extraction.isolated import parse_file
 
     blob.verify()
-    return ImportPreview(parse_file(blob.path, "order"))
+    return ImportPreview(
+        parse_file(blob.path, "order", options={"keep_repeated": keep_repeated})
+    )

@@ -15,7 +15,9 @@ export function OrderImport({ initial, onClose, onComplete }: Props) {
   const [filename, setFilename] = useState(initial ? 'Учебный заказ' : '')
   const lock = useRef(false)
   const key = useRef('')
-  async function read(files: File[]) {
+  const [repeatedFile, repeat] = useState<File>()
+  async function read(files: File[], keepRepeated = false) {
+    repeat(undefined)
     if (lock.current) return
     const [file] = files
     if (!file || files.length !== 1 || !file.name.toLowerCase().endsWith('.xlsx')) {
@@ -26,12 +28,13 @@ export function OrderImport({ initial, onClose, onComplete }: Props) {
     lock.current = true
     setError(null)
     try {
-      const result = await api.previewOrder(file)
+      const result = keepRepeated ? await api.previewOrder(file, true) : await api.previewOrder(file)
       setFilename(file.name)
       setPreview(result)
       setBasis(result.previous?.payment_basis ?? 'unknown')
       key.current = crypto.randomUUID()
     } catch (e) {
+      if (e instanceof ApiError && e.code === 'REPEATED_SKU') repeat(file)
       setError(e)
     } finally {
       lock.current = false
@@ -96,6 +99,12 @@ export function OrderImport({ initial, onClose, onComplete }: Props) {
             <div className="file-hint">
               <FileSpreadsheet /> {filename}
             </div>
+            {!!preview.repeated_skus?.length && (
+              <p className="alert warning">
+                Повторяются артикулы {preview.repeated_skus.join(', ')}. При сверке выберите строки
+                вручную. Складская сверка для этого заказа недоступна.
+              </p>
+            )}
             {initial && (
               <p className="note">
                 После подтверждения откроется учебный счёт. Выберите этот заказ для сверки.
@@ -140,7 +149,12 @@ export function OrderImport({ initial, onClose, onComplete }: Props) {
                 </thead>
                 <tbody>
                   {preview.lines.map((line) => {
-                    const prev = preview.previous?.lines.find((l) => l.sku === line.sku)
+                    const repeated =
+                      preview.repeated_skus?.includes(line.sku ?? '') ||
+                      (preview.previous?.lines.filter((l) => l.sku === line.sku).length ?? 0) > 1
+                    const prev = repeated
+                      ? undefined
+                      : preview.previous?.lines.find((l) => l.sku === line.sku)
                     return (
                       <tr
                         key={line.source_row}
@@ -157,7 +171,7 @@ export function OrderImport({ initial, onClose, onComplete }: Props) {
                         <td>{line.sku}</td>
                         <td>
                           {line.name}
-                          {!prev && preview.previous && ' · Новая'}
+                          {repeated ? ' · Проверьте вручную' : !prev && preview.previous && ' · Новая'}
                         </td>
                         <td className="right">
                           {prev && prev.qty !== line.qty && <del>{prev.qty}</del>}
@@ -206,6 +220,16 @@ export function OrderImport({ initial, onClose, onComplete }: Props) {
           </>
         )}
         <ErrorBox error={error} />
+        {repeatedFile && (
+          <div className="stack">
+            <p>
+              Если позиции действительно отдельные, сохраните их для ручного сопоставления по оригиналу.
+            </p>
+            <button className="button" onClick={() => void read([repeatedFile], true)}>
+              Сохранить отдельными строками
+            </button>
+          </div>
+        )}
       </div>
       <footer className="modal-actions">
         {preview ? (

@@ -168,7 +168,7 @@ function Document({
   const [error, setError] = useState<unknown>()
   const review = useRef<HTMLDivElement>(null)
   const stale = check.freshness === 'stale'
-  const readOnly = snapshot || stale || check.decision_status === 'accepted'
+  const readOnly = snapshot || stale || !!data.closed_as || check.decision_status === 'accepted'
   const issue = selection
     ? findings.find((f) =>
         selection.question ? f.id === selection.question : f.field_id && f.field_id === selection.field,
@@ -180,6 +180,10 @@ function Document({
   const index = issue ? findings.indexOf(issue) : -1
   const moneyDelta = check.amounts?.total_delta
   function choose(i: number) {
+    if (i === -1) {
+      select(undefined)
+      return
+    }
     const next = findings[i]
     if (!next) return
     select({ field: next.field_id ?? undefined, question: next.id })
@@ -216,6 +220,8 @@ function Document({
   }
   function save(updated: InvoiceView, notice: string) {
     cache.setQueryData(['invoice', id], updated)
+    if (updated.previous_invoice_id)
+      void cache.invalidateQueries({ queryKey: ['invoice', updated.previous_invoice_id] })
     for (const name of ['inbox', 'history', 'check']) void cache.invalidateQueries({ queryKey: [name] })
     setError(undefined)
     notify(notice)
@@ -249,6 +255,11 @@ function Document({
           <span className="vendor">{invoice?.supplier_name}</span>
         </div>
         <div className="review-version">
+          {data.previous_invoice_id && (
+            <Link className="link" to={'/invoices/' + data.previous_invoice_id}>
+              Редакция {data.edition} · предыдущая
+            </Link>
+          )}
           <span>Версия {data.revision}</span>
           <Link className="link" to={'/invoices/' + id + '/history'}>
             <History />
@@ -265,7 +276,15 @@ function Document({
             {order ? 'Заказ № ' + order.number + ' · в. ' + order.version_no : 'Выбрать заказ'}
             <ChevronDown />
           </button>
-          <Status status={check.check_status} />
+          {data.closed_as ? (
+            <Link className="link" to={'/invoices/' + data.canonical_id}>
+              {data.closed_as === 'duplicate'
+                ? 'Копия · открыть исходный счёт'
+                : 'Заменён · открыть новую редакцию'}
+            </Link>
+          ) : (
+            <Status status={check.check_status} />
+          )}
           {order && (
             <span className="mode-text">
               {check.mode === 'two_way'

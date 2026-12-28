@@ -35,11 +35,20 @@ def get_invoice(
     )
     if row is None:
         raise missing()
+    if command and row["closed_as"]:
+        raise Problem(409, "ARCHIVED_INVOICE", "Откройте действующую версию счёта")
     if command and (row["processing_status"] != "ready" or not row["snapshot"]):
         raise Problem(409, "NOT_READY", "Дождитесь завершения обработки")
     if row["snapshot"]:
         view = dict(row["snapshot"])
-        if row["order_version_id"] != row["current_order"]:
+        if row["closed_as"]:
+            view.update(
+                closed_as=row["closed_as"],
+                canonical_id=str(row["canonical_id"]),
+                revision=row["revision"],
+            )
+            view["check"].update(freshness="superseded", accept_allowed=False)
+        elif row["order_version_id"] != row["current_order"]:
             view["check"]["freshness"] = "stale"
             view["check"]["accept_allowed"] = False
         view["allowed_actions"] = actions(view)
@@ -64,7 +73,7 @@ def get_invoice(
 
 def get_check(u: UnitOfWork, check_id: UUID) -> Data:
     row = u.find(
-        """SELECT c.snapshot,i.current_check_id,i.id,c.order_version_id,o.current_version_id
+        """SELECT c.snapshot,i.current_check_id,i.id,i.closed_as,c.order_version_id,o.current_version_id
         FROM checks c JOIN invoices i ON i.workspace_id=c.workspace_id AND i.id=c.invoice_id
         LEFT JOIN order_versions v ON v.workspace_id=c.workspace_id AND v.id=c.order_version_id
         LEFT JOIN orders o ON o.workspace_id=c.workspace_id AND o.id=v.order_id
@@ -74,7 +83,7 @@ def get_check(u: UnitOfWork, check_id: UUID) -> Data:
     if row is None:
         raise missing()
     view = dict(row["snapshot"])
-    if row["current_check_id"] != check_id:
+    if row["closed_as"] or row["current_check_id"] != check_id:
         view["check"].update(freshness="superseded", accept_allowed=False)
     elif row["order_version_id"] != row["current_version_id"]:
         view["check"].update(freshness="stale", accept_allowed=False)
@@ -175,7 +184,7 @@ def list_invoices(
             filters.append(condition)
             params[name] = value
     rows = u.rows(
-        """SELECT i.id AS invoice_id,i.created_at,i.revision,i.number,i.invoice_date,i.supplier_id,
+        """SELECT i.id AS invoice_id,i.created_at,i.revision,i.closed_as,i.canonical_id,i.edition,i.number,i.invoice_date,i.supplier_id,
         i.currency,i.total::text AS total,i.job_id,j.status AS processing_status,j.error_code,j.page_count,j.page_no,
         c.snapshot->'invoice'->>'supplier_name' AS supplier_name,d.original_filename AS filename,c.id AS check_id,
         c.status AS check_status,c.snapshot->'check'->>'decision_status' AS decision_status,

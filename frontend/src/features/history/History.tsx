@@ -14,9 +14,13 @@ const snapshots: Record<string, string> = {
   confirm_field: 'Прочтение подтверждено',
   correct_field: 'Исправлено поле',
   recheck: 'Повторная сверка',
+  link_line: 'Изменено сопоставление строки',
+  resolve_duplicate: 'Разобран возможный дубль',
 }
 const events: Record<string, string> = {
   ...snapshots,
+  duplicate_linked: 'Связана копия счёта',
+  invoice_replaced: 'Счёт заменён новой редакцией',
   'invoice.received': 'Счёт загружен',
 }
 export function History() {
@@ -52,6 +56,11 @@ export function History() {
                 )}
                 {typeof event.details.run_id === 'string' && (
                   <small>Запуск распознавания · {event.details.run_id.slice(0, 8)}</small>
+                )}
+                {typeof event.details.other_invoice_id === 'string' && (
+                  <Link className="link" to={'/invoices/' + event.details.other_invoice_id}>
+                    Связанный счёт
+                  </Link>
                 )}
                 {event.reason && <p>{event.reason}</p>}
               </div>

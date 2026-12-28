@@ -30,11 +30,17 @@ def _lookup(u: UnitOfWork, data: Data) -> Row | None:
 
 
 def stage_import(
-    db: Database, command: Command, kind: str, blob: BlobRef, filename: str
+    db: Database,
+    command: Command,
+    kind: str,
+    blob: BlobRef,
+    filename: str,
+    *,
+    keep_repeated: bool = False,
 ) -> Data:
     if blob.workspace_id != command.actor.workspace_id or kind != "orders":
         raise missing()
-    data = preview_order(blob).data
+    data = preview_order(blob, keep_repeated=keep_repeated).data
     if db.settings.profile == "local" and not data["supplier_inn"].strip("0"):
         raise Problem(
             422, "DEMO_ONLY", "Учебный поставщик доступен только в демо", cell="C2"
@@ -67,7 +73,14 @@ def stage_import(
             "errors": [],
         }
 
-    return transact(db, command, "preview/" + kind, blob.sha256, stage, status=201)
+    return transact(
+        db,
+        command,
+        "preview/" + kind,
+        [blob.sha256, keep_repeated] if keep_repeated else blob.sha256,
+        stage,
+        status=201,
+    )
 
 
 def _preview(
@@ -104,6 +117,12 @@ def _commit_order(
     u: UnitOfWork, command: Command, preview: Row, mode: Mode, payment_basis: str
 ) -> Data:
     data = preview["data"]
+    if mode == Mode.THREE_WAY and data.get("repeated_skus"):
+        raise Problem(
+            422,
+            "AMBIGUOUS_RECEIPT",
+            "Уточните артикулы до привязки складских документов",
+        )
     supplier = _ensure_supplier(u, data)
     lock(u, "order", supplier, data["number"])
     u.execute(
@@ -138,8 +157,16 @@ def _commit_order(
     if revision and old["source_version_id"] == source:
         raise Problem(409, "ALREADY_IMPORTED", "Эта версия заказа уже зарегистрирована")
     version = uuid4()
+    # Repeated keys are deliberately version-local. An Excel row number is never an identity.
+    repeated = set(data.get("repeated_skus", ()))
     lines = [
-        {**line, "line_id": str(uuid5(order_id, line["sku"]))} for line in data["lines"]
+        {
+            **line,
+            "line_id": str(
+                uuid4() if line["sku"] in repeated else uuid5(order_id, line["sku"])
+            ),
+        }
+        for line in data["lines"]
     ]
     result = {
         **data,
@@ -187,6 +214,7 @@ def _commit_order(
         before=row["current_version_id"],
         after=version,
         version=revision + 1,
+        repeated_skus=sorted(repeated),
     )
     return result
 

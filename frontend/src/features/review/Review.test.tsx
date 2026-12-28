@@ -231,3 +231,72 @@ it('не разрешает подтверждать неразобранную 
   expect(screen.getByText('Неизвестный товар')).toBeVisible()
   expect(screen.getByText(/исправленную версию счёта/)).toBeVisible()
 })
+
+it('дубли сравнивает по реквизитам, смена версии требует основания', async () => {
+  const view = documentView()
+  const issue = view.check!.findings[0]!
+  Object.assign(issue, {
+    code: 'POSSIBLE_DUPLICATE',
+    blocking: true,
+    explanation: 'Возможно, этот счёт уже зарегистрирован',
+  })
+  Object.assign(view, {
+    edition: 1,
+    duplicates: [
+      {
+        invoice_id: 'old',
+        document_version_id: 'old-doc',
+        filename: 'previous.pdf',
+        number: '105',
+        date: '2026-03-10',
+        currency: 'RUB',
+        total: '52000.00',
+        supplier_name: 'ООО Меридиан',
+        supplier_inn: '0000000000',
+        edition: 1,
+        revision: 7,
+        reasons: ['inn'],
+        decision_status: 'pending',
+      },
+    ],
+  })
+  view.allowed_actions.push('resolve_duplicate')
+  const decide = vi.spyOn(api, 'resolveDuplicate').mockResolvedValue(documentView())
+  const { user } = launch(view)
+  await user.click(await screen.findByRole('button', { name: 'Сравнить версии' }))
+  expect(screen.getByText('previous.pdf')).toBeVisible()
+  await user.click(screen.getByRole('radio', { name: /Заменить/ }))
+  const save = screen.getByRole('button', { name: 'Сохранить выбор' })
+  expect(save).toBeDisabled()
+  await user.type(screen.getByLabelText('Основание'), 'Подтверждена новая редакция')
+  expect(save).toBeDisabled()
+  await user.click(screen.getByRole('checkbox', { name: /Сверено/ }))
+  await user.click(save)
+  expect(decide).toHaveBeenCalledWith(view, {
+    action: 'replace',
+    other_invoice_id: 'old',
+    other_revision: 7,
+    reason: 'Подтверждена новая редакция',
+    confirmed: true,
+  })
+})
+
+it('ручная связь привязана к показанной строке и версии заказа', async () => {
+  const view = documentView()
+  Object.assign(view.check!.findings[0]!, { code: 'SKU_AMBIGUOUS', blocking: true, field_id: 'sku' })
+  view.check!.pairs = []
+  view.allowed_actions.push('link_line')
+  const link = vi.spyOn(api, 'linkLine').mockResolvedValue(documentView())
+  const { user } = launch(view)
+  await user.click(await screen.findByRole('button', { name: 'Сопоставить вручную' }))
+  await user.click(screen.getByRole('radio', { name: /P-01/ }))
+  await user.type(screen.getByLabelText('Основание'), 'По спецификации')
+  await user.click(screen.getByRole('checkbox', { name: /Сверено/ }))
+  await user.click(screen.getByRole('button', { name: 'Сохранить выбор' }))
+  expect(link).toHaveBeenCalledWith(view, 'row', {
+    order_version_id: 'version-id',
+    order_line_id: 'ordered',
+    reason: 'По спецификации',
+    confirmed: true,
+  })
+})

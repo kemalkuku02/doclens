@@ -77,6 +77,7 @@ class Order(OrderHeader):
 
 
 class ImportPreview(Header):
+    repeated_skus: list[str] | None = None
     preview_id: UUID
     proposed_version: int
     revision: int
@@ -200,7 +201,29 @@ class Check(DTO):
     skipped: list[Skipped]
 
 
+class DuplicateCandidate(DTO):
+    invoice_id: UUID
+    revision: int
+    edition: int
+    document_version_id: UUID
+    filename: str
+    supplier_name: str | None
+    supplier_inn: str | None
+    number: str | None
+    date: str | None
+    currency: str | None
+    total: str | None
+    decision_status: DecisionStatus
+    reasons: list[Literal["inn", "supplier", "order"]]
+
+
 class InvoiceView(DTO):
+    duplicates: list[DuplicateCandidate] | None = None
+    manual_links: dict[str, UUID] | None = None
+    edition: int | None = None
+    closed_as: Literal["duplicate", "replaced"] | None = None
+    canonical_id: UUID | None = None
+    previous_invoice_id: UUID | None = None
     invoice_id: UUID
     revision: int
     filename: str
@@ -219,6 +242,9 @@ class InvoiceView(DTO):
 
 
 class FeedItem(DTO):
+    closed_as: Literal["duplicate", "replaced"] | None = None
+    canonical_id: UUID | None = None
+    edition: int | None = None
     invoice_id: UUID
     filename: str
     job_id: UUID

@@ -30,6 +30,11 @@ def start(run, case):
             raise SystemExit(
                 "Сначала создайте учебный комплект scripts/build_examples.py"
             )
+        if case == "duplicate":
+            sys.path.insert(0, str(ROOT / "backend"))
+            from tests.support.assets import book, ORDER_ROW
+
+            (path.parent / "repeated.xlsx").write_bytes(book(extra=ORDER_ROW))
         if case == "pages":
             sys.path.insert(0, str(ROOT / "backend"))
             from tests.support.page_cases import pages_pdf
@@ -82,7 +87,7 @@ if __name__ == "__main__":
             "case",
             nargs="?",
             default="A",
-            choices=["A", "B", "C", "D", "E", "scan", "pages"],
+            choices=["A", "B", "C", "D", "E", "scan", "pages", "duplicate"],
         )
         args = p.parse_args()
         if not re.fullmatch(r"[a-f0-9]{12}", args.run):

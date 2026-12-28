@@ -1,13 +1,17 @@
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, File, Form, UploadFile
+from fastapi import APIRouter, File, Form, Response, UploadFile
+from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from doclens.application.commands import Data
+from doclens.application.duplicates import resolve_duplicate
 from doclens.application.errors import Problem
 from doclens.application.intake import Upload, submit_invoices
+from doclens.application.links import link_line
 from doclens.http import models
 from doclens.http.access import DB, Current, Mutation
+from doclens.http.routes.checks import tagged
 from doclens.storage.transactions import get_job
 
 router = APIRouter(prefix="/api/v1", tags=["invoices"])
@@ -45,3 +49,55 @@ def submit(
 def job(db: DB, actor: Current, job_id: UUID) -> Data:
     with db.open_uow(actor.workspace_id) as u:
         return dict(get_job(u, job_id))
+
+
+class Resolution(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    confirmed: StrictBool = False
+    reason: str | None = None
+
+
+class DuplicateResolution(Resolution):
+    action: Literal["link", "replace"]
+    other_invoice_id: UUID
+    other_revision: int = Field(strict=True, ge=1)
+
+
+class LineLink(Resolution):
+    order_version_id: UUID
+    order_line_id: UUID | None
+
+
+@router.post(
+    "/invoices/{invoice_id}/resolve-duplicate",
+    response_model=models.InvoiceView,
+    response_model_exclude_unset=True,
+)
+def resolve(
+    db: DB,
+    command: Mutation,
+    invoice_id: UUID,
+    body: DuplicateResolution,
+    response: Response,
+) -> Data:
+    return tagged(
+        response, resolve_duplicate(db, command, invoice_id, body.model_dump())
+    )
+
+
+@router.post(
+    "/invoices/{invoice_id}/lines/{line_id}/link",
+    response_model=models.InvoiceView,
+    response_model_exclude_unset=True,
+)
+def choose_line(
+    db: DB,
+    command: Mutation,
+    invoice_id: UUID,
+    line_id: UUID,
+    body: LineLink,
+    response: Response,
+) -> Data:
+    return tagged(
+        response, link_line(db, command, invoice_id, line_id, body.model_dump())
+    )

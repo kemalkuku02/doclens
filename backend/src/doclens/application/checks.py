@@ -6,6 +6,7 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from doclens.application.commands import Command, Data, change_invoice, digest
+from doclens.application.duplicates import refresh
 from doclens.application.errors import Problem, missing
 from doclens.domain.reconcile import reconcile
 from doclens.domain.types import Policy, Snapshot
@@ -79,16 +80,22 @@ def describe_findings(check: Data, fields: list[Data]) -> None:
 def actions(view: Data) -> list[str]:
     if not view["check"]:
         return []
-    if view["check"]["freshness"] == "superseded":
+    if view.get("closed_as") or view["check"]["freshness"] == "superseded":
         return ["export"]
     if view["check"]["freshness"] == "stale":
         return ["link_order", "export"]
     if view["check"]["decision_status"] == "accepted":
         return ["export"]
-    return ["link_order", "recheck", "export", "confirm_field", "correct_field"]
+    allowed = ["link_order", "recheck", "export", "confirm_field", "correct_field"]
+    if view.get("duplicates"):
+        allowed.append("resolve_duplicate")
+    if view["order"]:
+        allowed.append("link_line")
+    return allowed
 
 
 def calculate(u: UnitOfWork, view: Data, *, as_of: datetime | None = None) -> Data:
+    refresh(u, view)
     policy = Policy()
     order = view["order"] or {}
     fields = view["fields"]
@@ -120,7 +127,17 @@ def calculate(u: UnitOfWork, view: Data, *, as_of: datetime | None = None) -> Da
             "duplicate_ids": view.get("duplicate_ids", []),
         },
     }
-    fingerprint = digest([inputs, versions, source_hashes, as_of, asdict(policy)])
+    fingerprint = digest(
+        [
+            inputs,
+            versions,
+            source_hashes,
+            as_of,
+            asdict(policy),
+            view["duplicates"],
+            view["edition"],
+        ]
+    )
     if view.get("check") and view["check"]["input_digest"] == fingerprint:
         return view
     result = reconcile(Snapshot.from_input(mode, {**inputs, "as_of": at}), policy)

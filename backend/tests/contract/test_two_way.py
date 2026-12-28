@@ -175,3 +175,25 @@ def test_no_tax_vs_explicit_zero_rate():
         reconcile(replace(s, invoice=inv, order=order), Policy()).check_status
         == "matched"
     )
+
+
+def test_one_order_line_cannot_be_chosen_twice_or_steal_another_automatic_pair():
+    original = example("T24")
+    first, second = original.invoice.lines
+    order_second = next(line for line in original.order.lines if line.sku == second.sku)
+    assert reconcile(
+        replace(original, manual_links=((second.line_id, order_second.line_id),)),
+        Policy(),
+    ).accept_allowed
+    for explicit in [
+        [(first.line_id, order_second.line_id), (second.line_id, order_second.line_id)],
+        [(first.line_id, order_second.line_id)],
+        [(first.line_id, "missing")],
+    ]:
+        snapshot = replace(original, manual_links=tuple(explicit))
+        result = reconcile(snapshot, Policy())
+        assert not result.accept_allowed
+        assert result.amounts is None and "SKU_AMBIGUOUS" in {
+            f.code for f in result.findings
+        }
+        assert len({p.order_line_id for p in result.pairs}) == len(result.pairs)

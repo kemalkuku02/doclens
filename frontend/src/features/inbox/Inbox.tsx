@@ -195,7 +195,13 @@ export function Inbox() {
                         <td className="supplier">{item.supplier_name || '—'}</td>
                         <td className="right strong">{money(item.total, false, item.currency)}</td>
                         <td>
-                          <Status status={item.check_status ?? item.processing_status} />
+                          {item.closed_as ? (
+                            <span className="badge">
+                              {item.closed_as === 'duplicate' ? 'Копия' : 'Заменён'}
+                            </span>
+                          ) : (
+                            <Status status={item.check_status ?? item.processing_status} />
+                          )}
                           <small>
                             {processing(item.processing_status)
                               ? `Страниц ${item.page_no} из ${item.page_count}`
@@ -204,7 +210,13 @@ export function Inbox() {
                                 : mode(item.mode)}
                           </small>
                         </td>
-                        <td>{item.decision_status ? decisions[item.decision_status] : '—'}</td>
+                        <td>
+                          {item.closed_as
+                            ? 'Архив'
+                            : item.decision_status
+                              ? decisions[item.decision_status]
+                              : '—'}
+                        </td>
                         <td className="right">
                           {item.decision_status === 'accepted' ? 0 : (item.finding_count ?? '—')}
                         </td>
