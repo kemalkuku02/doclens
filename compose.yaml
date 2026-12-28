@@ -13,7 +13,10 @@ services:
       timeout: 3s
       retries: 30
   worker:
-    image: ${DOCLENS_IMAGE:?}
+    image: ${DOCLENS_WORKER_IMAGE:?}
+    build:
+      context: .
+      dockerfile: backend/worker.Dockerfile
     pull_policy: never
     command: ["python", "-m", "doclens.jobs.runner"]
     environment:
@@ -24,7 +27,12 @@ services:
       db:
         condition: service_healthy
     networks: [private]
-    volumes: [documents:/data]
+    volumes:
+      - documents:/data
+      - type: bind
+        source: ./var/weights
+        target: /weights
+        read_only: true
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]

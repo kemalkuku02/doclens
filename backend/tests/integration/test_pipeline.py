@@ -241,3 +241,19 @@ def test_feed_and_tamper_checks(client):
         ).status_code
         == 409
     )
+
+
+def test_worker_missing_models_no_retry(client, tmp_path, monkeypatch):
+    monkeypatch.setenv("DOCLENS_WEIGHTS", str(tmp_path))
+    response = client.post(
+        "/invoices",
+        files={"files": ("page.png", (SAMPLES / "scan-a.png").read_bytes())},
+    )
+    item = response.json()["items"][0]
+    assert run_once(client.db, owner="no-ocr", handler=process_invoice)
+    job = client.get("/jobs/" + item["job_id"]).json()
+    assert job["status"] == "failed" and job["error_code"] == "MODEL_UNAVAILABLE"
+    invoice = client.get("/invoices/" + item["invoice_id"]).json()
+    assert invoice["check"] is None and invoice["error_code"] == "MODEL_UNAVAILABLE"
+    _, view = process(client, "invoice-a.pdf")
+    assert view["processing_status"] == "ready"

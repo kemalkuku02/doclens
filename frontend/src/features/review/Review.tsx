@@ -59,7 +59,22 @@ export function Review({ snapshot = false }: { snapshot?: boolean }) {
               <Busy text="Обрабатываем счёт…" />
             ) : (
               <p role="alert">
-                Проверьте исходный PDF, PNG или JPEG и загрузите файл повторно. {data.error_code}
+                {data.error_code === 'MODEL_UNAVAILABLE' ? (
+                  <>
+                    Для распознавания нужны проверенные веса OCR. На компьютере с DocLens выполните{' '}
+                    <code>python scripts/prepare_models.py</code> и повторите обработку. Текстовые PDF
+                    доступны и без весов.
+                  </>
+                ) : data.error_code === 'PARSE_TIMEOUT' ? (
+                  'Превышено время разбора. Проверьте качество страниц и подготовьте менее объёмную копию файла.'
+                ) : data.error_code === 'LIMIT_EXCEEDED' ? (
+                  'Документ превышает лимиты обработки. Уменьшите разрешение скана, сохранив читаемость цифр.'
+                ) : (
+                  <>
+                    Проверьте исходный PDF, PNG или JPEG и загрузите исправленный файл.{' '}
+                    {data.error_code}
+                  </>
+                )}
               </p>
             )}
             <a

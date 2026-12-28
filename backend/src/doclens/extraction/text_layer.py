@@ -1,6 +1,10 @@
 """PDF words in reading order with both table and visible coordinates."""
 
-from dataclasses import dataclass
+import re
+import unicodedata
+from collections import defaultdict
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
 from typing import Any
 
 import pdfplumber
@@ -25,6 +29,8 @@ class Word:
     polygon: Polygon
     engine: str = "text"
     confidence: float | None = None
+    secondary: tuple["Word", ...] = ()
+    conflicts: tuple[str, ...] = ()
 
     @property
     def bbox(self) -> Box:
@@ -97,3 +103,80 @@ def extract_words(frame: PageFrame) -> list[Word]:
         polygon = tuple(rotation.apply(p) for p in corners(layout))
         result.append(Word(word["text"], frame.page_no, layout, polygon))
     return result
+
+
+def broken(word: Word) -> bool:
+    return (
+        "\ufffd" in word.text
+        or "(cid:" in word.text
+        or any(unicodedata.category(c) in {"Co", "Cs", "Cn"} for c in word.text)
+    )
+
+
+def needs_ocr(frame: PageFrame, words: Sequence[Word]) -> bool:
+    """A heading, watermark or invisible partial PDF text does not cover a raster table."""
+    if frame.cropbox is None or not words or any(broken(w) for w in words):
+        return True
+    with pdfplumber.open(frame.source, pages=[frame.page_no]) as document:
+        page = document.pages[0]
+        area = page.width * page.height
+        coverage = sum(max(0, i["width"]) * max(0, i["height"]) for i in page.images)
+        if (
+            coverage >= 0.07 * area
+            or coverage
+            and not any(re.search(r"\d[,.]\d", w.text) for w in words)
+        ):
+            return True
+    return False
+
+
+def canonical(text: str) -> str:
+    return re.sub(r"\s+", "", unicodedata.normalize("NFC", text).casefold()).replace(
+        ",", "."
+    )
+
+
+def overlap(a: Box, b: Box) -> float:
+    w = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+    h = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    area = min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]))
+    return w * h / area if area > 0 else 0.0
+
+
+def merge_sources(layer: Sequence[Word], ocr: Sequence[Word]) -> list[Word]:
+    """Align geometrically before parsing. Never append a conflicting copy as a second row."""
+    merged = list(layer)
+    index: dict[tuple[int, int], list[int]] = defaultdict(list)
+    for i, word in enumerate(layer):
+        _, y, _, bottom = word.bbox
+        for band in range(int(y * 64), int(bottom * 64) + 1):
+            index[word.page_no, band].append(i)
+    for candidate in ocr:
+        box = candidate.bbox
+        indices = {
+            i
+            for band in range(int(box[1] * 64), int(box[3] * 64) + 1)
+            for i in index[candidate.page_no, band]
+        }
+        matches = sorted(
+            (i for i in indices if overlap(box, layer[i].bbox) >= 0.48),
+            key=lambda i: layer[i].x,
+        )
+        if not matches:
+            merged.append(candidate)
+            continue
+        primary = " ".join(layer[i].text for i in matches)
+        same = canonical(primary) == canonical(candidate.text)
+        for i in matches:
+            original = merged[i]
+            conflict = (
+                ()
+                if same or candidate.text in original.conflicts
+                else (candidate.text,)
+            )
+            merged[i] = replace(
+                original,
+                secondary=original.secondary + (candidate,),
+                conflicts=original.conflicts + conflict,
+            )
+    return merged

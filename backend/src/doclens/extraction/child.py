@@ -2,6 +2,7 @@
 
 import json
 import sys
+import time
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -35,6 +36,13 @@ def limit_resources() -> None:
     sys.addaudithook(audit)
 
 
+def report(page: int) -> None:
+    marker = Path(f"page-{page}.done")
+    marker.touch(exist_ok=False)
+    while marker.exists():
+        time.sleep(0.02)
+
+
 def perform(action: str, source: Path, options: dict[str, Any]) -> dict[str, Any]:
     from doclens.extraction.ingest import inspect_document
 
@@ -44,7 +52,7 @@ def perform(action: str, source: Path, options: dict[str, Any]) -> dict[str, Any
         from doclens.extraction import ExtractionConfig, extract_document
 
         return extract_document(
-            source, ExtractionConfig(**options, preview_dir=Path.cwd())
+            source, ExtractionConfig(**options, preview_dir=Path.cwd(), progress=report)
         ).to_dict()
     if action == "order":
         from doclens.adapters.orders_xlsx import read_order
@@ -60,6 +68,15 @@ def main() -> None:
 
     try:
         result = {"data": perform(sys.argv[1], Path(sys.argv[2]), json.load(sys.stdin))}
+    except MemoryError:
+        result = {
+            "error": {
+                "status": 413,
+                "code": "LIMIT_EXCEEDED",
+                "message": "Превышен лимит памяти разбора",
+                "details": {},
+            }
+        }
     except Problem as exc:
         result = {
             "error": {

@@ -70,7 +70,7 @@ def doctor():
     ]
 
 
-def stack(command, profile, run_id, *, browser=False, replay=""):
+def stack(command, profile, run_id, *, browser=False, replay="", without_models=False):
     import json
     import re
     import secrets
@@ -144,6 +144,7 @@ def stack(command, profile, run_id, *, browser=False, replay=""):
         if profile == "demo"
         else replay,
         DOCLENS_IMAGE="doclens_demo-api" if browser else project + "-api",
+        DOCLENS_WORKER_IMAGE="doclens_demo-worker" if browser else project + "-worker",
     )
 
     extra = (
@@ -164,6 +165,14 @@ def stack(command, profile, run_id, *, browser=False, replay=""):
 
     if command == "prepare":
         if not browser:
+            weights = ROOT / "var/weights"
+            weights.mkdir(parents=True, exist_ok=True)
+            if not without_models:
+                subprocess.run(
+                    [sys.executable, str(ROOT / "scripts/prepare_models.py")],
+                    env=dict(os.environ, DOCLENS_WEIGHTS=str(weights)),
+                    check=True,
+                )
             compose("build")
             compose("pull", "--policy", "missing", "db")
     elif command == "discard-test":
@@ -206,11 +215,18 @@ def main():
     )
     parser.add_argument("--profile", choices=["demo", "test", "local"])
     parser.add_argument("--run-id", default="")
+    parser.add_argument(
+        "--without-models",
+        action="store_true",
+        help="Подготовить стенд без загрузки весов OCR",
+    )
     args = parser.parse_args()
     if args.command != "doctor":
         if not args.profile:
             parser.error("Укажите --profile")
-        return stack(args.command, args.profile, args.run_id)
+        return stack(
+            args.command, args.profile, args.run_id, without_models=args.without_models
+        )
     checks = doctor()
     for c in checks:
         print("OK" if c.ok else "НЕТ", c.name, c.detail)

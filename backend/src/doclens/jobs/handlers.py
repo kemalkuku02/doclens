@@ -64,8 +64,9 @@ def process_invoice(queue: JobQueue, lease: Lease) -> None:
         source.path,
         "extract",
         timeout=min(900, 90 * row["page_count"]),
-        options={"version_id": str(lease.document_version_id)},
+        options={"version_id": str(lease.document_version_id), "enable_ocr": True},
         save_preview=store.put_preview,
+        progress=lambda number: queue.renew(lease, page_no=number),
     )
     if source.sha256 != data["source_hash"] or len(data["pages"]) != row["page_count"]:
         raise Problem(409, "SOURCE_CHANGED", "Проверьте исходный документ")

@@ -336,7 +336,7 @@ export function FieldEditor({
           close={() => setEditor(undefined)}
         />
       )}
-      {!!field.reasons.length && (
+      {(field.engine === 'ocr' || !!field.reasons.length) && (
         <details className="reasons">
           <summary>
             <ChevronDown />
@@ -350,9 +350,26 @@ export function FieldEditor({
                 : 'Распознавание изображения'}
             {field.confidence != null ? ' · оценка движка ' + field.confidence.toFixed(2) : ''}
           </p>
-          <p>{field.reasons.join(', ')}</p>
+          {field.reasons.map((reason) => (
+            <p key={reason}>{readReason[reason] ?? reason}</p>
+          ))}
+          {field.confidence != null && (
+            <small>Оценка движка не показывает вероятность верного чтения.</small>
+          )}
         </details>
       )}
     </div>
   )
+}
+
+const readReason: Record<string, string> = {
+  FIELD_MISSING: 'Поле не найдено.',
+  LOW_CONFIDENCE: 'Низкая уверенность распознавания.',
+  INVALID_FORMAT: 'Проверьте формат значения.',
+  BROKEN_TEXT: 'Символы в текстовом слое повреждены.',
+  MIXED_SCRIPT: 'В одном слове есть и кириллические, и латинские буквы.',
+  SOURCE_CONFLICT:
+    'Текст PDF и распознавание изображения расходятся. Сравните оба варианта с оригиналом.',
+  MULTIPLE_CANDIDATES: 'Найдено несколько вариантов значения.',
+  NO_EVIDENCE: 'Не удалось определить область на странице.',
 }

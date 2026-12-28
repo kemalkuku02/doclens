@@ -27,6 +27,12 @@ python scripts/dev.py smoke --profile demo
 
 Для локальной установки используйте те же команды prepare и up с `--profile local`. Код входа выдаёт `python scripts/dev.py login --profile local`. Сервис отдаёт интерфейс и API с одного адреса. Доступность проверяют [live](http://127.0.0.1:8171/api/v1/health/live) и [ready](http://127.0.0.1:8171/api/v1/health/ready). Профилю test передайте уникальный `--run-id` из 12 строчных шестнадцатеричных цифр.
 
+## Распознавание сканов
+
+Для проверки загрузите `var/examples/scan-a.png` во «Входящие» и выберите цену в первой позиции. Подсветка на странице относится к исходному изображению. При расхождении текстового слоя и OCR сравните варианты с оригиналом. Сигнал уверенности движка помогает выбрать поле для проверки. Принимать финансовое решение по этому сигналу нельзя.
+
+Команда `prepare` получает две модели RapidOCR по HTTPS, сверяет SHA-256 и сохраняет их в `var/weights`. Их версии указаны в [реестре](backend/src/doclens/extraction/models.py). Установить текстовый режим без загрузки весов можно с флагом `--without-models`. Если нужны сканы, выполните `python scripts/prepare_models.py`. Для проверки уже установленных весов без сети добавьте `--offline`. Воркер читает каталог в режиме только для чтения. Загрузка моделей во время обработки отключена.
+
 ## Разработка и проверки
 
 После подготовки окружения установите Node 22.24.0 и npm 11.20.0. Для проверки браузера укажите путь к Chrome в DOCLENS_BROWSER или установите Chromium командой Playwright. На Windows установленный в Program Files Chrome определяется автоматически.
@@ -38,6 +44,7 @@ npx playwright install chromium --only-shell
 cd ..
 python scripts/verify.py fast
 python scripts/verify.py integration
+python scripts/verify.py ocr
 python scripts/verify.py web
 python scripts/verify.py e2e
 ```

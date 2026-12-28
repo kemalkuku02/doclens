@@ -8,8 +8,11 @@ import tempfile
 from pathlib import Path
 from urllib.request import urlopen
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend/src"))
-from doclens.extraction.models import DETECTORS, RECOGNIZER, directory
+# Keep preparation usable before installing any application dependencies.
+sys.path.insert(
+    0, str(Path(__file__).resolve().parents[1] / "backend/src/doclens/extraction")
+)
+from models import DETECTORS, RECOGNIZER, directory
 
 
 def prepare(compare=False, offline=False):

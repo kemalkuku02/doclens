@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 from doclens.application.errors import missing
 from doclens.storage.db import Row, UnitOfWork
 
-PIPELINE = "text-1"
+PIPELINE = "document-2"
 
 
 def enqueue(u: UnitOfWork, source: UUID, pages: int, revision: int = 1) -> UUID:

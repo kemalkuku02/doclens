@@ -171,3 +171,29 @@ it('при сбое перечтения защита старого черно�
   expect(screen.getByRole('button', { name: 'Сохранить исправление' })).toBeDisabled()
   expect(screen.getByRole('button', { name: 'Перечитать и сравнить' })).toBeEnabled()
 })
+
+it('объясняет восстановление OCR и сохраняет оригинал при отсутствии весов', async () => {
+  launch({
+    ...documentView(),
+    processing_status: 'failed',
+    error_code: 'MODEL_UNAVAILABLE',
+    check: null,
+  })
+  const reason = await screen.findByRole('alert')
+  expect(reason).toHaveTextContent(/веса OCR/i)
+  expect(reason).toHaveTextContent('python scripts/prepare_models.py')
+  expect(screen.getByRole('link', { name: 'Скачать оригинал' })).toBeVisible()
+})
+
+it('показывает оба источника при конфликте текста и OCR', async () => {
+  const data = documentView()
+  Object.assign(data.fields[0]!, {
+    status: 'uncertain',
+    alternatives: ['5 200,00'],
+    reasons: ['SOURCE_CONFLICT'],
+  })
+  const { user } = launch(data)
+  await user.click(await screen.findByText('Как прочитано поле'))
+  expect(screen.getByText(/Текст PDF и распознавание изображения расходятся/)).toBeVisible()
+  expect(screen.getByText(/Другие варианты — 5 200,00/)).toBeVisible()
+})

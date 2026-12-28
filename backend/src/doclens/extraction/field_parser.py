@@ -181,11 +181,24 @@ def _field(
             alternatives.append(candidate)
     if alternatives:
         reasons.append("MULTIPLE_CANDIDATES")
+    if (
+        name in {"name", "sku", "supplier_name", "number"}
+        and (score is not None or name == "sku")
+        and re.search(r"[a-z][а-яё]|[а-яё][a-z]", raw, re.IGNORECASE)
+    ):
+        reasons.append("MIXED_SCRIPT")
     if score is not None and score < 0.90:
         reasons.append("LOW_CONFIDENCE")
     if "\ufffd" in raw or "(cid:" in raw:
         reasons.append("BROKEN_TEXT")
-    evidence = evidence_for(fragments, version)
+    if any(w.conflicts for w in fragments):
+        reasons.append("SOURCE_CONFLICT")
+        for w in fragments:
+            for alternative in w.conflicts:
+                if alternative not in alternatives:
+                    alternatives.append(alternative)
+    secondary = tuple(dict.fromkeys(other for w in fragments for other in w.secondary))
+    evidence = evidence_for(fragments, version) + evidence_for(secondary, version)
     if not evidence:
         reasons.append("NO_EVIDENCE")
     return RawField(
