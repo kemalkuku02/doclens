@@ -6,6 +6,7 @@ from uuid import UUID
 from doclens.application.checks import actions
 from doclens.application.commands import Command, Data
 from doclens.application.errors import Problem, missing
+from doclens.application.raster import legacy
 from doclens.ml.risk_queue import pin_queue
 from doclens.storage.blobs import BlobRef, BlobStore
 from doclens.storage.db import Database, UnitOfWork
@@ -32,6 +33,17 @@ def project_decisions(
         view["revision"] = last["revision"]
         if last["decision"] != "reversed":
             view["check"].update(decision_status=last["decision"], accept_allowed=False)
+
+
+def project_raster_policy(view: Data, *, explain: bool) -> None:
+    if view["check"]["freshness"] != "current" or not legacy(view):
+        return
+    view["check"]["accept_allowed"] = False
+    if explain:
+        view["diagnostics"] = [
+            *view["diagnostics"],
+            "Проверьте счёт заново. Цифры на изображении требуют проверки по оригиналу.",
+        ]
 
 
 def get_invoice(
@@ -78,6 +90,7 @@ def get_invoice(
         elif row["order_version_id"] != row["current_order"]:
             view["check"]["freshness"] = "stale"
             view["check"]["accept_allowed"] = False
+        project_raster_policy(view, explain=command is None)
         view["allowed_actions"] = actions(view)
         return view
     return {
@@ -119,6 +132,7 @@ def get_check(
         view["check"].update(freshness="superseded", accept_allowed=False)
     elif row["order_version_id"] != row["current_version_id"]:
         view["check"].update(freshness="stale", accept_allowed=False)
+    project_raster_policy(view, explain=True)
     view["allowed_actions"] = actions(view)
     return view
 

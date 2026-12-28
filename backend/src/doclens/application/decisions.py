@@ -8,6 +8,7 @@ from doclens.application.duplicates import candidates, keys
 from doclens.application.errors import Problem, conflict
 from doclens.application.fields import reason_required
 from doclens.application.queries import get_check, get_invoice
+from doclens.application.raster import needs_review
 from doclens.storage.db import Database, UnitOfWork
 
 
@@ -37,6 +38,7 @@ def _validate(view: Data, data: Data) -> tuple[str | None, dict[str, str]]:
     if (
         data["decision"] != "accepted"
         or not check["accept_allowed"]
+        or any(needs_review(f) for f in view["fields"])
         or check["check_status"] not in {"matched", "differences"}
         or not view["order"]
     ):

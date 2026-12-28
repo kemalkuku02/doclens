@@ -328,7 +328,7 @@ it('спор требует отдельного основания и сохр�
     .spyOn(api, 'decide')
     .mockRejectedValue(new ApiError(409, { code: 'VERSION_CONFLICT', message: 'Версия изменилась' }))
   const { user } = launch(view)
-  await user.click(await screen.findByRole('button', { name: 'Принять решение' }))
+  await user.click(await screen.findByRole('button', { name: 'Оспорить счёт' }))
   expect(screen.queryByRole('button', { name: 'Подтвердить согласование' })).toBeNull()
   const submit = screen.getByRole('button', { name: 'Подтвердить спор' })
   expect(submit).toBeDisabled()
@@ -380,4 +380,20 @@ it('Tab ведёт на выбранную область, стрелки и Hom
   expect(price).toHaveFocus()
   await user.keyboard('{End}{Enter}')
   expect(screen.getByRole('heading', { name: 'Артикул' })).toHaveFocus()
+})
+
+it('объясняет обязательную сверку цены по растру при высокой оценке движка', async () => {
+  const data = documentView()
+  Object.assign(data.fields[0]!, {
+    engine: 'ocr',
+    status: 'uncertain',
+    confidence: 0.995,
+    reasons: ['RASTER_REVIEW_REQUIRED'],
+  })
+  Object.assign(data.check!.findings[0]!, { code: 'OCR_UNCERTAIN', blocking: true })
+  const { user } = launch(data)
+  expect(await screen.findByText(/Цифры со скана или фото нужно сверить/)).toBeVisible()
+  await user.click(screen.getByText('Как прочитано поле'))
+  expect(screen.getByText(/Обязательная проверка по оригиналу/)).toBeVisible()
+  expect(screen.queryByText('RASTER_REVIEW_REQUIRED')).toBeNull()
 })

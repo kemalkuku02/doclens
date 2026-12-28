@@ -102,6 +102,11 @@ def header_candidates(words: Sequence[Word]) -> dict[str, list[Candidate]]:
     in_buyer = False
     for group in bands(words):
         text = as_text(group)
+        # Match lookalike letters only in OCR captions. Keep values and
+        # character offsets untouched, including the original word evidence.
+        raster = all(w.engine == "ocr" for w in group)
+        date_label = r"[оo][тt]" if raster else "от"
+        inn_label = r"И[НH][НH]" if raster else "ИНН"
 
         def take(field: str, pattern: str, g: Cell = group, t: str = text) -> bool:
             match = re.search(pattern, t, flags=re.IGNORECASE)
@@ -113,16 +118,24 @@ def header_candidates(words: Sequence[Word]) -> dict[str, list[Candidate]]:
 
         bill = r"^сч[её]т(?:\s+на\s+оплату)?\s*(?:№|N[оo]?\.?|#)\s*([^\s,]+)"
         if take("number", bill):
-            take("date", r"\bот\s+(\d{1,2}\.\d{1,2}\.\d{4}|\d{4}-\d{2}-\d{2})")
+            take(
+                "date",
+                r"\b"
+                + date_label
+                + r"\s+(\d{1,2}\.\d{1,2}\.\d{4}|\d{4}-\d{2}-\d{2})\b",
+            )
         if re.match(r"^(?:покупатель|заказчик)\b", text, re.IGNORECASE):
             in_buyer = True
         if take(
             "supplier_name",
-            r"^(?:поставщик|продавец|исполнитель)\s*:?\s+(.+?)(?=,?\s+ИНН\b|$)",
+            rf"^(?:поставщик|продавец|исполнитель)\s*:?\s+(.+?)(?=,?\s+{inn_label}\b|$)",
         ):
             in_buyer = False
-        if not in_buyer or re.match(r"^ИНН\s+поставщика", text, re.IGNORECASE):
-            take("supplier_inn", r"\bИНН(?:\s+поставщика)?\s*:?\s*([0-9]{10,12})\b")
+        if not in_buyer or re.match(rf"^{inn_label}\s+поставщика", text, re.IGNORECASE):
+            take(
+                "supplier_inn",
+                r"\b" + inn_label + r"(?:\s+поставщика)?\s*:?\s*([0-9]{10,12})\b",
+            )
         if re.match(r"^Валюта\b", text, re.IGNORECASE):
             in_buyer = False
         take("currency", r"\bвалюта\s*:?\s*([A-Z]{3}|рубли|руб\.?|₽)")

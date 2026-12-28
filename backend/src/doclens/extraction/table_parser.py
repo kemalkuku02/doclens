@@ -79,11 +79,19 @@ class TableResult:
         return bool(self.rows) and not self.fragments and not self.diagnostics
 
 
+def heading_key(word: Word) -> str:
+    label = key(word.text)
+    if word.engine == "ocr" and label in {"еd", "eд", "ed"}:
+        # Only considered in a distinct six-column header, never inside a cell.
+        return "ед"
+    return label
+
+
 def header(group: Cell) -> tuple[Column, ...]:
     found: dict[str, Word] = {}
     for w in group:
         for name, labels in COLUMNS.items():
-            if key(w.text) in labels:
+            if heading_key(w) in labels:
                 if name in found:
                     return ()
                 found[name] = w
@@ -144,7 +152,7 @@ TERMS = re.compile(
 
 
 def heading_parts(group: Cell) -> int:
-    return len({key(w.text) for w in group} & LABELS)
+    return len({heading_key(w) for w in group} & LABELS)
 
 
 def read_header(groups: list[Cell], i: int) -> tuple[tuple[Column, ...], int]:
@@ -155,7 +163,7 @@ def read_header(groups: list[Cell], i: int) -> tuple[tuple[Column, ...], int]:
         return direct, 1
     below = groups[i + 1]
     if below[0].y - group[0].y > 2.15 * median(w.height for w in group + below) or any(
-        key(w.text) not in LABELS | HEADER_EXTRA | {""} for w in below
+        heading_key(w) not in LABELS | HEADER_EXTRA | {""} for w in below
     ):
         return direct, 1
     if direct:

@@ -21,7 +21,10 @@ def checks():
             (BACKEND, [*UV, "ruff", "check", "."]),
             (BACKEND, [*UV, "ruff", "format", "--check", "."]),
             (BACKEND, [*UV, "mypy", "src"]),
-            (BACKEND, [*UV, "pytest", "-q", "tests/unit", "tests/contract"]),
+            (
+                BACKEND,
+                [*UV, "pytest", "-q", "tests/unit", "tests/contract", "tests/ml"],
+            ),
         ],
         "integration": [(BACKEND, [*UV, "pytest", "-q", "tests/integration"])],
         "ocr": [

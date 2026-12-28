@@ -31,8 +31,10 @@ class Region:
 @lru_cache(maxsize=2)
 def _load(det: Path, rec: Path, version: str) -> Any:
     import cv2
+    import onnxruntime
     from rapidocr import LangRec, ModelType, OCRVersion, RapidOCR
 
+    onnxruntime.disable_telemetry_events()
     cv2.setNumThreads(1)
     cfg: dict[str, Any] = {
         "Global.use_cls": False,

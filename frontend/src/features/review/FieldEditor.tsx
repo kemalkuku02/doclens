@@ -320,7 +320,9 @@ export function FieldEditor({
             ? 'Сверьте фрагмент с оригиналом. Запросите исправленную версию счёта, если структура неясна.'
             : field.status === 'missing'
               ? 'Введите значение по оригиналу.'
-              : 'Сверьте значение с источником.'}{' '}
+              : field.reasons.includes('RASTER_REVIEW_REQUIRED')
+                ? 'Цифры со скана или фото нужно сверить с оригиналом. Подтвердите значение или исправьте его.'
+                : 'Сверьте значение с источником.'}{' '}
           {field.alternatives.length ? 'Другие варианты — ' + field.alternatives.join(', ') : ''}
         </p>
       )}
@@ -376,6 +378,8 @@ export function FieldEditor({
 }
 
 const readReason: Record<string, string> = {
+  RASTER_REVIEW_REQUIRED:
+    'Обязательная проверка по оригиналу для чисел с изображения, независимо от оценки движка.',
   TABLE_FRAGMENT: 'Часть таблицы не удалось отнести к позиции.',
   FIELD_MISSING: 'Поле не найдено.',
   LOW_CONFIDENCE: 'Низкая уверенность распознавания.',

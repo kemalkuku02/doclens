@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID, uuid4
 
+from doclens.application import raster
 from doclens.application.commands import Command, Data, change_invoice, digest
 from doclens.application.duplicates import refresh
 from doclens.application.errors import Problem, missing
@@ -98,7 +99,9 @@ def actions(view: Data) -> list[str]:
     if check["decision_status"] == "disputed":
         allowed.append("reverse")
     else:
-        if check["accept_allowed"]:
+        if check["accept_allowed"] and not any(
+            raster.needs_review(f) for f in view["fields"]
+        ):
             allowed.append("accept_with_reason" if check["findings"] else "accept")
         if check["check_status"] != "not_run":
             allowed.append("dispute")
@@ -112,6 +115,13 @@ def calculate(u: UnitOfWork, view: Data, *, as_of: datetime | None = None) -> Da
     policy = Policy()
     order = view["order"] or {}
     fields = view["fields"]
+    previous = view.get("check")
+    if raster.legacy(view):
+        view["revision"] = max(
+            view["revision"],
+            1 + int(view["check"]["input_versions"]["invoice_revision"]),
+        )
+    pending_raster = raster.mark_required(fields)
     uncertain = [
         f["path"]
         for f in fields
@@ -130,6 +140,8 @@ def calculate(u: UnitOfWork, view: Data, *, as_of: datetime | None = None) -> Da
         "policy": policy.version,
         "normalization": policy.normalization_version,
     }
+    if pending_raster or (previous and "raster_review" in previous["input_versions"]):
+        versions["raster_review"] = raster.VERSION
     source_hashes = {"invoice": view["source_hash"], "order": order.get("source_hash")}
     mode = order.get("mode", "two_way")
     at = (as_of or datetime.now(UTC)).astimezone(UTC).isoformat()

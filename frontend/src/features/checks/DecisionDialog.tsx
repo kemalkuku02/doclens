@@ -50,8 +50,10 @@ export function DecisionControls({
               <Undo2 />
               Отменить решение
             </>
-          ) : (
+          ) : canAccept(data) ? (
             'Принять решение'
+          ) : (
+            'Оспорить счёт'
           )}
         </button>
       )}

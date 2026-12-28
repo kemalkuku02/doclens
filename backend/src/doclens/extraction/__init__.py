@@ -117,7 +117,7 @@ def extract_document(source: Path, config: ExtractionConfig) -> Extraction:
     result = {**fields.invoice, "complete": not diagnostics and table.complete}
     return Extraction(
         sha,
-        "cpu-ocr-2" if used_ocr else "text-2",
+        "cpu-ocr-3" if used_ocr else "text-2",
         tuple(pages),
         fields.values,
         result,

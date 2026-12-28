@@ -123,8 +123,8 @@ def rank_fields(
     )
 
 
-def pin_queue(view: dict[str, Any]) -> None:
-    """Persist the baseline ordering with the immutable check, before human review."""
+def queue_for(view: Record, budget: int = 20) -> ReviewQueue:
+    """Use exactly the same signal for small print during review and evaluation."""
     heights = {page["page_no"]: page["height"] for page in view["pages"]}
     rows = []
     for field in view["fields"]:
@@ -137,4 +137,9 @@ def pin_queue(view: dict[str, Any]) -> None:
             for ref in field.get("evidence", ())
         )
         rows.append({**field, "small_print": small})
-    view["review_queue"] = asdict(rank_fields(rows, view["check"]["findings"]))
+    return rank_fields(rows, view["check"]["findings"], budget)
+
+
+def pin_queue(view: dict[str, Any]) -> None:
+    """Persist the baseline ordering with the immutable check, before human review."""
+    view["review_queue"] = asdict(queue_for(view))
