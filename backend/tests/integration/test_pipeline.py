@@ -257,3 +257,33 @@ def test_worker_missing_models_no_retry(client, tmp_path, monkeypatch):
     assert invoice["check"] is None and invoice["error_code"] == "MODEL_UNAVAILABLE"
     _, view = process(client, "invoice-a.pdf")
     assert view["processing_status"] == "ready"
+
+
+def test_multipage_fragment_preserves_source_until_replacement(client, tmp_path):
+    from tests.support.page_cases import pages_pdf
+
+    path, data = process(
+        client, "test.pdf", pages_pdf(tmp_path, ambiguous=True).read_bytes()
+    )
+    assert len(data["pages"]) == 2 and len(data["invoice"]["lines"]) == 2
+    assert data["pages"][1]["transforms"]["tables"][0][0]["name"] == "sku"
+    check = data["check"]
+    assert check["check_status"] == "blocked" and check["amounts"] is None
+    finding = next(f for f in check["findings"] if f["code"] == "OCR_UNCERTAIN")
+    assert finding["evidence_refs"][0]["page_no"] == 2
+    frag = next(f for f in data["fields"] if f["id"] == finding["field_id"])
+    assert frag["raw_text"] == "Возможная позиция" and frag["field_type"] == "fragment"
+    for command, body in [
+        ("confirm", {}),
+        ("correct", {"reason": "по оригиналу", "value": "1"}),
+    ]:
+        response = client.post(
+            path + "/fields/" + frag["id"] + "/" + command,
+            version=data["revision"],
+            json=body,
+        )
+        assert (
+            response.status_code == 422
+            and response.json()["error"]["code"] == "UNRESOLVED_FRAGMENT"
+        )
+    assert client.get(path).json() == data

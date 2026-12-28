@@ -42,11 +42,12 @@ function points(ref: Ref, angle: number) {
 interface Props {
   data: InvoiceView
   selected?: Field
-  onSelect: (field: Field) => void
+  onSelect: (field: Field, page: number) => void
+  focusPage?: number
   focusKey: number
   draw?: (region: ManualRegion) => void
 }
-export function PageCanvas({ data, selected, onSelect, focusKey, draw }: Props) {
+export function PageCanvas({ data, selected, onSelect, focusKey, focusPage, draw }: Props) {
   const [n, setN] = useState(selected?.evidence[0]?.page_no ?? 1)
   const [zoom, setZoom] = useState(100)
   const [angle, setAngle] = useState(0)
@@ -66,8 +67,8 @@ export function PageCanvas({ data, selected, onSelect, focusKey, draw }: Props) 
   )
   useLayoutEffect(() => {
     const ref = selected?.evidence[0]
-    if (ref) setN(ref.page_no)
-  }, [changed, focusKey, selected?.evidence])
+    if (ref) setN(selected?.evidence.find((e) => e.page_no === focusPage)?.page_no ?? ref.page_no)
+  }, [changed, focusKey, focusPage, selected?.evidence])
   useEffect(() => {
     setFailed(false)
     setBox(undefined)
@@ -248,12 +249,12 @@ export function PageCanvas({ data, selected, onSelect, focusKey, draw }: Props) 
                   points={points(e, angle)}
                   vectorEffect="non-scaling-stroke"
                   onClick={() => {
-                    if (!draw) onSelect(f)
+                    if (!draw) onSelect(f, n)
                   }}
                   onKeyDown={(event) => {
                     if (!draw && ['Enter', ' '].includes(event.key)) {
                       event.preventDefault()
-                      onSelect(f)
+                      onSelect(f, n)
                     }
                   }}
                 >

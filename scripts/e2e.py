@@ -30,6 +30,11 @@ def start(run, case):
             raise SystemExit(
                 "Сначала создайте учебный комплект scripts/build_examples.py"
             )
+        if case == "pages":
+            sys.path.insert(0, str(ROOT / "backend"))
+            from tests.support.page_cases import pages_pdf
+
+            pages_pdf(path.parent)
         replay = (
             hashlib.sha256(path.read_bytes()).hexdigest() + ":5700.00"
             if case == "B"
@@ -74,7 +79,10 @@ if __name__ == "__main__":
         p.add_argument("command", choices=["start", "stop"])
         p.add_argument("run")
         p.add_argument(
-            "case", nargs="?", default="A", choices=["A", "B", "C", "D", "E", "scan"]
+            "case",
+            nargs="?",
+            default="A",
+            choices=["A", "B", "C", "D", "E", "scan", "pages"],
         )
         args = p.parse_args()
         if not re.fullmatch(r"[a-f0-9]{12}", args.run):

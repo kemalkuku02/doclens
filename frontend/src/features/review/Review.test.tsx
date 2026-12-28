@@ -197,3 +197,37 @@ it('показывает оба источника при конфликте т�
   expect(screen.getByText(/Текст PDF и распознавание изображения расходятся/)).toBeVisible()
   expect(screen.getByText(/Другие варианты — 5 200,00/)).toBeVisible()
 })
+
+it('обе части названия ведут на нужную страницу, выбор внутри оригинала сохраняет страницу', async () => {
+  const data = documentView()
+  const value = data.fields[0]!
+  value.evidence.unshift({ ...value.evidence[0]!, page_no: 1 })
+  const { user } = launch(data)
+  await user.click(await screen.findByRole('button', { name: 'На странице 2' }))
+  expect(screen.getByAltText('Оригинал, страница 2')).toBeVisible()
+  await user.click(screen.getByRole('button', { name: 'Цена на странице 2' }))
+  expect(screen.getByAltText('Оригинал, страница 2')).toBeVisible()
+  await user.click(screen.getByRole('button', { name: 'На странице 1' }))
+  expect(screen.getByAltText('Оригинал, страница 1')).toBeVisible()
+})
+
+it('не разрешает подтверждать неразобранную часть как обычную цифру', async () => {
+  const data = documentView()
+  Object.assign(data.fields[0]!, {
+    field_type: 'fragment',
+    status: 'uncertain',
+    raw_text: 'Неизвестный товар',
+    effective_value: null,
+    normalized_value: null,
+  })
+  Object.assign(data.check!.findings[0]!, {
+    code: 'OCR_UNCERTAIN',
+    blocking: true,
+    explanation: 'Не установлена граница строки',
+  })
+  launch(data)
+  expect(await screen.findByRole('heading', { name: 'Фрагмент таблицы' })).toBeVisible()
+  expect(screen.queryByRole('button', { name: 'Исправить' })).toBeNull()
+  expect(screen.getByText('Неизвестный товар')).toBeVisible()
+  expect(screen.getByText(/исправленную версию счёта/)).toBeVisible()
+})

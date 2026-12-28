@@ -2,6 +2,7 @@ import type { Field, Types } from '../../api/client'
 import { day, money } from '../../app/format'
 
 export const labels: Record<string, string> = {
+  fragment: 'Фрагмент таблицы',
   number: 'Номер счёта',
   date: 'Дата счёта',
   supplier_name: 'Поставщик',

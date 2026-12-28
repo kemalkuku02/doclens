@@ -117,6 +117,12 @@ def review_field(
         field = next((f for f in view["fields"] if f["id"] == str(field_id)), None)
         if not field:
             raise missing()
+        if field["field_type"] == "fragment":
+            raise Problem(
+                422,
+                "UNRESOLVED_FRAGMENT",
+                "Проверьте структуру таблицы и предоставьте исправленный документ",
+            )
         previous = field["effective_value"]
         old = view["check"]["id"]
         reason = None

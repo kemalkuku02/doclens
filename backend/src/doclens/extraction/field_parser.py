@@ -263,5 +263,27 @@ def extract_fields(words: Sequence[Word], rows: TableResult, version: str) -> Fi
             line["vat_rate"] = rate.normalized_value
             fields.append(rate)
         lines.append(line)
+    for index, words_in_fragment in enumerate(rows.fragments):
+        path = f"invoice.fragments.{index}"
+        reason = (
+            rows.fragment_reasons[index]
+            if index < len(rows.fragment_reasons)
+            else "Проверьте границы строки"
+        )
+        fields.append(
+            RawField(
+                str(uuid5(NAMESPACE_URL, version + "/" + path)),
+                path,
+                "fragment",
+                None,
+                as_text(words_in_fragment),
+                None,
+                words_in_fragment[0].engine,
+                None,
+                "uncertain",
+                ("TABLE_FRAGMENT", reason),
+                evidence_for(words_in_fragment, version),
+            )
+        )
     invoice["lines"] = lines
     return Fields(tuple(fields), invoice)

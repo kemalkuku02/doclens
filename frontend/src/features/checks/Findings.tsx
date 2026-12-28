@@ -27,7 +27,7 @@ export function Findings({
   issue?: Finding
   index: number
   choose: (n: number) => void
-  source: () => void
+  source: (page: number) => void
   save: Save
   readOnly: boolean
   openOrder: () => void
@@ -163,7 +163,7 @@ export function Findings({
               field={selected}
               onSource={source}
               save={save}
-              readOnly={readOnly}
+              readOnly={readOnly || selected.field_type === 'fragment'}
             />
           </div>
         ) : (

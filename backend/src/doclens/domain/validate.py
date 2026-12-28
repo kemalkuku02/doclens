@@ -132,8 +132,17 @@ class _Validator:
                 head + "discount",
                 message="Отдельная скидка требует ручной проверки",
             )
-        complete = doc.complete and bool(doc.lines)
-        if not complete:
+        fragments = sorted(
+            p for p in self.uncertain if p.startswith(head + "fragments.")
+        )
+        for path in fragments:
+            self.flag(
+                Code.OCR_UNCERTAIN,
+                path,
+                message="Не удалось однозначно определить строку таблицы",
+            )
+        complete = doc.complete and bool(doc.lines) and not fragments
+        if not complete and not fragments:
             self.flag(
                 Code.FIELD_MISSING,
                 head + "lines",

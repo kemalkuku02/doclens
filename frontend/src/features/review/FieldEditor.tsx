@@ -239,7 +239,7 @@ export function FieldEditor({
   data: InvoiceView
   field: Field
   save: Save
-  onSource: () => void
+  onSource: (page: number) => void
   readOnly: boolean
 }) {
   const [editor, setEditor] = useState<InvoiceView>()
@@ -283,12 +283,12 @@ export function FieldEditor({
           <small>Текущее значение</small>
           <strong>{display(field.field_type, field.effective_value, data.invoice?.currency)}</strong>
         </div>
-        {!!field.evidence.length && (
-          <button className="link" onClick={onSource}>
+        {[...new Set(field.evidence.map((e) => e.page_no))].map((page) => (
+          <button className="link" key={page} onClick={() => onSource(page)}>
             <Focus />
-            На странице {field.evidence[0]?.page_no}
+            На странице {page}
           </button>
-        )}
+        ))}
       </div>
       {review?.origin === 'manual' && <small>Введено вручную</small>}
       {field.verification !== 'unreviewed' && (
@@ -305,9 +305,11 @@ export function FieldEditor({
       )}
       {isUncertain(field) && (
         <p className="note">
-          {field.status === 'missing'
-            ? 'Введите значение по оригиналу.'
-            : 'Сверьте значение с источником.'}{' '}
+          {field.field_type === 'fragment'
+            ? 'Сверьте фрагмент с оригиналом. Запросите исправленную версию счёта, если структура неясна.'
+            : field.status === 'missing'
+              ? 'Введите значение по оригиналу.'
+              : 'Сверьте значение с источником.'}{' '}
           {field.alternatives.length ? 'Другие варианты — ' + field.alternatives.join(', ') : ''}
         </p>
       )}
@@ -363,6 +365,7 @@ export function FieldEditor({
 }
 
 const readReason: Record<string, string> = {
+  TABLE_FRAGMENT: 'Часть таблицы не удалось отнести к позиции.',
   FIELD_MISSING: 'Поле не найдено.',
   LOW_CONFIDENCE: 'Низкая уверенность распознавания.',
   INVALID_FORMAT: 'Проверьте формат значения.',

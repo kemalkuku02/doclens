@@ -108,12 +108,16 @@ def extract_document(source: Path, config: ExtractionConfig) -> Extraction:
             config.progress(page_no)
     table = build_rows(collected)
     diagnostics.extend(table.diagnostics)
+    for number, columns in table.page_layouts:
+        pages[number - 1].transforms.setdefault("tables", []).append(
+            [asdict(col) for col in columns]
+        )
     fields = extract_fields(collected, table, config.version_id)
     attach_evidence(fields, {p.page_no for p in pages})
     result = {**fields.invoice, "complete": not diagnostics and table.complete}
     return Extraction(
         sha,
-        "cpu-ocr-1" if used_ocr else "text-1",
+        "cpu-ocr-2" if used_ocr else "text-2",
         tuple(pages),
         fields.values,
         result,

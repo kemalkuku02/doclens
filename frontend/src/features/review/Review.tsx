@@ -142,6 +142,7 @@ interface Selection {
   field?: string
   question?: string
   focus?: boolean
+  page?: number
 }
 function Document({
   data,
@@ -207,8 +208,8 @@ function Document({
     if (panel) panel.scrollTop = 0
     if (selection?.focus) document.getElementById('field-heading')?.focus()
   }, [selection])
-  function pick(f: Field, fromCanvas = false) {
-    select({ field: f.id, focus: fromCanvas })
+  function pick(f: Field, fromCanvas = false, page?: number) {
+    select({ field: f.id, focus: fromCanvas, page })
     switchTo('check')
     focus((k) => k + 1)
     if (!fromCanvas && window.innerWidth <= 1024) review.current?.scrollIntoView?.({ block: 'start' })
@@ -311,7 +312,8 @@ function Document({
             data={data}
             selected={selected}
             focusKey={focusKey}
-            onSelect={(f) => pick(f, true)}
+            focusPage={selection?.page}
+            onSelect={(f, page) => pick(f, true, page)}
           />
           <Sizer vertical value={width} change={resize} />
           <Findings
@@ -320,7 +322,8 @@ function Document({
             issue={issue}
             index={index}
             choose={choose}
-            source={() => {
+            source={(page) => {
+              select({ field: selected?.id, question: issue?.id, page })
               switchTo('original')
               focus((k) => k + 1)
             }}
