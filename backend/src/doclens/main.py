@@ -8,6 +8,7 @@ from doclens import __version__
 from doclens.http.access import LocalOnly
 from doclens.http.contract import DocLensAPI
 from doclens.http.errors import register_errors
+from doclens.http.middleware import RequestLog, SafeResponse, ServerBoundary
 from doclens.http.routes import (
     checks,
     decisions,
@@ -40,7 +41,9 @@ def create_app(settings: Settings, static_dir: Path = WEB) -> FastAPI:
         redoc_url=None,
         lifespan=lifespan,
     )
+    app.add_middleware(SafeResponse)
     app.add_middleware(LocalOnly)
+    app.add_middleware(RequestLog)
     register_errors(app)
     app.include_router(sessions.router)
     app.include_router(imports.router)
@@ -71,3 +74,4 @@ def create_app(settings: Settings, static_dir: Path = WEB) -> FastAPI:
 
 
 app = create_app(Settings.from_env())
+asgi = ServerBoundary(app)

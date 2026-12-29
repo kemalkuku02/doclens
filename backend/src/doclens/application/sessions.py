@@ -27,6 +27,7 @@ def csrf(token: str) -> str:
 def issue_code(db: Database) -> str:
     code = secrets.token_urlsafe(18)
     with db.open_uow(db.workspace_id) as u:
+        u.require_writable()
         u.execute(
             """INSERT INTO login_codes(workspace_id,fingerprint,expires_at)
            VALUES (:ws,:digest,now()+interval '10 minutes')
@@ -39,6 +40,7 @@ def issue_code(db: Database) -> str:
 def enter(db: Database, code: str | None) -> str:
     token = secrets.token_urlsafe(32)
     with db.open_uow(db.workspace_id) as u:
+        u.require_writable()
         if db.settings.profile != "demo" and (
             not code
             or not u.scalar(
@@ -91,6 +93,7 @@ def authenticate(db: Database, token: str | None) -> Actor:
 
 
 def revoke(u: UnitOfWork, actor: Actor, request_id: UUID) -> None:
+    u.require_writable()
     u.execute(
         "UPDATE sessions SET revoked_at=now() WHERE workspace_id=:ws AND id=:id AND user_id=:actor",
         id=actor.session_id,

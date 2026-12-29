@@ -9,6 +9,7 @@ from doclens.application.errors import Problem
 def register_errors(app: FastAPI) -> None:
     @app.exception_handler(Problem)
     async def problem(request: Request, exc: Problem) -> JSONResponse:
+        request.state.error_code = exc.code
         return JSONResponse(
             exc.payload(request.state.request_id), status_code=exc.status
         )

@@ -88,6 +88,7 @@ def transact(
     actor = command.actor
     fingerprint = digest([payload, command.revision])
     with db.open_uow(actor.workspace_id) as u:
+        u.require_writable()
         lock(u, "command", actor.user_id, operation, command.key)
         if not u.scalar(
             """SELECT true FROM sessions s JOIN memberships m

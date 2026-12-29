@@ -4,6 +4,7 @@ import os
 import secrets
 import subprocess
 import time
+from contextlib import contextmanager
 
 import psycopg
 import pytest
@@ -16,7 +17,7 @@ POSTGRES = "postgres:16-alpine@sha256:38fc304aa5b136f221507ef048367b45c83eb46f17
 
 
 @pytest.fixture(scope="session")
-def postgres():
+def postgres_cluster():
     password = secrets.token_hex(32)
     name = "doclens-pytest-" + secrets.token_hex(8)
     env = dict(os.environ, POSTGRES_PASSWORD=password)
@@ -59,14 +60,25 @@ def postgres():
                 if attempt == 59:
                     raise
                 time.sleep(0.25)
-        yield params
+        yield params, cid
     finally:
         if docker("inspect", "--format", "{{.Name}}", cid) == "/" + name:
             docker("stop", "--time", "3", cid)
 
 
+@pytest.fixture(scope="session")
+def postgres(postgres_cluster):
+    return postgres_cluster[0]
+
+
 @pytest.fixture
 def empty_database(postgres, tmp_path):
+    with fresh_database(postgres, tmp_path) as db:
+        yield db
+
+
+@contextmanager
+def fresh_database(postgres, tmp_path):
     dbname = "doclens_test_" + secrets.token_hex(6)
     with psycopg.connect(**postgres, dbname="postgres", autocommit=True) as conn:
         conn.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(dbname)))

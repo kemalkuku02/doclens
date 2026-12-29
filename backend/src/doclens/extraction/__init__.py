@@ -75,6 +75,7 @@ def extract_document(source: Path, config: ExtractionConfig) -> Extraction:
                 used_ocr = True
                 try:
                     scanned, transforms["ocr"] = read_page(frame, OCRConfig())
+                    transforms["ocr"]["regions"] = len(scanned)
                 except ModelUnavailable as exc:
                     raise Problem(
                         422,

@@ -70,11 +70,30 @@ def doctor():
     ]
 
 
-def stack(command, profile, run_id, *, browser=False, replay="", without_models=False):
-    import json
+def protect_directory(path):
+    if path.is_symlink():
+        raise SystemExit("Требуется защищённый каталог без ссылок")
+    path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if os.name == "nt":
+        user = subprocess.check_output(["whoami"], text=True).strip()
+        subprocess.run(
+            [
+                "icacls",
+                str(path),
+                "/inheritance:r",
+                "/grant:r",
+                user + ":(OI)(CI)F",
+            ],
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
+    else:
+        path.chmod(0o700)
+
+
+def compose_config(profile, run_id="", *, command="smoke", browser=False, replay=""):
     import re
     import secrets
-    from urllib.request import ProxyHandler, build_opener
 
     if profile not in ("local", "demo", "test") or command not in (
         "up",
@@ -83,6 +102,7 @@ def stack(command, profile, run_id, *, browser=False, replay="", without_models=
         "smoke",
         "down",
         "discard-test",
+        "diagnose",
     ):
         raise SystemExit("Неизвестный профиль или команда")
     if (
@@ -103,20 +123,7 @@ def stack(command, profile, run_id, *, browser=False, replay="", without_models=
     if browser and (not owned.is_file() or owned.read_text() != project):
         raise SystemExit("Нет маркера временного теста")
     if command == "prepare":
-        secret.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        if os.name == "nt":
-            user = subprocess.check_output(["whoami"], text=True).strip()
-            subprocess.run(
-                [
-                    "icacls",
-                    str(secret.parent),
-                    "/inheritance:r",
-                    "/grant:r",
-                    user + ":(OI)(CI)F",
-                ],
-                check=True,
-                stdout=subprocess.DEVNULL,
-            )
+        protect_directory(secret.parent)
         try:
             fd = os.open(secret, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
         except FileExistsError:
@@ -129,12 +136,30 @@ def stack(command, profile, run_id, *, browser=False, replay="", without_models=
     password = secret.read_text()
     if not re.fullmatch("[a-f0-9]{64}", password):
         raise SystemExit("Проверьте файл пароля профиля")
+    services = secret.parent / "services"
+    if services.is_symlink() or secret.is_symlink():
+        raise SystemExit("Проверьте хранилище учётных данных")
+    if command in {"prepare", "up"} and not services.exists():
+        protect_directory(secret.parent)
+        with os.fdopen(
+            os.open(services, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w"
+        ) as stream:
+            stream.write(secrets.token_hex(32) + "\n" + secrets.token_hex(32))
+    keys = (
+        services.read_text().splitlines() if services.exists() else ["unconfigured"] * 2
+    )
+    if services.exists() and (
+        len(keys) != 2 or not all(re.fullmatch("[a-f0-9]{64}", key) for key in keys)
+    ):
+        raise SystemExit("Повреждены учётные данные служб")
     number = {"demo": 8171, "local": 8170, "test": 0}[profile]
     slot, state = active(ROOT) if profile == "demo" else ("original", {})
     database, documents = volumes(project, slot)
     env = dict(
         os.environ,
         POSTGRES_PASSWORD=password,
+        DOCLENS_API_PASSWORD=keys[0],
+        DOCLENS_WORKER_PASSWORD=keys[1],
         DB_NAME=project,
         DOCLENS_PROFILE=profile,
         API_PORT=str(number),
@@ -153,9 +178,56 @@ def stack(command, profile, run_id, *, browser=False, replay="", without_models=
         else []
     )
 
+    return ["docker", "compose", "-f", "compose.yaml", *extra, "-p", project], env
+
+
+def make_test(run):
+    import re
+
+    if not re.fullmatch("[a-f0-9]{12}", run):
+        raise SystemExit("Некорректный тестовый профиль")
+    project = "doclens_test_" + run
+    folder = ROOT / "var" / ("test_" + run)
+    folder.mkdir(mode=0o700, parents=True, exist_ok=False)
+    present = subprocess.check_output(
+        [
+            "docker",
+            "volume",
+            "ls",
+            "--filter",
+            "name=" + project,
+            "--format",
+            "{{.Name}}",
+        ],
+        text=True,
+    )
+    if present.strip():
+        raise SystemExit("Тестовые тома с таким именем уже существуют")
+    (folder / "e2e").write_text(project)
+    stack("prepare", "test", run, browser=True)
+
+
+def discard_test(run):
+    folder = ROOT / "var" / ("test_" + run)
+    stack("discard-test", "test", run, browser=True)
+    for name in ("e2e", "password", "services"):
+        (folder / name).unlink(missing_ok=True)
+    folder.rmdir()
+
+
+def stack(command, profile, run_id, *, browser=False, replay="", without_models=False):
+    import json
+    import re
+    from urllib.request import ProxyHandler, build_opener
+
+    prefix, env = compose_config(
+        profile, run_id, command=command, browser=browser, replay=replay
+    )
+    number = int(env["API_PORT"])
+
     def compose(*args, capture=False):
         return subprocess.run(
-            ["docker", "compose", "-f", "compose.yaml", *extra, "-p", project, *args],
+            [*prefix, *args],
             cwd=ROOT,
             env=env,
             check=True,
@@ -177,6 +249,40 @@ def stack(command, profile, run_id, *, browser=False, replay="", without_models=
             compose("pull", "--policy", "missing", "db")
     elif command == "discard-test":
         compose("down", "--volumes", "--timeout", "4")
+    elif command == "diagnose":
+        from datetime import UTC, datetime
+
+        result = json.loads(
+            compose(
+                "exec",
+                "-T",
+                "api",
+                "python",
+                "-m",
+                "doclens.cli",
+                "diagnose",
+                capture=True,
+            )
+        )
+        receipt = (
+            ROOT
+            / "var"
+            / profile
+            / ("last-backup-" + env["DOCLENS_DATABASE_VOLUME"] + ".json")
+        )
+        hours = None
+        if receipt.is_file():
+            try:
+                at = datetime.fromisoformat(
+                    json.loads(receipt.read_text(encoding="utf-8"))["created_at"]
+                )
+                hours = (datetime.now(UTC) - at).total_seconds() / 3600
+            except (OSError, ValueError, TypeError, KeyError):
+                hours = None
+        if profile == "local" and (hours is None or hours < 0 or hours > 24):
+            result["alerts"].append("BACKUP_OVERDUE")
+        result["backup_age_hours"] = round(hours, 2) if hours is not None else None
+        print(json.dumps(result, ensure_ascii=False, indent=2))
     elif command == "login":
         login = compose(
             "exec", "-T", "api", "python", "-m", "doclens.cli", "login", capture=browser
@@ -189,10 +295,25 @@ def stack(command, profile, run_id, *, browser=False, replay="", without_models=
         if command == "up":
             compose("up", "--wait", "--no-build", "--pull", "never", "db")
             compose(
-                "run", "--rm", "--no-deps", "api", "python", "-m", "doclens.storage.db"
+                "run",
+                "--rm",
+                "--no-deps",
+                "-T",
+                "-e",
+                "POSTGRES_USER=doclens",
+                "-e",
+                "POSTGRES_PASSWORD",
+                "-e",
+                "DOCLENS_API_PASSWORD",
+                "-e",
+                "DOCLENS_WORKER_PASSWORD",
+                "api",
+                "python",
+                "-m",
+                "doclens.storage.bootstrap",
             )
             compose("up", "--wait", "--no-build", "--pull", "never")
-        address = compose("port", "api", "8000", capture=True).strip()
+        address = compose("port", "gateway", "8000", capture=True).strip()
         if not re.fullmatch(r"127\.0\.0\.1:\d+", address) or (
             number and address != f"127.0.0.1:{number}"
         ):
@@ -211,7 +332,8 @@ def stack(command, profile, run_id, *, browser=False, replay="", without_models=
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "command", choices=["doctor", "prepare", "up", "down", "smoke", "login"]
+        "command",
+        choices=["doctor", "prepare", "up", "down", "smoke", "login", "diagnose"],
     )
     parser.add_argument("--profile", choices=["demo", "test", "local"])
     parser.add_argument("--run-id", default="")

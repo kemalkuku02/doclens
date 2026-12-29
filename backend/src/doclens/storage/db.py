@@ -15,6 +15,7 @@ from alembic.script import ScriptDirectory
 from sqlalchemy import URL, Connection, CursorResult, Engine, create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 
+from doclens.application.errors import Problem
 from doclens.settings import Settings
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -25,6 +26,23 @@ class UnitOfWork:
     def __init__(self, connection: Connection, workspace_id: UUID) -> None:
         self.connection = connection
         self.workspace_id = workspace_id
+
+    def writable(self, *, preview: bool = False) -> bool:
+        # Worker previews can finish while new claims and commands are paused.
+        return bool(
+            self.scalar(
+                "SELECT pg_try_advisory_xact_lock_shared(:gate)",
+                gate=42490217 if preview else 42490215,
+            )
+        )
+
+    def require_writable(self, *, preview: bool = False) -> None:
+        if not self.writable(preview=preview):
+            raise Problem(
+                503,
+                "BACKUP_IN_PROGRESS",
+                "Создаётся резервная копия. Повторите запись позже",
+            )
 
     def execute(self, sql: str, **params: Any) -> CursorResult[Any]:
         return self.connection.execute(text(sql), {**params, "ws": self.workspace_id})
@@ -59,7 +77,7 @@ class Database:
             raise RuntimeError("Database not configured")
         url = URL.create(
             "postgresql+psycopg",
-            username="doclens",
+            username=s.db_user,
             password=s.db_password.get_secret_value(),
             database=s.db_name,
             host=s.db_host,
@@ -92,6 +110,10 @@ class Database:
                 marker = conn.scalar(text("SELECT profile FROM workspaces"))
                 if marker is not None and marker != self.settings.profile:
                     raise RuntimeError("Workspace profile mismatch")
+            if not conn.scalar(
+                text("SELECT pg_try_advisory_xact_lock_shared(42490215)")
+            ):
+                raise RuntimeError("Backup in progress")
             yield conn
 
     def migrate(self) -> None:

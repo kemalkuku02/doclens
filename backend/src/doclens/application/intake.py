@@ -32,6 +32,8 @@ def _stage(store: BlobStore, file: Upload) -> Intake:
     try:
         blob = store.put_stream(file.stream, filename=file.filename)
     except Problem as exc:
+        if exc.status >= 500:
+            raise
         file.stream.seek(0)
         digest = hashlib.sha256()
         while chunk := file.stream.read(65536):

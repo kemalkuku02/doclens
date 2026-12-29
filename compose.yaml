@@ -1,7 +1,14 @@
+x-local-logging: &local-logging
+  driver: local
+  options:
+    max-size: "8m"
+    max-file: "3"
 services:
   db:
+    logging: *local-logging
     image: postgres:16-alpine@sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6
-    environment: &db
+    command: ["postgres", "-c", "log_statement=none", "-c", "log_min_error_statement=panic", "-c", "log_error_verbosity=terse", "-c", "log_min_messages=fatal", "-c", "log_parameter_max_length_on_error=0"]
+    environment:
       POSTGRES_USER: doclens
       POSTGRES_DB: ${DB_NAME:?}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
@@ -13,6 +20,7 @@ services:
       timeout: 3s
       retries: 30
   worker:
+    logging: *local-logging
     image: ${DOCLENS_WORKER_IMAGE:?}
     build:
       context: .
@@ -20,7 +28,9 @@ services:
     pull_policy: never
     command: ["python", "-m", "doclens.jobs.runner"]
     environment:
-      <<: *db
+      POSTGRES_USER: doclens_worker
+      POSTGRES_DB: ${DB_NAME:?}
+      POSTGRES_PASSWORD: ${DOCLENS_WORKER_PASSWORD:?}
       DOCLENS_PROFILE: ${DOCLENS_PROFILE:?}
       DOCLENS_TEACHING_REPLAY: ${DOCLENS_TEACHING_REPLAY:-}
     depends_on:
@@ -46,18 +56,20 @@ services:
       timeout: 6s
       retries: 10
   api:
+    logging: *local-logging
     image: ${DOCLENS_IMAGE:?}
     build:
       context: .
       dockerfile: backend/Dockerfile
     environment:
-      <<: *db
+      POSTGRES_USER: doclens_api
+      POSTGRES_DB: ${DB_NAME:?}
+      POSTGRES_PASSWORD: ${DOCLENS_API_PASSWORD:?}
       DOCLENS_PROFILE: ${DOCLENS_PROFILE:?}
     depends_on:
       db:
         condition: service_healthy
-    networks: [private, web]
-    ports: ["127.0.0.1:${API_PORT:?}:8000"]
+    networks: [private, ingress]
     volumes: [documents:/data]
     read_only: true
     tmpfs: [/tmp]
@@ -68,10 +80,32 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+  gateway:
+    logging: *local-logging
+    image: ${DOCLENS_IMAGE:?}
+    pull_policy: never
+    command: ["python", "-I", "-B", "/app/src/doclens/gateway.py"]
+    ports: ["127.0.0.1:${API_PORT:?}:8000"]
+    networks: [web, ingress]
+    depends_on:
+      api:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 24
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/live',timeout=3)"]
+      interval: 3s
+      timeout: 5s
+      retries: 10
 networks:
+  web: {}
+  ingress:
+    internal: true
   private:
     internal: true
-  web: {}
 volumes:
   database:
     name: ${DOCLENS_DATABASE_VOLUME:?}

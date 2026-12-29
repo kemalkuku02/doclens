@@ -18,4 +18,4 @@ COPY backend/migrations migrations
 COPY backend/src src
 COPY --from=web /web/dist /app/web
 USER 10001:10001
-CMD ["uvicorn", "doclens.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+CMD ["uvicorn", "doclens.main:asgi", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]

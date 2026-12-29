@@ -99,6 +99,8 @@ class BlobStore:
         kind: str = "invoices",
     ) -> BlobRef:
         expected = validate_name(filename)
+        with self.db.open_uow(self.db.workspace_id) as u:
+            u.require_writable()
         self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
         if self.root.is_symlink():
             raise Problem(503, "VOLUME_UNAVAILABLE", "Проверьте том документов")
@@ -151,14 +153,26 @@ class BlobStore:
             os.fsync(out.fileno())
             out.close()
             os.replace(out.name, self.root / str(key))
-        return str(self._persist(key, digest.hexdigest(), size, "image/png", 1).id)
+        return str(
+            self._persist(
+                key, digest.hexdigest(), size, "image/png", 1, preview=True
+            ).id
+        )
 
     def _persist(
-        self, key: UUID, sha: str, size: int, media_type: str, pages: int
+        self,
+        key: UUID,
+        sha: str,
+        size: int,
+        media_type: str,
+        pages: int,
+        *,
+        preview: bool = False,
     ) -> BlobRef:
         final = self.root / str(key)
         ws = self.db.workspace_id
         with self.db.open_uow(ws) as u:
+            u.require_writable(preview=preview)
             row = u.one(
                 """INSERT INTO blobs(workspace_id,storage_key,sha256,media_type,size_bytes)
                  VALUES(:ws,:key,:sha,:mime,:size)

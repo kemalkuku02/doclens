@@ -32,11 +32,14 @@ class JobQueue:
     def __init__(self, db: Database, clock: Callable[[], datetime] = utc_now):
         self.db = db
         self.clock = clock
+        self.last_attempt: tuple[str, str | None] | None = None
 
     def claim_job(self, owner: str) -> Lease | None:
         now = self.clock()
         ws = self.db.workspace_id
         with self.db.open_uow(ws) as u:
+            if not u.writable():
+                return None
             row = u.find(
                 """SELECT j.*,i.id AS invoice_id FROM jobs j JOIN invoices i
                 ON i.workspace_id=j.workspace_id AND i.job_id=j.id WHERE j.workspace_id=:ws AND
@@ -156,6 +159,7 @@ class JobQueue:
                 outcome=outcome,
                 error=error,
             )
+            self.last_attempt = (outcome, error)
             if not owns:
                 return False
             u.execute(

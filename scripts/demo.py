@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import secrets
 import subprocess
 import sys
@@ -133,7 +134,14 @@ def switch(command, case, slot):
         raise SystemExit("Выполните python scripts/dev.py prepare --profile demo")
     previous, _ = active(ROOT)
     if command == "list":
-        for name in ["original", *sorted(p.stem for p in DIR.glob("*.json"))]:
+        for name in [
+            "original",
+            *sorted(
+                p.stem
+                for p in DIR.glob("*.json")
+                if re.fullmatch("[a-f0-9]{12}", p.stem)
+            ),
+        ]:
             print("*" if name == previous else " ", name)
         return
     if command == "use":

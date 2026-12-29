@@ -8,22 +8,12 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
-from dev import ROOT, stack
-
-
-def finish(run):
-    folder = ROOT / "var" / ("test_" + run)
-    stack("discard-test", "test", run, browser=True)
-    for name in ["e2e", "password"]:
-        (folder / name).unlink(missing_ok=True)
-    folder.rmdir()
+from dev import ROOT, make_test, stack
+from dev import discard_test as finish
 
 
 def start(run, case):
-    folder = ROOT / "var" / ("test_" + run)
-    folder.mkdir(mode=0o700, parents=True, exist_ok=False)
-    (folder / "e2e").write_text("doclens_test_" + run)
-    stack("prepare", "test", run, browser=True)
+    make_test(run)
     try:
         path = ROOT / "var/examples/invoice-a.pdf"
         if not path.is_file():
@@ -32,7 +22,7 @@ def start(run, case):
             )
         if case == "duplicate":
             sys.path.insert(0, str(ROOT / "backend"))
-            from tests.support.assets import book, ORDER_ROW
+            from tests.support.assets import ORDER_ROW, book
 
             (path.parent / "repeated.xlsx").write_bytes(book(extra=ORDER_ROW))
         if case == "large":

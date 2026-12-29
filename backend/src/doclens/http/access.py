@@ -105,6 +105,7 @@ class LocalOnly:
         try:
             validate_request(scope)
         except Problem as exc:
+            scope["state"]["error_code"] = exc.code
             await JSONResponse(exc.payload(identifier), status_code=exc.status)(
                 scope, receive, secured
             )

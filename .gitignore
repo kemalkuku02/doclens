@@ -2,6 +2,11 @@
 !.env.example
 .superpowers/
 var/
+*.fernet
+*.key
+documents.bin
+database.bin
+manifest.pending
 .venv/
 __pycache__/
 *.pyc
