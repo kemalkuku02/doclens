@@ -595,3 +595,154 @@ def test_guard_against_partial_quantity_written_by_storage(client, tmp_path):
     assert balance(client, order)["lines"][0]["receipt_available"] == 8
     accepted(submit(client, path, view, "retry-plan"))
     assert balance(client, order)["lines"][0]["receipt_available"] == 2
+
+
+def test_one_lot_shared_by_two_invoices_after_a_return(client, tmp_path):
+    order = three_way(client)
+    batch = receive(client, qty=10)
+    path1, v1 = part(client, order, tmp_path, 605, 6)
+    saved1 = accepted(submit(client, path1, v1))
+    path2, v2 = part(client, order, tmp_path, 606, 4)
+    line = v2["check"]["stock"][0]
+    assert (line["order_available"], line["receipt_available"]) == (4, 4)
+    saved2 = accepted(submit(client, path2, v2))
+    empty = balance(client, order)
+    assert empty["lines"][0]["receipt_available"] == 0
+    assert len(empty["active_obligations"]) == 2
+
+    def send():
+        return client.post(
+            "/returns",
+            version=empty["ledger_revision"],
+            key="return-shared",
+            json=returning(batch["lines"][0], 3),
+        )
+
+    response = send()
+    assert response.status_code == 201 and response.json() == send().json()
+    assert sorted(response.json()["affected_decision_ids"]) == sorted(
+        s["decisions"][-1]["id"] for s in (saved1, saved2)
+    )
+    reviews = {}
+    for path in (path1, path2):
+        reviews[path] = client.get(path).json()
+        assert reviews[path]["stock_warnings"][0]["available"] == -3
+        assert [
+            e["command"] for e in client.get(path + "/history").json()["items"]
+        ].count("allocation_review") == 1
+    assert reverse(client, path2, reviews[path2]).status_code == 200
+    first = client.get(path1).json()
+    assert first["decisions"] == saved1["decisions"] and first["stock_warnings"] == []
+    after = balance(client, order)
+    assert len(after["active_obligations"]) == 1
+    assert after["lines"][0]["receipt_available"] == 1
+    assert after["lines"][0]["order_available"] == 4
+    error(reverse(client, path1, reviews[path1]), 409, "STALE_ALLOCATION")
+    assert reverse(client, path1, first).status_code == 200
+    final = balance(client, order)
+    assert not final["active_obligations"]
+    assert (
+        final["lines"][0]["receipt_available"],
+        final["lines"][0]["order_available"],
+    ) == (7, 10)
+    with client.db.open_uow(client.db.workspace_id) as u:
+        assert u.scalar("SELECT count(*) FROM allocation_reviews") == 2
+        assert u.scalar("SELECT count(*) FROM returns") == 1
+
+
+def test_post_and_reverse_thousand_line_invoice(client, tmp_path):
+    from io import BytesIO
+
+    from openpyxl import Workbook
+
+    from tests.integration.test_receipts import post_receipt, stage
+    from tests.support.assets import ORDER_HEADER, RECEIPT_HEADER
+    from tests.support.page_cases import large_invoice
+
+    count = 1000
+
+    def workbook(title, labels, rows):
+        wb = Workbook()
+        wb.active.title = title
+        wb.active.append(labels)
+        for row in rows:
+            wb.active.append(row)
+        output = BytesIO()
+        wb.save(output)
+        return output.getvalue()
+
+    lines = []
+    received = []
+    for i in range(1, count + 1):
+        sku = f"R-{i:04}"
+        price = f"{1000 + i}.00"
+        lines.append(
+            [
+                "S8",
+                "ООО Весна",
+                "0123456789",
+                "42",
+                "2026-10-09",
+                "RUB",
+                "no",
+                None,
+                sku,
+                "Кабель монтажный",
+                1,
+                "шт",
+                price,
+                price,
+            ]
+        )
+        received.append(["S8", "42", "LARGE", "2026-10-10", sku, 1, "шт"])
+    order = three_way(client, workbook("Order", ORDER_HEADER, lines))
+    preview = stage(
+        client, workbook("Receipt", RECEIPT_HEADER, reversed(received)), order
+    )
+    assert preview.status_code == 201, preview.text[:250]
+    receipt = post_receipt(client, preview.json())
+    assert receipt.status_code == 201, receipt.text[:250]
+    path, doc = process(
+        client, "positions.pdf", large_invoice(tmp_path, count=count).read_bytes()
+    )
+    response = client.post(
+        path + "/link-order",
+        version=doc["revision"],
+        json={"order_version_id": order["version_id"]},
+    )
+    assert response.status_code == 200, response.text[:250]
+    view = response.json()
+    assert len(view["check"]["allocation_plan"]) == count
+    assert view["check"]["amounts"]["total_delta"] == "0.00"
+    result = accepted(submit(client, path, view))
+    allocations = result["decisions"][-1]["allocations"]
+    assert len({a["invoice_line_id"] for a in allocations}) == count
+    assert len({a["receipt_line_id"] for a in allocations}) == count
+    assert len({a["order_line_id"] for a in allocations}) == count
+    invoice_skus = {line["line_id"]: line["sku"] for line in view["invoice"]["lines"]}
+    order_skus = {line["line_id"]: line["sku"] for line in order["lines"]}
+    lot_skus = {
+        line["receipt_line_id"]: line["sku"] for line in receipt.json()["lines"]
+    }
+    for item in allocations:
+        assert (
+            invoice_skus[item["invoice_line_id"]]
+            == order_skus[item["order_line_id"]]
+            == lot_skus[item["receipt_line_id"]]
+        )
+        assert item["qty"] == 1
+    consumed = balance(client, order)["lines"]
+    assert len(consumed) == count
+    assert all(
+        line["order_available"] == line["receipt_available"] == 0 for line in consumed
+    )
+    undone = reverse(client, path, result)
+    assert undone.status_code == 200, undone.text[:250]
+    assert {a["allocation_id"] for a in allocations} == {
+        r["reversed_id"] for r in undone.json()["decisions"][-1]["reversals"]
+    }
+    released = balance(client, order)["lines"]
+    assert len(released) == count
+    assert all(
+        line["order_available"] == line["receipt_available"] == 1 for line in released
+    )
