@@ -41,6 +41,63 @@ FIELD_LABELS = {
 }
 
 
+def validate_series(samples, files):
+    """Match the worker's fixed order including the unscored preparations."""
+    ordered = sorted(files)
+    if len(ordered) != 30 or len(set(ordered)) != 30:
+        raise ValueError("Invalid source cohort")
+    planned = [
+        ("cold", ordered[0]),
+        *(("warmup", path) for path in ordered[1:6]),
+        *(("measured", path) for path in ordered),
+    ]
+    if [(s["stage"], s["file"]) for s in samples] != planned:
+        raise ValueError("Unexpected measurement order or coverage")
+
+
+def validate_engines(pages, runtime, medium):
+    """Reject accidental text-only fallbacks and stale engines on this one-page cohort."""
+    if len(pages) != 1:
+        raise ValueError("Missing or repeated source page")
+    page = pages[0]
+    meta = page.get("transforms", {}).get("ocr", {})
+    if medium == "text":
+        if meta or page["engine"] != "text":
+            raise ValueError("Unexpected OCR in native text cohort")
+        return
+    if page["engine"] != "ocr" or any(
+        meta.get(k) != expected
+        for k, expected in {
+            "detector_sha256": runtime["detector"],
+            "recognizer_sha256": runtime["recognizer"],
+            "rapidocr": runtime["versions"]["rapidocr"],
+            "onnxruntime": runtime["versions"]["onnxruntime"],
+        }.items()
+    ):
+        raise ValueError("No matching CPU OCR evidence on page")
+
+
+def subset_times(samples, members):
+    """Report a slice of the existing measurements without another warm-up."""
+    answer = {}
+    membership = {m["id"]: m for m in members}
+    for medium in MEDIA_RU:
+        values = sorted(
+            r["ms"]
+            for r in samples
+            if membership[r["id"]]["medium"] == medium
+            and membership[r["id"]]["split"] == "holdout"
+        )
+        if not values:
+            raise ValueError(f"No holdout for {medium}")
+        answer[medium] = {
+            "pages": len(values),
+            "p50_ms": values[ceil(0.5 * len(values)) - 1],
+            "p95_ms": values[ceil(0.95 * len(values)) - 1],
+        }
+    return answer
+
+
 def latency(samples):
     stages = Counter(s["stage"] for s in samples)
     if stages != {"cold": 1, "warmup": 5, "measured": 30}:
@@ -154,10 +211,12 @@ def build(run):
         indexed[key] = g
     if {r["file"] for r in records} != set(indexed):
         raise ValueError("Incomplete run")
-    timing = {
-        m: latency([r for r in records if indexed[r["file"]].medium == m])
-        for m in EXPECTED
-    }
+    timing = {}
+    for medium in EXPECTED:
+        sources = [k for k, group in indexed.items() if group.medium == medium]
+        samples = [r for r in records if indexed[r["file"]].medium == medium]
+        validate_series(samples, sources)
+        timing[medium] = latency(samples)
     predictions = {}
     prior = {}
     versions = set()
@@ -170,10 +229,7 @@ def build(run):
             continue
         if row["error"] or not pred or pred["source_hash"] != g.source_hash:
             raise ValueError("Mismatched extraction")
-        if g.medium != "text" and not any(
-            p["engine"] in ("ocr", "mixed") for p in pred["pages"]
-        ):
-            raise ValueError("No real raster extraction")
+        validate_engines(pred["pages"], runtime, g.medium)
         versions.add(pred["extractor_version"])
         prior[g.document_id] = with_review(
             pred, truth[g.document_id]["order"], require_raster=False
@@ -236,6 +292,7 @@ def build(run):
         "issues": metrics.issues,
         "worst_first_links": worst[:12],
         "timing": timing,
+        "holdout_timing": subset_times(timings, index),
         "samples": timings,
         "membership": index,
         "critical_targets": EXPECTED,
@@ -302,6 +359,46 @@ def markdown(doc):
         )
     output += [
         "",
+        "### Первая рамка у числовых полей",
+        "",
+        "Доля читаемых полей, у которых по первой ссылке видна нужная страница и IoU не ниже 0,5. Если OCR возвращает целую строку с подписью, такой фрагмент может не пройти порог, даже когда число прочитано верно. У пропущенного поля результат нулевой.",
+        "",
+        "| Носитель | Цена | Количество | Сумма строки | Итог |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    media = {m["id"]: m["medium"] for m in doc["membership"]}
+    failed_links = Counter(
+        (media[i["document"]], i["path"].split(".")[-1])
+        for i in doc["issues"]
+        if i["kind"] == "reference"
+    )
+    for key, label in MEDIA_RU.items():
+        rates = []
+        for field in KEYS:
+            count = doc["by_medium"][key]["fields"][field]["readable"]
+            rates.append(fraction(count - failed_links[key, field], count))
+        output.append(f"| {label} | " + " | ".join(rates) + " |")
+    output += [
+        "",
+        "## Отложенный макет",
+        "",
+        "Для каждого формата взяты шесть отложенных страниц из того же прогона. При таком объёме p95 равен максимальному наблюдению. Очередь показана с бюджетом дополнительных проверок 20 %.",
+        "",
+        "| Носитель | Верных строк | Пропущено строк | Попадания всех фрагментов | Критических ошибок вне очереди | p50, с | p95, с |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for key, label in MEDIA_RU.items():
+        s = doc["holdout"][key]
+        g = s["geometry"]
+        q = s["queue"][20] if 20 in s["queue"] else s["queue"]["20"]
+        t = doc["holdout_timing"][key]
+        output.append(
+            f"| {label} | {fraction(s['rows_correct'], s['rows_readable'])} | {s['rows_missing']} | "
+            f"{fraction(g['composite_hits'], g['annotated'])} | {fraction(q['missed'], q['critical'])} | "
+            f"{t['p50_ms'] / 1000:.2f} | {t['p95_ms'] / 1000:.2f} |"
+        )
+    output += [
+        "",
         "## Сверка с заказом",
         "",
         "После замера для изображений применяется обязательная проверка числовых полей. Ниже показан результат этих правил до действий оператора. В JSON раздел `before_raster_policy` сохраняет результат на тех же ответах движка до включения ограничения. Метрики распознавания в обоих случаях относятся к неизменённому первому чтению.",
@@ -315,7 +412,7 @@ def markdown(doc):
         unsafe = sum(f["unsafe"] for f in s["fields"].values())
         unreadable = sum(f["unreadable"] for f in s["fields"].values())
         output.append(
-            f"| {label} | {s['changes']} | {s['changes_found']} | {s['changes_blocked']} | {s['changes_silent']} | {s['blocked']} | {g['parsed_without_source']}/{g['parsed']} | {fraction(unsafe, unreadable)} |"
+            f"| {label} | {s['changes']} | {s['changes_found']} | {s['changes_blocked']} | {s['changes_silent']} | {s['blocked']} | {fraction(g['parsed_without_source'], g['parsed'])} | {fraction(unsafe, unreadable)} |"
         )
     output += [
         "",
@@ -348,9 +445,13 @@ def markdown(doc):
         )
     rt = doc["runtime"]
     peak = max(s["max_child_kib_so_far"] for s in doc["timing"].values()) / 1024
+    quota, period = rt["cpu_max"].split()
+    cpu_limit = f"{int(quota) / int(period):g}" if quota.isdecimal() else quota
+    memory = rt["memory_max"]
+    memory_limit = f"{int(memory) / (1024**3):g} ГиБ" if memory.isdecimal() else memory
     output += [
         "",
-        f"{rt['cpu']}, Linux, Python {rt['python']}, RapidOCR {rt['versions']['rapidocr']}, ONNX Runtime {rt['versions']['onnxruntime']}. Лимит контейнера 4 CPU и 8 ГиБ. Два потока OCR. Максимальный RSS дочернего процесса за прогон {peak:.1f} МиБ. Один документ за раз, запуск обработчика напрямую, время ожидания задания в БД не измерялось.",
+        f"{rt['cpu']}, Linux, Python {rt['python']}, RapidOCR {rt['versions']['rapidocr']}, ONNX Runtime {rt['versions']['onnxruntime']}. Лимит контейнера {cpu_limit} CPU и {memory_limit}. Потоков OCR — {rt['ocr_threads']}. Максимальный RSS дочернего процесса за прогон {peak:.1f} МиБ. Один документ за раз, запуск обработчика напрямую, время ожидания задания в БД не измерялось.",
         "",
         f"База кода {doc['measurement']['source_commit'][:12]}, версии {', '.join(doc['extractors'])}, правила {doc['policy']}, очередь {doc['queue']}. Подробные версии, отпечатки входов и хеши весов сохранены в JSON.",
         "",
@@ -389,8 +490,10 @@ def markdown(doc):
                 + "."
             )
             if problems
-            else "Критерии по значениям и полноте выполнены на этом наборе."
+            else "Выполнены пороги по цене, количеству, сумме строки и итогу. Пропущенных и лишних строк нет."
         )
+        if key != "text":
+            state += " До подтверждения чисел по оригиналу согласование закрыто."
         output.append(f"- **{label}.** {state}")
     if errors:
         output.extend(

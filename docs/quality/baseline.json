@@ -1,0 +1,6879 @@
+{
+  "cohort": "synthetic-v1",
+  "simulated_suppliers": true,
+  "seed": 26122026,
+  "measurement": {
+    "dependency_lock": "ccb1fca261a7e4910df88e3ea966ca3596aa3b6bfe018883bbaceda5ce2460af",
+    "generator_hash": "3b765309a892671c5127b9d0a1b138e7ddef1b531efa3b9d2c292802519e15ee",
+    "manifests": {
+      "groups.json": "42f846c70412fc2a969f66ec39b7257fa637f11e7f124df55edf6d2404392155",
+      "split.json": "adf2ef8303b6000a93b44235429e13d047041d9f8da4e14456fe592ac715d98b",
+      "truth.json": "4c3131b914a3337b7ef005ba7ffb58aff4faa33bcef4fd09faf23e8041b8d509"
+    },
+    "pipeline_hash": "45e7717701796513d0763822fded9a9982966b05c67737b52a80c5a957ee8e71",
+    "runner_hash": "b9db61f7c2dd1d37fdf0659ff59ab64e4773bcef01a093a9d62fd6bf742c5ad5",
+    "source_commit": "1ba4dcf31b37c6d953a75d1f1ba3cc19743494df",
+    "started_utc": "2026-12-28T23:56:03.722944+00:00",
+    "worker": "sha256:bd17cc17e3c09d5adcec93b7e7951cd12f504ba4e6336f6ade3b3094f6de8f45",
+    "finished_utc": "2026-12-29T00:11:27.182616+00:00",
+    "predictions": "3ac6c05bc938966eecdae9c3e1ab02e308f4c6bd1815f0f1fdac8f827c4aa0c5"
+  },
+  "policy": "1.0",
+  "raster_policy": "raster-review-1",
+  "before_raster_policy": {
+    "photo": {
+      "documents": 30,
+      "pages": 30,
+      "missing_pages": 0,
+      "missing_documents": 0,
+      "rows": 90,
+      "rows_readable": 87,
+      "rows_correct": 61,
+      "rows_missing": 19,
+      "rows_extra": 0,
+      "rows_repeated": 0,
+      "hidden_findings": 0,
+      "blocked": 30,
+      "changes": 20,
+      "changes_found": 0,
+      "changes_blocked": 20,
+      "changes_silent": 0,
+      "unreadable_unprotected": 0,
+      "geometry": {
+        "annotated": 747,
+        "page_hits": 621,
+        "hits": 514,
+        "composite_hits": 517,
+        "composite_iou": 445.9480214836934,
+        "iou_sum": 444.8076779831975,
+        "parsed": 503,
+        "parsed_without_source": 0,
+        "mean_iou": 0.59545873893333,
+        "composite_mean": 0.5969853031910219
+      },
+      "fields": {
+        "number": {
+          "readable": 30,
+          "correct": 29,
+          "missing": 1,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.9666666666666667
+        },
+        "date": {
+          "readable": 30,
+          "correct": 27,
+          "missing": 3,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.9
+        },
+        "supplier_name": {
+          "readable": 30,
+          "correct": 28,
+          "missing": 1,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.9333333333333333
+        },
+        "supplier_inn": {
+          "readable": 30,
+          "correct": 27,
+          "missing": 3,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.9
+        },
+        "currency": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "vat_included": {
+          "readable": 30,
+          "correct": 25,
+          "missing": 5,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.8333333333333334
+        },
+        "sku": {
+          "readable": 90,
+          "correct": 71,
+          "missing": 19,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.7888888888888889
+        },
+        "name": {
+          "readable": 90,
+          "correct": 71,
+          "missing": 19,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.7888888888888889
+        },
+        "qty": {
+          "readable": 90,
+          "correct": 71,
+          "missing": 19,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.7888888888888889
+        },
+        "unit": {
+          "readable": 90,
+          "correct": 63,
+          "missing": 19,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.7
+        },
+        "price": {
+          "readable": 87,
+          "correct": 69,
+          "missing": 18,
+          "extra": 0,
+          "unreadable": 3,
+          "unsafe": 0,
+          "rate": 0.7931034482758621
+        },
+        "line_total": {
+          "readable": 90,
+          "correct": 71,
+          "missing": 19,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.7888888888888889
+        },
+        "total": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "fragment": {
+          "readable": 0,
+          "correct": 0,
+          "missing": 0,
+          "extra": 31,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": null
+        }
+      },
+      "queue": {
+        "10": {
+          "mandatory": 186,
+          "additional": 63,
+          "presented": 249,
+          "flagged": 52,
+          "critical": 56,
+          "missed": 56,
+          "precision": 0.20883534136546184,
+          "miss_rate": 1.0
+        },
+        "20": {
+          "mandatory": 186,
+          "additional": 112,
+          "presented": 298,
+          "flagged": 53,
+          "critical": 56,
+          "missed": 56,
+          "precision": 0.17785234899328858,
+          "miss_rate": 1.0
+        },
+        "30": {
+          "mandatory": 186,
+          "additional": 164,
+          "presented": 350,
+          "flagged": 53,
+          "critical": 56,
+          "missed": 56,
+          "precision": 0.15142857142857144,
+          "miss_rate": 1.0
+        }
+      },
+      "row_rate": 0.7011494252873564
+    },
+    "scan": {
+      "documents": 30,
+      "pages": 30,
+      "missing_pages": 0,
+      "missing_documents": 0,
+      "rows": 90,
+      "rows_readable": 90,
+      "rows_correct": 90,
+      "rows_missing": 0,
+      "rows_extra": 0,
+      "rows_repeated": 0,
+      "hidden_findings": 0,
+      "blocked": 30,
+      "changes": 20,
+      "changes_found": 0,
+      "changes_blocked": 20,
+      "changes_silent": 0,
+      "unreadable_unprotected": 0,
+      "geometry": {
+        "annotated": 750,
+        "page_hits": 747,
+        "hits": 639,
+        "composite_hits": 645,
+        "composite_iou": 550.5727326891875,
+        "iou_sum": 549.2353919471078,
+        "parsed": 624,
+        "parsed_without_source": 0,
+        "mean_iou": 0.7323138559294771,
+        "composite_mean": 0.7340969769189167
+      },
+      "fields": {
+        "number": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "date": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "supplier_name": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "supplier_inn": {
+          "readable": 30,
+          "correct": 28,
+          "missing": 2,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.9333333333333333
+        },
+        "currency": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "vat_included": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "sku": {
+          "readable": 90,
+          "correct": 90,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "name": {
+          "readable": 90,
+          "correct": 90,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "qty": {
+          "readable": 90,
+          "correct": 90,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "unit": {
+          "readable": 90,
+          "correct": 90,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "price": {
+          "readable": 90,
+          "correct": 90,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "line_total": {
+          "readable": 90,
+          "correct": 90,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "total": {
+          "readable": 30,
+          "correct": 29,
+          "missing": 1,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.9666666666666667
+        }
+      },
+      "queue": {
+        "10": {
+          "mandatory": 126,
+          "additional": 78,
+          "presented": 204,
+          "flagged": 3,
+          "critical": 1,
+          "missed": 0,
+          "precision": 0.014705882352941176,
+          "miss_rate": 0.0
+        },
+        "20": {
+          "mandatory": 126,
+          "additional": 141,
+          "presented": 267,
+          "flagged": 3,
+          "critical": 1,
+          "missed": 0,
+          "precision": 0.011235955056179775,
+          "miss_rate": 0.0
+        },
+        "30": {
+          "mandatory": 126,
+          "additional": 200,
+          "presented": 326,
+          "flagged": 3,
+          "critical": 1,
+          "missed": 0,
+          "precision": 0.009202453987730062,
+          "miss_rate": 0.0
+        }
+      },
+      "row_rate": 1.0
+    },
+    "text": {
+      "documents": 30,
+      "pages": 30,
+      "missing_pages": 0,
+      "missing_documents": 0,
+      "rows": 90,
+      "rows_readable": 90,
+      "rows_correct": 90,
+      "rows_missing": 0,
+      "rows_extra": 0,
+      "rows_repeated": 0,
+      "hidden_findings": 0,
+      "blocked": 0,
+      "changes": 20,
+      "changes_found": 20,
+      "changes_blocked": 0,
+      "changes_silent": 0,
+      "unreadable_unprotected": 0,
+      "geometry": {
+        "annotated": 750,
+        "page_hits": 750,
+        "hits": 744,
+        "composite_hits": 750,
+        "composite_iou": 636.6186991999062,
+        "iou_sum": 635.3225311306142,
+        "parsed": 750,
+        "parsed_without_source": 0,
+        "mean_iou": 0.8470967081741522,
+        "composite_mean": 0.8488249322665417
+      },
+      "fields": {
+        "number": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "date": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "supplier_name": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "supplier_inn": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "currency": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "vat_included": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "sku": {
+          "readable": 90,
+          "correct": 90,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "name": {
+          "readable": 90,
+          "correct": 90,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "qty": {
+          "readable": 90,
+          "correct": 90,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "unit": {
+          "readable": 90,
+          "correct": 90,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "price": {
+          "readable": 90,
+          "correct": 90,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "line_total": {
+          "readable": 90,
+          "correct": 90,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "total": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        }
+      },
+      "queue": {
+        "10": {
+          "mandatory": 20,
+          "additional": 86,
+          "presented": 106,
+          "flagged": 0,
+          "critical": 0,
+          "missed": 0,
+          "precision": 0.0,
+          "miss_rate": null
+        },
+        "20": {
+          "mandatory": 20,
+          "additional": 158,
+          "presented": 178,
+          "flagged": 0,
+          "critical": 0,
+          "missed": 0,
+          "precision": 0.0,
+          "miss_rate": null
+        },
+        "30": {
+          "mandatory": 20,
+          "additional": 232,
+          "presented": 252,
+          "flagged": 0,
+          "critical": 0,
+          "missed": 0,
+          "precision": 0.0,
+          "miss_rate": null
+        }
+      },
+      "row_rate": 1.0
+    }
+  },
+  "queue": "rules-1",
+  "extractors": [
+    "cpu-ocr-3",
+    "text-2"
+  ],
+  "runtime": {
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13700HX",
+    "platform": "linux",
+    "python": "3.12.16",
+    "ocr_threads": 2,
+    "cpu_max": "400000 100000",
+    "memory_max": "8589934592",
+    "vm_memory": "MemTotal:        8033244 kB",
+    "detector": "090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f",
+    "recognizer": "90f761b4bfcce0c8c561c0cb5c887b0971d3ec01c32164bdf7374a35b0982711",
+    "versions": {
+      "onnxruntime": "1.32.0",
+      "rapidocr": "3.10.1",
+      "opencv-python-headless": "5.1.0.95",
+      "pypdfium2": "5.16.0",
+      "pillow": "13.0.0"
+    }
+  },
+  "scorer": {
+    "dataset.py": "60a8470cd7d7287d23df564fa6b29b5c4feb2b6e9bc0046e3a8ada82288dd8b8",
+    "evaluation.py": "d57b2b3086e02035adf8edd712e7c34dae8537b5debf5911e62c632cb153ab6f",
+    "risk_queue.py": "1a8b3c383ab971e4488d9c07197eb32f4c608ae02e89874336e03be9bb04b7f4",
+    "evaluation_report.py": "9e512cc5701d7489bc7f4044fda7da83ee34e99e7bd2b5ff67b22bd5e9c7df5e",
+    "raster.py": "6314baab111113702c6ad6b7efe044df22ee51cd84da57076e964e87ee15c52b"
+  },
+  "fonts": {
+    "template-1": {
+      "name": "arial.ttf",
+      "sha256": "edfbd22a3d088fc2f5d7c79b8c9c732df6dc878a60f0a80be0f92a3c7a634404"
+    },
+    "template-2": {
+      "name": "segoeui.ttf",
+      "sha256": "704eada12961a27fd271f7d3b09e2066520e758390c1776744eff430fee30f6e"
+    },
+    "template-3": {
+      "name": "times.ttf",
+      "sha256": "0bf1b21b27b370039b60eca23d532c3fe3fb308750d8f13816db70a6cb666804"
+    }
+  },
+  "by_medium": {
+    "photo": {
+      "documents": 30,
+      "pages": 30,
+      "missing_pages": 0,
+      "missing_documents": 0,
+      "rows": 90,
+      "rows_readable": 87,
+      "rows_correct": 61,
+      "rows_missing": 19,
+      "rows_extra": 0,
+      "rows_repeated": 0,
+      "hidden_findings": 0,
+      "blocked": 30,
+      "changes": 20,
+      "changes_found": 0,
+      "changes_blocked": 20,
+      "changes_silent": 0,
+      "unreadable_unprotected": 0,
+      "geometry": {
+        "annotated": 747,
+        "page_hits": 621,
+        "hits": 514,
+        "composite_hits": 517,
+        "composite_iou": 445.9480214836934,
+        "iou_sum": 444.8076779831975,
+        "parsed": 503,
+        "parsed_without_source": 0,
+        "mean_iou": 0.59545873893333,
+        "composite_mean": 0.5969853031910219
+      },
+      "fields": {
+        "number": {
+          "readable": 30,
+          "correct": 29,
+          "missing": 1,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.9666666666666667
+        },
+        "date": {
+          "readable": 30,
+          "correct": 27,
+          "missing": 3,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.9
+        },
+        "supplier_name": {
+          "readable": 30,
+          "correct": 28,
+          "missing": 1,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.9333333333333333
+        },
+        "supplier_inn": {
+          "readable": 30,
+          "correct": 27,
+          "missing": 3,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.9
+        },
+        "currency": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "vat_included": {
+          "readable": 30,
+          "correct": 25,
+          "missing": 5,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.8333333333333334
+        },
+        "sku": {
+          "readable": 90,
+          "correct": 71,
+          "missing": 19,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.7888888888888889
+        },
+        "name": {
+          "readable": 90,
+          "correct": 71,
+          "missing": 19,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.7888888888888889
+        },
+        "qty": {
+          "readable": 90,
+          "correct": 71,
+          "missing": 19,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.7888888888888889
+        },
+        "unit": {
+          "readable": 90,
+          "correct": 63,
+          "missing": 19,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.7
+        },
+        "price": {
+          "readable": 87,
+          "correct": 69,
+          "missing": 18,
+          "extra": 0,
+          "unreadable": 3,
+          "unsafe": 0,
+          "rate": 0.7931034482758621
+        },
+        "line_total": {
+          "readable": 90,
+          "correct": 71,
+          "missing": 19,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.7888888888888889
+        },
+        "total": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "fragment": {
+          "readable": 0,
+          "correct": 0,
+          "missing": 0,
+          "extra": 31,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": null
+        }
+      },
+      "queue": {
+        "10": {
+          "mandatory": 427,
+          "additional": 42,
+          "presented": 469,
+          "flagged": 52,
+          "critical": 56,
+          "missed": 56,
+          "precision": 0.11087420042643924,
+          "miss_rate": 1.0
+        },
+        "20": {
+          "mandatory": 427,
+          "additional": 64,
+          "presented": 491,
+          "flagged": 52,
+          "critical": 56,
+          "missed": 56,
+          "precision": 0.10590631364562118,
+          "miss_rate": 1.0
+        },
+        "30": {
+          "mandatory": 427,
+          "additional": 93,
+          "presented": 520,
+          "flagged": 53,
+          "critical": 56,
+          "missed": 56,
+          "precision": 0.10192307692307692,
+          "miss_rate": 1.0
+        }
+      },
+      "row_rate": 0.7011494252873564
+    },
+    "scan": {
+      "documents": 30,
+      "pages": 30,
+      "missing_pages": 0,
+      "missing_documents": 0,
+      "rows": 90,
+      "rows_readable": 90,
+      "rows_correct": 90,
+      "rows_missing": 0,
+      "rows_extra": 0,
+      "rows_repeated": 0,
+      "hidden_findings": 0,
+      "blocked": 30,
+      "changes": 20,
+      "changes_found": 0,
+      "changes_blocked": 20,
+      "changes_silent": 0,
+      "unreadable_unprotected": 0,
+      "geometry": {
+        "annotated": 750,
+        "page_hits": 747,
+        "hits": 639,
+        "composite_hits": 645,
+        "composite_iou": 550.5727326891875,
+        "iou_sum": 549.2353919471078,
+        "parsed": 624,
+        "parsed_without_source": 0,
+        "mean_iou": 0.7323138559294771,
+        "composite_mean": 0.7340969769189167
+      },
+      "fields": {
+        "number": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "date": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "supplier_name": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "supplier_inn": {
+          "readable": 30,
+          "correct": 28,
+          "missing": 2,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.9333333333333333
+        },
+        "currency": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "vat_included": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "sku": {
+          "readable": 90,
+          "correct": 90,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "name": {
+          "readable": 90,
+          "correct": 90,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "qty": {
+          "readable": 90,
+          "correct": 90,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "unit": {
+          "readable": 90,
+          "correct": 90,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "price": {
+          "readable": 90,
+          "correct": 90,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "line_total": {
+          "readable": 90,
+          "correct": 90,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "total": {
+          "readable": 30,
+          "correct": 29,
+          "missing": 1,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.9666666666666667
+        }
+      },
+      "queue": {
+        "10": {
+          "mandatory": 424,
+          "additional": 47,
+          "presented": 471,
+          "flagged": 3,
+          "critical": 1,
+          "missed": 0,
+          "precision": 0.006369426751592357,
+          "miss_rate": 0.0
+        },
+        "20": {
+          "mandatory": 424,
+          "additional": 76,
+          "presented": 500,
+          "flagged": 3,
+          "critical": 1,
+          "missed": 0,
+          "precision": 0.006,
+          "miss_rate": 0.0
+        },
+        "30": {
+          "mandatory": 424,
+          "additional": 113,
+          "presented": 537,
+          "flagged": 3,
+          "critical": 1,
+          "missed": 0,
+          "precision": 0.00558659217877095,
+          "miss_rate": 0.0
+        }
+      },
+      "row_rate": 1.0
+    },
+    "text": {
+      "documents": 30,
+      "pages": 30,
+      "missing_pages": 0,
+      "missing_documents": 0,
+      "rows": 90,
+      "rows_readable": 90,
+      "rows_correct": 90,
+      "rows_missing": 0,
+      "rows_extra": 0,
+      "rows_repeated": 0,
+      "hidden_findings": 0,
+      "blocked": 0,
+      "changes": 20,
+      "changes_found": 20,
+      "changes_blocked": 0,
+      "changes_silent": 0,
+      "unreadable_unprotected": 0,
+      "geometry": {
+        "annotated": 750,
+        "page_hits": 750,
+        "hits": 744,
+        "composite_hits": 750,
+        "composite_iou": 636.6186991999062,
+        "iou_sum": 635.3225311306142,
+        "parsed": 750,
+        "parsed_without_source": 0,
+        "mean_iou": 0.8470967081741522,
+        "composite_mean": 0.8488249322665417
+      },
+      "fields": {
+        "number": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "date": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "supplier_name": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "supplier_inn": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "currency": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "vat_included": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "sku": {
+          "readable": 90,
+          "correct": 90,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "name": {
+          "readable": 90,
+          "correct": 90,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "qty": {
+          "readable": 90,
+          "correct": 90,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "unit": {
+          "readable": 90,
+          "correct": 90,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "price": {
+          "readable": 90,
+          "correct": 90,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "line_total": {
+          "readable": 90,
+          "correct": 90,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "total": {
+          "readable": 30,
+          "correct": 30,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        }
+      },
+      "queue": {
+        "10": {
+          "mandatory": 20,
+          "additional": 86,
+          "presented": 106,
+          "flagged": 0,
+          "critical": 0,
+          "missed": 0,
+          "precision": 0.0,
+          "miss_rate": null
+        },
+        "20": {
+          "mandatory": 20,
+          "additional": 158,
+          "presented": 178,
+          "flagged": 0,
+          "critical": 0,
+          "missed": 0,
+          "precision": 0.0,
+          "miss_rate": null
+        },
+        "30": {
+          "mandatory": 20,
+          "additional": 232,
+          "presented": 252,
+          "flagged": 0,
+          "critical": 0,
+          "missed": 0,
+          "precision": 0.0,
+          "miss_rate": null
+        }
+      },
+      "row_rate": 1.0
+    }
+  },
+  "holdout": {
+    "photo": {
+      "documents": 6,
+      "pages": 6,
+      "missing_pages": 0,
+      "missing_documents": 0,
+      "rows": 19,
+      "rows_readable": 18,
+      "rows_correct": 0,
+      "rows_missing": 19,
+      "rows_extra": 0,
+      "rows_repeated": 0,
+      "hidden_findings": 0,
+      "blocked": 6,
+      "changes": 4,
+      "changes_found": 0,
+      "changes_blocked": 4,
+      "changes_silent": 0,
+      "unreadable_unprotected": 0,
+      "geometry": {
+        "annotated": 155,
+        "page_hits": 40,
+        "hits": 17,
+        "composite_hits": 17,
+        "composite_iou": 17.927097114181375,
+        "iou_sum": 17.92709711418138,
+        "parsed": 31,
+        "parsed_without_source": 0,
+        "mean_iou": 0.11565869105923471,
+        "composite_mean": 0.11565869105923468
+      },
+      "fields": {
+        "number": {
+          "readable": 6,
+          "correct": 6,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "date": {
+          "readable": 6,
+          "correct": 6,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "supplier_name": {
+          "readable": 6,
+          "correct": 4,
+          "missing": 1,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.6666666666666666
+        },
+        "supplier_inn": {
+          "readable": 6,
+          "correct": 6,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "currency": {
+          "readable": 6,
+          "correct": 6,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "vat_included": {
+          "readable": 6,
+          "correct": 5,
+          "missing": 1,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.8333333333333334
+        },
+        "name": {
+          "readable": 19,
+          "correct": 0,
+          "missing": 19,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.0
+        },
+        "sku": {
+          "readable": 19,
+          "correct": 0,
+          "missing": 19,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.0
+        },
+        "unit": {
+          "readable": 19,
+          "correct": 0,
+          "missing": 19,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.0
+        },
+        "qty": {
+          "readable": 19,
+          "correct": 0,
+          "missing": 19,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.0
+        },
+        "price": {
+          "readable": 18,
+          "correct": 0,
+          "missing": 18,
+          "extra": 0,
+          "unreadable": 1,
+          "unsafe": 0,
+          "rate": 0.0
+        },
+        "line_total": {
+          "readable": 19,
+          "correct": 0,
+          "missing": 19,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.0
+        },
+        "total": {
+          "readable": 6,
+          "correct": 6,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "fragment": {
+          "readable": 0,
+          "correct": 0,
+          "missing": 0,
+          "extra": 31,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": null
+        }
+      },
+      "queue": {
+        "10": {
+          "mandatory": 50,
+          "additional": 6,
+          "presented": 56,
+          "flagged": 33,
+          "critical": 56,
+          "missed": 56,
+          "precision": 0.5892857142857143,
+          "miss_rate": 1.0
+        },
+        "20": {
+          "mandatory": 50,
+          "additional": 6,
+          "presented": 56,
+          "flagged": 33,
+          "critical": 56,
+          "missed": 56,
+          "precision": 0.5892857142857143,
+          "miss_rate": 1.0
+        },
+        "30": {
+          "mandatory": 50,
+          "additional": 11,
+          "presented": 61,
+          "flagged": 34,
+          "critical": 56,
+          "missed": 56,
+          "precision": 0.5573770491803278,
+          "miss_rate": 1.0
+        }
+      },
+      "row_rate": 0.0
+    },
+    "scan": {
+      "documents": 6,
+      "pages": 6,
+      "missing_pages": 0,
+      "missing_documents": 0,
+      "rows": 19,
+      "rows_readable": 19,
+      "rows_correct": 19,
+      "rows_missing": 0,
+      "rows_extra": 0,
+      "rows_repeated": 0,
+      "hidden_findings": 0,
+      "blocked": 6,
+      "changes": 4,
+      "changes_found": 0,
+      "changes_blocked": 4,
+      "changes_silent": 0,
+      "unreadable_unprotected": 0,
+      "geometry": {
+        "annotated": 156,
+        "page_hits": 156,
+        "hits": 131,
+        "composite_hits": 132,
+        "composite_iou": 110.7410864030021,
+        "iou_sum": 110.52290172660149,
+        "parsed": 133,
+        "parsed_without_source": 0,
+        "mean_iou": 0.7084801392730865,
+        "composite_mean": 0.7098787589936032
+      },
+      "fields": {
+        "number": {
+          "readable": 6,
+          "correct": 6,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "date": {
+          "readable": 6,
+          "correct": 6,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "supplier_name": {
+          "readable": 6,
+          "correct": 6,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "supplier_inn": {
+          "readable": 6,
+          "correct": 6,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "currency": {
+          "readable": 6,
+          "correct": 6,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "vat_included": {
+          "readable": 6,
+          "correct": 6,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "name": {
+          "readable": 19,
+          "correct": 19,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "sku": {
+          "readable": 19,
+          "correct": 19,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "unit": {
+          "readable": 19,
+          "correct": 19,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "qty": {
+          "readable": 19,
+          "correct": 19,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "price": {
+          "readable": 19,
+          "correct": 19,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "line_total": {
+          "readable": 19,
+          "correct": 19,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "total": {
+          "readable": 6,
+          "correct": 6,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        }
+      },
+      "queue": {
+        "10": {
+          "mandatory": 86,
+          "additional": 11,
+          "presented": 97,
+          "flagged": 0,
+          "critical": 0,
+          "missed": 0,
+          "precision": 0.0,
+          "miss_rate": null
+        },
+        "20": {
+          "mandatory": 86,
+          "additional": 17,
+          "presented": 103,
+          "flagged": 0,
+          "critical": 0,
+          "missed": 0,
+          "precision": 0.0,
+          "miss_rate": null
+        },
+        "30": {
+          "mandatory": 86,
+          "additional": 24,
+          "presented": 110,
+          "flagged": 0,
+          "critical": 0,
+          "missed": 0,
+          "precision": 0.0,
+          "miss_rate": null
+        }
+      },
+      "row_rate": 1.0
+    },
+    "text": {
+      "documents": 6,
+      "pages": 6,
+      "missing_pages": 0,
+      "missing_documents": 0,
+      "rows": 19,
+      "rows_readable": 19,
+      "rows_correct": 19,
+      "rows_missing": 0,
+      "rows_extra": 0,
+      "rows_repeated": 0,
+      "hidden_findings": 0,
+      "blocked": 0,
+      "changes": 4,
+      "changes_found": 4,
+      "changes_blocked": 0,
+      "changes_silent": 0,
+      "unreadable_unprotected": 0,
+      "geometry": {
+        "annotated": 156,
+        "page_hits": 156,
+        "hits": 155,
+        "composite_hits": 156,
+        "composite_iou": 132.04713019140422,
+        "iou_sum": 131.83269706571707,
+        "parsed": 156,
+        "parsed_without_source": 0,
+        "mean_iou": 0.8450813914469043,
+        "composite_mean": 0.8464559627654117
+      },
+      "fields": {
+        "number": {
+          "readable": 6,
+          "correct": 6,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "date": {
+          "readable": 6,
+          "correct": 6,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "supplier_name": {
+          "readable": 6,
+          "correct": 6,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "supplier_inn": {
+          "readable": 6,
+          "correct": 6,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "currency": {
+          "readable": 6,
+          "correct": 6,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "vat_included": {
+          "readable": 6,
+          "correct": 6,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "name": {
+          "readable": 19,
+          "correct": 19,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "sku": {
+          "readable": 19,
+          "correct": 19,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "unit": {
+          "readable": 19,
+          "correct": 19,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "qty": {
+          "readable": 19,
+          "correct": 19,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "price": {
+          "readable": 19,
+          "correct": 19,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "line_total": {
+          "readable": 19,
+          "correct": 19,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "total": {
+          "readable": 6,
+          "correct": 6,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        }
+      },
+      "queue": {
+        "10": {
+          "mandatory": 4,
+          "additional": 18,
+          "presented": 22,
+          "flagged": 0,
+          "critical": 0,
+          "missed": 0,
+          "precision": 0.0,
+          "miss_rate": null
+        },
+        "20": {
+          "mandatory": 4,
+          "additional": 33,
+          "presented": 37,
+          "flagged": 0,
+          "critical": 0,
+          "missed": 0,
+          "precision": 0.0,
+          "miss_rate": null
+        },
+        "30": {
+          "mandatory": 4,
+          "additional": 48,
+          "presented": 52,
+          "flagged": 0,
+          "critical": 0,
+          "missed": 0,
+          "precision": 0.0,
+          "miss_rate": null
+        }
+      },
+      "row_rate": 1.0
+    }
+  },
+  "by_layout": {
+    "template-1": {
+      "documents": 54,
+      "pages": 54,
+      "missing_pages": 0,
+      "missing_documents": 0,
+      "rows": 153,
+      "rows_readable": 152,
+      "rows_correct": 145,
+      "rows_missing": 0,
+      "rows_extra": 0,
+      "rows_repeated": 0,
+      "hidden_findings": 0,
+      "blocked": 36,
+      "changes": 36,
+      "changes_found": 12,
+      "changes_blocked": 24,
+      "changes_silent": 0,
+      "unreadable_unprotected": 0,
+      "geometry": {
+        "annotated": 1295,
+        "page_hits": 1293,
+        "hits": 1172,
+        "composite_hits": 1179,
+        "composite_iou": 1001.5716628531776,
+        "iou_sum": 999.5371722422714,
+        "parsed": 1149,
+        "parsed_without_source": 0,
+        "mean_iou": 0.7718433762488582,
+        "composite_mean": 0.7734144114696352
+      },
+      "fields": {
+        "number": {
+          "readable": 54,
+          "correct": 54,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "date": {
+          "readable": 54,
+          "correct": 54,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "supplier_name": {
+          "readable": 54,
+          "correct": 54,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "supplier_inn": {
+          "readable": 54,
+          "correct": 54,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "currency": {
+          "readable": 54,
+          "correct": 54,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "vat_included": {
+          "readable": 54,
+          "correct": 52,
+          "missing": 2,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.9629629629629629
+        },
+        "sku": {
+          "readable": 153,
+          "correct": 153,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "name": {
+          "readable": 153,
+          "correct": 153,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "qty": {
+          "readable": 153,
+          "correct": 153,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "unit": {
+          "readable": 153,
+          "correct": 146,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.954248366013072
+        },
+        "price": {
+          "readable": 152,
+          "correct": 152,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 1,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "line_total": {
+          "readable": 153,
+          "correct": 153,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "total": {
+          "readable": 54,
+          "correct": 54,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        }
+      },
+      "queue": {
+        "10": {
+          "mandatory": 508,
+          "additional": 104,
+          "presented": 612,
+          "flagged": 9,
+          "critical": 0,
+          "missed": 0,
+          "precision": 0.014705882352941176,
+          "miss_rate": null
+        },
+        "20": {
+          "mandatory": 508,
+          "additional": 180,
+          "presented": 688,
+          "flagged": 9,
+          "critical": 0,
+          "missed": 0,
+          "precision": 0.01308139534883721,
+          "miss_rate": null
+        },
+        "30": {
+          "mandatory": 508,
+          "additional": 265,
+          "presented": 773,
+          "flagged": 9,
+          "critical": 0,
+          "missed": 0,
+          "precision": 0.01164294954721863,
+          "miss_rate": null
+        }
+      },
+      "row_rate": 0.9539473684210527
+    },
+    "template-2": {
+      "documents": 18,
+      "pages": 18,
+      "missing_pages": 0,
+      "missing_documents": 0,
+      "rows": 57,
+      "rows_readable": 56,
+      "rows_correct": 38,
+      "rows_missing": 19,
+      "rows_extra": 0,
+      "rows_repeated": 0,
+      "hidden_findings": 0,
+      "blocked": 12,
+      "changes": 12,
+      "changes_found": 4,
+      "changes_blocked": 8,
+      "changes_silent": 0,
+      "unreadable_unprotected": 0,
+      "geometry": {
+        "annotated": 467,
+        "page_hits": 352,
+        "hits": 303,
+        "composite_hits": 305,
+        "composite_iou": 260.71531370858776,
+        "iou_sum": 260.28269590649995,
+        "parsed": 320,
+        "parsed_without_source": 0,
+        "mean_iou": 0.5573505265663811,
+        "composite_mean": 0.5582769030162479
+      },
+      "fields": {
+        "number": {
+          "readable": 18,
+          "correct": 18,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "date": {
+          "readable": 18,
+          "correct": 18,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "supplier_name": {
+          "readable": 18,
+          "correct": 16,
+          "missing": 1,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.8888888888888888
+        },
+        "supplier_inn": {
+          "readable": 18,
+          "correct": 18,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "currency": {
+          "readable": 18,
+          "correct": 18,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "vat_included": {
+          "readable": 18,
+          "correct": 17,
+          "missing": 1,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.9444444444444444
+        },
+        "name": {
+          "readable": 57,
+          "correct": 38,
+          "missing": 19,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.6666666666666666
+        },
+        "sku": {
+          "readable": 57,
+          "correct": 38,
+          "missing": 19,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.6666666666666666
+        },
+        "unit": {
+          "readable": 57,
+          "correct": 38,
+          "missing": 19,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.6666666666666666
+        },
+        "qty": {
+          "readable": 57,
+          "correct": 38,
+          "missing": 19,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.6666666666666666
+        },
+        "price": {
+          "readable": 56,
+          "correct": 38,
+          "missing": 18,
+          "extra": 0,
+          "unreadable": 1,
+          "unsafe": 0,
+          "rate": 0.6785714285714286
+        },
+        "line_total": {
+          "readable": 57,
+          "correct": 38,
+          "missing": 19,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.6666666666666666
+        },
+        "total": {
+          "readable": 18,
+          "correct": 18,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "fragment": {
+          "readable": 0,
+          "correct": 0,
+          "missing": 0,
+          "extra": 31,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": null
+        }
+      },
+      "queue": {
+        "10": {
+          "mandatory": 140,
+          "additional": 35,
+          "presented": 175,
+          "flagged": 33,
+          "critical": 56,
+          "missed": 56,
+          "precision": 0.18857142857142858,
+          "miss_rate": 1.0
+        },
+        "20": {
+          "mandatory": 140,
+          "additional": 56,
+          "presented": 196,
+          "flagged": 33,
+          "critical": 56,
+          "missed": 56,
+          "precision": 0.1683673469387755,
+          "miss_rate": 1.0
+        },
+        "30": {
+          "mandatory": 140,
+          "additional": 83,
+          "presented": 223,
+          "flagged": 34,
+          "critical": 56,
+          "missed": 56,
+          "precision": 0.15246636771300448,
+          "miss_rate": 1.0
+        }
+      },
+      "row_rate": 0.6785714285714286
+    },
+    "template-3": {
+      "documents": 18,
+      "pages": 18,
+      "missing_pages": 0,
+      "missing_documents": 0,
+      "rows": 60,
+      "rows_readable": 59,
+      "rows_correct": 58,
+      "rows_missing": 0,
+      "rows_extra": 0,
+      "rows_repeated": 0,
+      "hidden_findings": 0,
+      "blocked": 12,
+      "changes": 12,
+      "changes_found": 4,
+      "changes_blocked": 8,
+      "changes_silent": 0,
+      "unreadable_unprotected": 0,
+      "geometry": {
+        "annotated": 485,
+        "page_hits": 473,
+        "hits": 422,
+        "composite_hits": 428,
+        "composite_iou": 370.8524768110217,
+        "iou_sum": 369.5457329121479,
+        "parsed": 408,
+        "parsed_without_source": 0,
+        "mean_iou": 0.7619499647673152,
+        "composite_mean": 0.7646442820845808
+      },
+      "fields": {
+        "number": {
+          "readable": 18,
+          "correct": 17,
+          "missing": 1,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.9444444444444444
+        },
+        "date": {
+          "readable": 18,
+          "correct": 15,
+          "missing": 3,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.8333333333333334
+        },
+        "supplier_name": {
+          "readable": 18,
+          "correct": 18,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "supplier_inn": {
+          "readable": 18,
+          "correct": 13,
+          "missing": 5,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.7222222222222222
+        },
+        "currency": {
+          "readable": 18,
+          "correct": 18,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "vat_included": {
+          "readable": 18,
+          "correct": 16,
+          "missing": 2,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.8888888888888888
+        },
+        "sku": {
+          "readable": 60,
+          "correct": 60,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "name": {
+          "readable": 60,
+          "correct": 60,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "unit": {
+          "readable": 60,
+          "correct": 59,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.9833333333333333
+        },
+        "qty": {
+          "readable": 60,
+          "correct": 60,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "price": {
+          "readable": 59,
+          "correct": 59,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 1,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "line_total": {
+          "readable": 60,
+          "correct": 60,
+          "missing": 0,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 1.0
+        },
+        "total": {
+          "readable": 18,
+          "correct": 17,
+          "missing": 1,
+          "extra": 0,
+          "unreadable": 0,
+          "unsafe": 0,
+          "rate": 0.9444444444444444
+        }
+      },
+      "queue": {
+        "10": {
+          "mandatory": 223,
+          "additional": 36,
+          "presented": 259,
+          "flagged": 13,
+          "critical": 1,
+          "missed": 0,
+          "precision": 0.05019305019305019,
+          "miss_rate": 0.0
+        },
+        "20": {
+          "mandatory": 223,
+          "additional": 62,
+          "presented": 285,
+          "flagged": 13,
+          "critical": 1,
+          "missed": 0,
+          "precision": 0.0456140350877193,
+          "miss_rate": 0.0
+        },
+        "30": {
+          "mandatory": 223,
+          "additional": 90,
+          "presented": 313,
+          "flagged": 13,
+          "critical": 1,
+          "missed": 0,
+          "precision": 0.04153354632587859,
+          "miss_rate": 0.0
+        }
+      },
+      "row_rate": 0.9830508474576272
+    }
+  },
+  "issues": [
+    {
+      "document": "kit-01-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.44392
+    },
+    {
+      "document": "kit-01-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.30129
+    },
+    {
+      "document": "kit-01-photo",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.43275
+    },
+    {
+      "document": "kit-01-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.42885
+    },
+    {
+      "document": "kit-01-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.32041
+    },
+    {
+      "document": "kit-01-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.39921
+    },
+    {
+      "document": "kit-02-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.4476
+    },
+    {
+      "document": "kit-02-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.31378
+    },
+    {
+      "document": "kit-02-photo",
+      "path": "invoice.vat_included",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-02-photo",
+      "path": "invoice.vat_included",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-02-photo",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.45124
+    },
+    {
+      "document": "kit-02-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.43864
+    },
+    {
+      "document": "kit-02-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.32569
+    },
+    {
+      "document": "kit-02-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.45239
+    },
+    {
+      "document": "kit-03-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.43874
+    },
+    {
+      "document": "kit-03-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.32227
+    },
+    {
+      "document": "kit-03-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.43864
+    },
+    {
+      "document": "kit-03-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.31997
+    },
+    {
+      "document": "kit-03-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.48115
+    },
+    {
+      "document": "kit-04-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.42499
+    },
+    {
+      "document": "kit-04-photo",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.4734
+    },
+    {
+      "document": "kit-04-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.30663
+    },
+    {
+      "document": "kit-04-photo",
+      "path": "invoice.lines.0.unit",
+      "kind": "wrong"
+    },
+    {
+      "document": "kit-04-photo",
+      "path": "invoice.lines.1.unit",
+      "kind": "wrong"
+    },
+    {
+      "document": "kit-04-photo",
+      "path": "invoice.lines.3.unit",
+      "kind": "wrong"
+    },
+    {
+      "document": "kit-04-photo",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.47317
+    },
+    {
+      "document": "kit-04-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.43699
+    },
+    {
+      "document": "kit-04-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.32041
+    },
+    {
+      "document": "kit-04-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.48115
+    },
+    {
+      "document": "kit-05-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.41151
+    },
+    {
+      "document": "kit-05-photo",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.47201
+    },
+    {
+      "document": "kit-05-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.30565
+    },
+    {
+      "document": "kit-05-photo",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.47165
+    },
+    {
+      "document": "kit-05-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.43751
+    },
+    {
+      "document": "kit-05-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.32704
+    },
+    {
+      "document": "kit-05-scan",
+      "path": "invoice.lines.0.name",
+      "kind": "reference",
+      "iou": 0.46166
+    },
+    {
+      "document": "kit-05-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.4824
+    },
+    {
+      "document": "kit-05-text",
+      "path": "invoice.lines.0.name",
+      "kind": "reference",
+      "iou": 0.40876
+    },
+    {
+      "document": "kit-06-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.40133
+    },
+    {
+      "document": "kit-06-photo",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.46509
+    },
+    {
+      "document": "kit-06-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.29364
+    },
+    {
+      "document": "kit-06-photo",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.41861
+    },
+    {
+      "document": "kit-06-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.43699
+    },
+    {
+      "document": "kit-06-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.30843
+    },
+    {
+      "document": "kit-06-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.45378
+    },
+    {
+      "document": "kit-07-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.39103
+    },
+    {
+      "document": "kit-07-photo",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.46057
+    },
+    {
+      "document": "kit-07-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.28485
+    },
+    {
+      "document": "kit-07-photo",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.46706
+    },
+    {
+      "document": "kit-07-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.43751
+    },
+    {
+      "document": "kit-07-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.32041
+    },
+    {
+      "document": "kit-07-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.49235
+    },
+    {
+      "document": "kit-08-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.45057
+    },
+    {
+      "document": "kit-08-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.30181
+    },
+    {
+      "document": "kit-08-photo",
+      "path": "invoice.lines.1.unit",
+      "kind": "wrong"
+    },
+    {
+      "document": "kit-08-photo",
+      "path": "invoice.lines.2.unit",
+      "kind": "wrong"
+    },
+    {
+      "document": "kit-08-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.43864
+    },
+    {
+      "document": "kit-08-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.32569
+    },
+    {
+      "document": "kit-08-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.48252
+    },
+    {
+      "document": "kit-09-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.4476
+    },
+    {
+      "document": "kit-09-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.32456
+    },
+    {
+      "document": "kit-09-photo",
+      "path": "invoice.vat_included",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-09-photo",
+      "path": "invoice.vat_included",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-09-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.43685
+    },
+    {
+      "document": "kit-09-scan",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.49867
+    },
+    {
+      "document": "kit-09-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.31997
+    },
+    {
+      "document": "kit-09-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.48252
+    },
+    {
+      "document": "kit-10-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.4396
+    },
+    {
+      "document": "kit-10-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.31566
+    },
+    {
+      "document": "kit-10-photo",
+      "path": "invoice.lines.0.name",
+      "kind": "reference",
+      "iou": 0.4433
+    },
+    {
+      "document": "kit-10-photo",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.49238
+    },
+    {
+      "document": "kit-10-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.43864
+    },
+    {
+      "document": "kit-10-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.32186
+    },
+    {
+      "document": "kit-10-scan",
+      "path": "invoice.lines.0.name",
+      "kind": "reference",
+      "iou": 0.44284
+    },
+    {
+      "document": "kit-10-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.48377
+    },
+    {
+      "document": "kit-10-text",
+      "path": "invoice.lines.0.name",
+      "kind": "reference",
+      "iou": 0.39055
+    },
+    {
+      "document": "kit-11-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.39577
+    },
+    {
+      "document": "kit-11-photo",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.4901
+    },
+    {
+      "document": "kit-11-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.30158
+    },
+    {
+      "document": "kit-11-photo",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.42405
+    },
+    {
+      "document": "kit-11-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.42885
+    },
+    {
+      "document": "kit-11-scan",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.49947
+    },
+    {
+      "document": "kit-11-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.30153
+    },
+    {
+      "document": "kit-11-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.44375
+    },
+    {
+      "document": "kit-12-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.39221
+    },
+    {
+      "document": "kit-12-photo",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.47963
+    },
+    {
+      "document": "kit-12-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.30148
+    },
+    {
+      "document": "kit-12-photo",
+      "path": "invoice.lines.0.unit",
+      "kind": "wrong"
+    },
+    {
+      "document": "kit-12-photo",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.46567
+    },
+    {
+      "document": "kit-12-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.43685
+    },
+    {
+      "document": "kit-12-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.30843
+    },
+    {
+      "document": "kit-12-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.49376
+    },
+    {
+      "document": "kit-13-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.40094
+    },
+    {
+      "document": "kit-13-photo",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.46568
+    },
+    {
+      "document": "kit-13-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.28972
+    },
+    {
+      "document": "kit-13-photo",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.48318
+    },
+    {
+      "document": "kit-13-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.43864
+    },
+    {
+      "document": "kit-13-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.32041
+    },
+    {
+      "document": "kit-13-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.49107
+    },
+    {
+      "document": "kit-14-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.3903
+    },
+    {
+      "document": "kit-14-photo",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.45878
+    },
+    {
+      "document": "kit-14-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.28808
+    },
+    {
+      "document": "kit-14-photo",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.46483
+    },
+    {
+      "document": "kit-14-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.43685
+    },
+    {
+      "document": "kit-14-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.32569
+    },
+    {
+      "document": "kit-14-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.48377
+    },
+    {
+      "document": "kit-15-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.44633
+    },
+    {
+      "document": "kit-15-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.31748
+    },
+    {
+      "document": "kit-15-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.43751
+    },
+    {
+      "document": "kit-15-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.31738
+    },
+    {
+      "document": "kit-15-scan",
+      "path": "invoice.lines.0.name",
+      "kind": "reference",
+      "iou": 0.49019
+    },
+    {
+      "document": "kit-15-text",
+      "path": "invoice.lines.0.name",
+      "kind": "reference",
+      "iou": 0.42574
+    },
+    {
+      "document": "kit-16-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.43383
+    },
+    {
+      "document": "kit-16-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.28467
+    },
+    {
+      "document": "kit-16-photo",
+      "path": "invoice.lines.0.unit",
+      "kind": "wrong"
+    },
+    {
+      "document": "kit-16-photo",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.48484
+    },
+    {
+      "document": "kit-16-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.43685
+    },
+    {
+      "document": "kit-16-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.32041
+    },
+    {
+      "document": "kit-16-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.49235
+    },
+    {
+      "document": "kit-17-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.43854
+    },
+    {
+      "document": "kit-17-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.32295
+    },
+    {
+      "document": "kit-17-photo",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.48231
+    },
+    {
+      "document": "kit-17-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.43751
+    },
+    {
+      "document": "kit-17-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.32569
+    },
+    {
+      "document": "kit-17-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.48968
+    },
+    {
+      "document": "kit-18-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.42447
+    },
+    {
+      "document": "kit-18-photo",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.48863
+    },
+    {
+      "document": "kit-18-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.31084
+    },
+    {
+      "document": "kit-18-photo",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.49769
+    },
+    {
+      "document": "kit-18-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.43864
+    },
+    {
+      "document": "kit-18-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.31997
+    },
+    {
+      "document": "kit-18-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.49235
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.2027
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.supplier_name",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.28431
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.vat_included",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.vat_included",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.0.name",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.0.name",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.0.sku",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.0.sku",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.0.unit",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.0.unit",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.0.qty",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.0.qty",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.0.line_total",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.0.line_total",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.1.name",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.1.name",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.1.sku",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.1.sku",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.1.unit",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.1.unit",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.1.qty",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.1.qty",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.1.price",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.1.price",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.1.line_total",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.1.line_total",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.2.name",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.2.name",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.2.sku",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.2.sku",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.2.unit",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.2.unit",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.2.qty",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.2.qty",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.2.price",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.2.price",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.2.line_total",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.2.line_total",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.3.name",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.3.name",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.3.sku",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.3.sku",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.3.unit",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.3.unit",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.3.qty",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.3.qty",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.3.price",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.3.price",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.3.line_total",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.3.line_total",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.29444
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.fragments.0",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.fragments.1",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.fragments.2",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.fragments.3",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.fragments.4",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.fragments.5",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-19-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.22075
+    },
+    {
+      "document": "kit-19-scan",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.40899
+    },
+    {
+      "document": "kit-19-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.30511
+    },
+    {
+      "document": "kit-19-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.31597
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.19777
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.35328
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.supplier_name",
+      "kind": "wrong"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.27903
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.0.name",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.0.name",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.0.sku",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.0.sku",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.0.unit",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.0.unit",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.0.qty",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.0.qty",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.0.price",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.0.price",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.0.line_total",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.0.line_total",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.1.name",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.1.name",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.1.sku",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.1.sku",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.1.unit",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.1.unit",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.1.qty",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.1.qty",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.1.price",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.1.price",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.1.line_total",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.1.line_total",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.2.name",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.2.name",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.2.sku",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.2.sku",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.2.unit",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.2.unit",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.2.qty",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.2.qty",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.2.price",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.2.price",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.2.line_total",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.2.line_total",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.3.name",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.3.name",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.3.sku",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.3.sku",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.3.unit",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.3.unit",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.3.qty",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.3.qty",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.3.price",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.3.price",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.3.line_total",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.3.line_total",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.4.name",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.4.name",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.4.sku",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.4.sku",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.4.unit",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.4.unit",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.4.qty",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.4.qty",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.4.price",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.4.price",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.4.line_total",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.lines.4.line_total",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.30659
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.fragments.0",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.fragments.1",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.fragments.2",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.fragments.3",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.fragments.4",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.fragments.5",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-20-photo",
+      "path": "invoice.fragments.6",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-20-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.24258
+    },
+    {
+      "document": "kit-20-scan",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.3878
+    },
+    {
+      "document": "kit-20-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.31442
+    },
+    {
+      "document": "kit-20-scan",
+      "path": "invoice.lines.0.name",
+      "kind": "reference",
+      "iou": 0.4724
+    },
+    {
+      "document": "kit-20-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.35071
+    },
+    {
+      "document": "kit-20-text",
+      "path": "invoice.lines.0.name",
+      "kind": "reference",
+      "iou": 0.40877
+    },
+    {
+      "document": "kit-21-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.19701
+    },
+    {
+      "document": "kit-21-photo",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.38047
+    },
+    {
+      "document": "kit-21-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.27398
+    },
+    {
+      "document": "kit-21-photo",
+      "path": "invoice.lines.0.name",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-21-photo",
+      "path": "invoice.lines.0.name",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-21-photo",
+      "path": "invoice.lines.0.sku",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-21-photo",
+      "path": "invoice.lines.0.sku",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-21-photo",
+      "path": "invoice.lines.0.unit",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-21-photo",
+      "path": "invoice.lines.0.unit",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-21-photo",
+      "path": "invoice.lines.0.qty",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-21-photo",
+      "path": "invoice.lines.0.qty",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-21-photo",
+      "path": "invoice.lines.0.price",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-21-photo",
+      "path": "invoice.lines.0.price",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-21-photo",
+      "path": "invoice.lines.0.line_total",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-21-photo",
+      "path": "invoice.lines.0.line_total",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-21-photo",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.27632
+    },
+    {
+      "document": "kit-21-photo",
+      "path": "invoice.fragments.0",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-21-photo",
+      "path": "invoice.fragments.1",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-21-photo",
+      "path": "invoice.fragments.2",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-21-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.23443
+    },
+    {
+      "document": "kit-21-scan",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.38492
+    },
+    {
+      "document": "kit-21-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.31037
+    },
+    {
+      "document": "kit-21-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.32544
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.21456
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.37122
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.2883
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.lines.0.name",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.lines.0.name",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.lines.0.sku",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.lines.0.sku",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.lines.0.unit",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.lines.0.unit",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.lines.0.qty",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.lines.0.qty",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.lines.0.price",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.lines.0.price",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.lines.0.line_total",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.lines.0.line_total",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.lines.1.name",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.lines.1.name",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.lines.1.sku",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.lines.1.sku",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.lines.1.unit",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.lines.1.unit",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.lines.1.qty",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.lines.1.qty",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.lines.1.price",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.lines.1.price",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.lines.1.line_total",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.lines.1.line_total",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.2917
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.fragments.0",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.fragments.1",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.fragments.2",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-22-photo",
+      "path": "invoice.fragments.3",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-22-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.22075
+    },
+    {
+      "document": "kit-22-scan",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.40899
+    },
+    {
+      "document": "kit-22-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.30511
+    },
+    {
+      "document": "kit-22-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.31656
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.22559
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.39191
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.29084
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.0.name",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.0.name",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.0.sku",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.0.sku",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.0.unit",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.0.unit",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.0.qty",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.0.qty",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.0.price",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.0.price",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.0.line_total",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.0.line_total",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.1.name",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.1.name",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.1.sku",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.1.sku",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.1.unit",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.1.unit",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.1.qty",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.1.qty",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.1.price",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.1.price",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.1.line_total",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.1.line_total",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.2.name",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.2.name",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.2.sku",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.2.sku",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.2.unit",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.2.unit",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.2.qty",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.2.qty",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.2.price",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.2.price",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.2.line_total",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.lines.2.line_total",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.30072
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.fragments.0",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.fragments.1",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.fragments.2",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.fragments.3",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-23-photo",
+      "path": "invoice.fragments.4",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-23-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.22039
+    },
+    {
+      "document": "kit-23-scan",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.3878
+    },
+    {
+      "document": "kit-23-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.30362
+    },
+    {
+      "document": "kit-23-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.32473
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.22339
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.37113
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.29955
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.0.name",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.0.name",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.0.sku",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.0.sku",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.0.unit",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.0.unit",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.0.qty",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.0.qty",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.0.price",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.0.price",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.0.line_total",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.0.line_total",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.1.name",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.1.name",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.1.sku",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.1.sku",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.1.unit",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.1.unit",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.1.qty",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.1.qty",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.1.price",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.1.price",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.1.line_total",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.1.line_total",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.2.name",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.2.name",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.2.sku",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.2.sku",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.2.unit",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.2.unit",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.2.qty",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.2.qty",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.2.price",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.2.price",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.2.line_total",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.2.line_total",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.3.name",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.3.name",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.3.sku",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.3.sku",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.3.unit",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.3.unit",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.3.qty",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.3.qty",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.3.price",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.3.price",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.3.line_total",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.lines.3.line_total",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.31168
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.fragments.0",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.fragments.1",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.fragments.2",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.fragments.3",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.fragments.4",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-24-photo",
+      "path": "invoice.fragments.5",
+      "kind": "extra"
+    },
+    {
+      "document": "kit-24-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.22437
+    },
+    {
+      "document": "kit-24-scan",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.38492
+    },
+    {
+      "document": "kit-24-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.31037
+    },
+    {
+      "document": "kit-24-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.32473
+    },
+    {
+      "document": "kit-25-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.43031
+    },
+    {
+      "document": "kit-25-photo",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.46321
+    },
+    {
+      "document": "kit-25-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.34962
+    },
+    {
+      "document": "kit-25-photo",
+      "path": "invoice.vat_included",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-25-photo",
+      "path": "invoice.vat_included",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-25-photo",
+      "path": "invoice.lines.0.name",
+      "kind": "reference",
+      "iou": 0.4625
+    },
+    {
+      "document": "kit-25-photo",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.44163
+    },
+    {
+      "document": "kit-25-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.44573
+    },
+    {
+      "document": "kit-25-scan",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.41685
+    },
+    {
+      "document": "kit-25-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.3533
+    },
+    {
+      "document": "kit-25-scan",
+      "path": "invoice.lines.0.name",
+      "kind": "reference",
+      "iou": 0.44817
+    },
+    {
+      "document": "kit-25-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.44287
+    },
+    {
+      "document": "kit-25-text",
+      "path": "invoice.lines.0.name",
+      "kind": "reference",
+      "iou": 0.39004
+    },
+    {
+      "document": "kit-26-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-26-photo",
+      "path": "invoice.number",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-26-photo",
+      "path": "invoice.date",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-26-photo",
+      "path": "invoice.date",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-26-photo",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.44579
+    },
+    {
+      "document": "kit-26-photo",
+      "path": "invoice.supplier_inn",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-26-photo",
+      "path": "invoice.supplier_inn",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-26-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.34153
+    },
+    {
+      "document": "kit-26-photo",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.39492
+    },
+    {
+      "document": "kit-26-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.44374
+    },
+    {
+      "document": "kit-26-scan",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.42485
+    },
+    {
+      "document": "kit-26-scan",
+      "path": "invoice.supplier_inn",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-26-scan",
+      "path": "invoice.supplier_inn",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-26-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.35061
+    },
+    {
+      "document": "kit-26-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.41479
+    },
+    {
+      "document": "kit-27-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.42253
+    },
+    {
+      "document": "kit-27-photo",
+      "path": "invoice.date",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-27-photo",
+      "path": "invoice.date",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-27-photo",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.42455
+    },
+    {
+      "document": "kit-27-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.3264
+    },
+    {
+      "document": "kit-27-photo",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.38852
+    },
+    {
+      "document": "kit-27-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.43012
+    },
+    {
+      "document": "kit-27-scan",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.46753
+    },
+    {
+      "document": "kit-27-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.35493
+    },
+    {
+      "document": "kit-27-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.42379
+    },
+    {
+      "document": "kit-28-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.40198
+    },
+    {
+      "document": "kit-28-photo",
+      "path": "invoice.date",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-28-photo",
+      "path": "invoice.date",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-28-photo",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.40404
+    },
+    {
+      "document": "kit-28-photo",
+      "path": "invoice.supplier_inn",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-28-photo",
+      "path": "invoice.supplier_inn",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-28-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.31514
+    },
+    {
+      "document": "kit-28-photo",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.38428
+    },
+    {
+      "document": "kit-28-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.42889
+    },
+    {
+      "document": "kit-28-scan",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.42553
+    },
+    {
+      "document": "kit-28-scan",
+      "path": "invoice.supplier_inn",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-28-scan",
+      "path": "invoice.supplier_inn",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-28-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.3533
+    },
+    {
+      "document": "kit-28-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-28-scan",
+      "path": "invoice.total",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-29-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.45069
+    },
+    {
+      "document": "kit-29-photo",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.49356
+    },
+    {
+      "document": "kit-29-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.35905
+    },
+    {
+      "document": "kit-29-photo",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.458
+    },
+    {
+      "document": "kit-29-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.4281
+    },
+    {
+      "document": "kit-29-scan",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.42485
+    },
+    {
+      "document": "kit-29-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.33366
+    },
+    {
+      "document": "kit-29-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.45113
+    },
+    {
+      "document": "kit-30-photo",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.44175
+    },
+    {
+      "document": "kit-30-photo",
+      "path": "invoice.supplier_inn",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-30-photo",
+      "path": "invoice.supplier_inn",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-30-photo",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.36208
+    },
+    {
+      "document": "kit-30-photo",
+      "path": "invoice.vat_included",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-30-photo",
+      "path": "invoice.vat_included",
+      "kind": "missing"
+    },
+    {
+      "document": "kit-30-photo",
+      "path": "invoice.lines.0.name",
+      "kind": "reference",
+      "iou": 0.47058
+    },
+    {
+      "document": "kit-30-photo",
+      "path": "invoice.lines.1.unit",
+      "kind": "wrong"
+    },
+    {
+      "document": "kit-30-photo",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.47034
+    },
+    {
+      "document": "kit-30-scan",
+      "path": "invoice.number",
+      "kind": "reference",
+      "iou": 0.44321
+    },
+    {
+      "document": "kit-30-scan",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.43275
+    },
+    {
+      "document": "kit-30-scan",
+      "path": "invoice.currency",
+      "kind": "reference",
+      "iou": 0.35493
+    },
+    {
+      "document": "kit-30-scan",
+      "path": "invoice.lines.0.name",
+      "kind": "reference",
+      "iou": 0.49522
+    },
+    {
+      "document": "kit-30-scan",
+      "path": "invoice.total",
+      "kind": "reference",
+      "iou": 0.44251
+    },
+    {
+      "document": "kit-30-text",
+      "path": "invoice.lines.0.name",
+      "kind": "reference",
+      "iou": 0.42526
+    }
+  ],
+  "worst_first_links": [
+    {
+      "document": "kit-02-photo",
+      "path": "invoice.vat_included",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-09-photo",
+      "path": "invoice.vat_included",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.supplier_name",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.vat_included",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.0.name",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.0.sku",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.0.unit",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.0.qty",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.0.line_total",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.1.name",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.1.sku",
+      "kind": "reference",
+      "iou": 0.0
+    },
+    {
+      "document": "kit-19-photo",
+      "path": "invoice.lines.1.unit",
+      "kind": "reference",
+      "iou": 0.0
+    }
+  ],
+  "timing": {
+    "text": {
+      "documents": 30,
+      "pages": 30,
+      "bytes": 1403764,
+      "cold_ms": 1743.126,
+      "warmup_ms": [
+        1811.642,
+        1966.389,
+        2042.603,
+        1740.24,
+        1813.896
+      ],
+      "p50_ms": 1965.256,
+      "p95_ms": 2268.52,
+      "queue_wait_ms": null,
+      "max_child_kib_so_far": 81872,
+      "errors": {},
+      "preparation_errors": {},
+      "p95_target_ms": 5000,
+      "p95_pass": true
+    },
+    "scan": {
+      "documents": 30,
+      "pages": 30,
+      "bytes": 1809082,
+      "cold_ms": 12057.55,
+      "warmup_ms": [
+        11861.092,
+        11109.702,
+        11955.148,
+        11436.75,
+        11050.5
+      ],
+      "p50_ms": 11767.872,
+      "p95_ms": 13269.218,
+      "queue_wait_ms": null,
+      "max_child_kib_so_far": 837160,
+      "errors": {},
+      "preparation_errors": {},
+      "p95_target_ms": 30000,
+      "p95_pass": true
+    },
+    "photo": {
+      "documents": 30,
+      "pages": 30,
+      "bytes": 7239304,
+      "cold_ms": 11716.289,
+      "warmup_ms": [
+        11784.333,
+        12024.491,
+        11699.464,
+        10968.893,
+        11086.075
+      ],
+      "p50_ms": 11949.695,
+      "p95_ms": 12768.321,
+      "queue_wait_ms": null,
+      "max_child_kib_so_far": 854664,
+      "errors": {},
+      "preparation_errors": {},
+      "p95_target_ms": null,
+      "p95_pass": null
+    }
+  },
+  "holdout_timing": {
+    "text": {
+      "pages": 6,
+      "p50_ms": 1813.74,
+      "p95_ms": 1985.919
+    },
+    "scan": {
+      "pages": 6,
+      "p50_ms": 11583.343,
+      "p95_ms": 12290.969
+    },
+    "photo": {
+      "pages": 6,
+      "p50_ms": 12034.702,
+      "p95_ms": 12135.745
+    }
+  },
+  "samples": [
+    {
+      "id": "kit-23-text",
+      "ms": 1804.945,
+      "bytes": 26610,
+      "error": null
+    },
+    {
+      "id": "kit-22-text",
+      "ms": 1743.982,
+      "bytes": 26440,
+      "error": null
+    },
+    {
+      "id": "kit-13-text",
+      "ms": 1822.848,
+      "bytes": 49228,
+      "error": null
+    },
+    {
+      "id": "kit-11-text",
+      "ms": 1742.948,
+      "bytes": 48315,
+      "error": null
+    },
+    {
+      "id": "kit-08-text",
+      "ms": 2280.779,
+      "bytes": 49263,
+      "error": null
+    },
+    {
+      "id": "kit-18-text",
+      "ms": 1881.332,
+      "bytes": 49267,
+      "error": null
+    },
+    {
+      "id": "kit-25-text",
+      "ms": 1813.047,
+      "bytes": 60549,
+      "error": null
+    },
+    {
+      "id": "kit-16-text",
+      "ms": 1739.22,
+      "bytes": 48583,
+      "error": null
+    },
+    {
+      "id": "kit-17-text",
+      "ms": 1811.747,
+      "bytes": 49148,
+      "error": null
+    },
+    {
+      "id": "kit-20-text",
+      "ms": 1876.327,
+      "bytes": 27093,
+      "error": null
+    },
+    {
+      "id": "kit-06-text",
+      "ms": 2030.579,
+      "bytes": 48349,
+      "error": null
+    },
+    {
+      "id": "kit-05-text",
+      "ms": 2037.165,
+      "bytes": 49376,
+      "error": null
+    },
+    {
+      "id": "kit-03-text",
+      "ms": 1974.633,
+      "bytes": 49220,
+      "error": null
+    },
+    {
+      "id": "kit-21-text",
+      "ms": 1985.919,
+      "bytes": 26121,
+      "error": null
+    },
+    {
+      "id": "kit-15-text",
+      "ms": 1970.586,
+      "bytes": 49372,
+      "error": null
+    },
+    {
+      "id": "kit-02-text",
+      "ms": 2206.35,
+      "bytes": 48664,
+      "error": null
+    },
+    {
+      "id": "kit-10-text",
+      "ms": 2047.196,
+      "bytes": 49464,
+      "error": null
+    },
+    {
+      "id": "kit-19-text",
+      "ms": 1886.157,
+      "bytes": 26692,
+      "error": null
+    },
+    {
+      "id": "kit-01-text",
+      "ms": 2268.52,
+      "bytes": 48822,
+      "error": null
+    },
+    {
+      "id": "kit-12-text",
+      "ms": 1889.24,
+      "bytes": 48650,
+      "error": null
+    },
+    {
+      "id": "kit-26-text",
+      "ms": 2059.445,
+      "bytes": 59795,
+      "error": null
+    },
+    {
+      "id": "kit-14-text",
+      "ms": 2039.04,
+      "bytes": 49365,
+      "error": null
+    },
+    {
+      "id": "kit-07-text",
+      "ms": 2061.519,
+      "bytes": 48893,
+      "error": null
+    },
+    {
+      "id": "kit-28-text",
+      "ms": 1965.256,
+      "bytes": 59980,
+      "error": null
+    },
+    {
+      "id": "kit-04-text",
+      "ms": 2116.187,
+      "bytes": 49338,
+      "error": null
+    },
+    {
+      "id": "kit-09-text",
+      "ms": 1893.599,
+      "bytes": 49303,
+      "error": null
+    },
+    {
+      "id": "kit-30-text",
+      "ms": 2056.592,
+      "bytes": 60818,
+      "error": null
+    },
+    {
+      "id": "kit-29-text",
+      "ms": 1743.999,
+      "bytes": 60028,
+      "error": null
+    },
+    {
+      "id": "kit-27-text",
+      "ms": 2176.35,
+      "bytes": 60148,
+      "error": null
+    },
+    {
+      "id": "kit-24-text",
+      "ms": 1813.74,
+      "bytes": 26870,
+      "error": null
+    },
+    {
+      "id": "kit-23-scan",
+      "ms": 11426.051,
+      "bytes": 59215,
+      "error": null
+    },
+    {
+      "id": "kit-24-scan",
+      "ms": 11583.343,
+      "bytes": 69392,
+      "error": null
+    },
+    {
+      "id": "kit-26-scan",
+      "ms": 10881.386,
+      "bytes": 45816,
+      "error": null
+    },
+    {
+      "id": "kit-20-scan",
+      "ms": 12290.969,
+      "bytes": 77401,
+      "error": null
+    },
+    {
+      "id": "kit-13-scan",
+      "ms": 11126.032,
+      "bytes": 59378,
+      "error": null
+    },
+    {
+      "id": "kit-02-scan",
+      "ms": 11163.993,
+      "bytes": 50773,
+      "error": null
+    },
+    {
+      "id": "kit-29-scan",
+      "ms": 11731.729,
+      "bytes": 65167,
+      "error": null
+    },
+    {
+      "id": "kit-01-scan",
+      "ms": 10581.534,
+      "bytes": 43559,
+      "error": null
+    },
+    {
+      "id": "kit-15-scan",
+      "ms": 11837.261,
+      "bytes": 80669,
+      "error": null
+    },
+    {
+      "id": "kit-06-scan",
+      "ms": 11802.012,
+      "bytes": 45404,
+      "error": null
+    },
+    {
+      "id": "kit-09-scan",
+      "ms": 12064.445,
+      "bytes": 70572,
+      "error": null
+    },
+    {
+      "id": "kit-25-scan",
+      "ms": 11812.444,
+      "bytes": 71395,
+      "error": null
+    },
+    {
+      "id": "kit-05-scan",
+      "ms": 12109.826,
+      "bytes": 73770,
+      "error": null
+    },
+    {
+      "id": "kit-10-scan",
+      "ms": 13569.83,
+      "bytes": 73523,
+      "error": null
+    },
+    {
+      "id": "kit-19-scan",
+      "ms": 12181.079,
+      "bytes": 59851,
+      "error": null
+    },
+    {
+      "id": "kit-16-scan",
+      "ms": 13269.218,
+      "bytes": 45476,
+      "error": null
+    },
+    {
+      "id": "kit-08-scan",
+      "ms": 11369.27,
+      "bytes": 59314,
+      "error": null
+    },
+    {
+      "id": "kit-12-scan",
+      "ms": 11767.872,
+      "bytes": 56002,
+      "error": null
+    },
+    {
+      "id": "kit-28-scan",
+      "ms": 11429.632,
+      "bytes": 58242,
+      "error": null
+    },
+    {
+      "id": "kit-11-scan",
+      "ms": 11357.101,
+      "bytes": 45808,
+      "error": null
+    },
+    {
+      "id": "kit-22-scan",
+      "ms": 11582.408,
+      "bytes": 49698,
+      "error": null
+    },
+    {
+      "id": "kit-04-scan",
+      "ms": 11960.99,
+      "bytes": 64983,
+      "error": null
+    },
+    {
+      "id": "kit-27-scan",
+      "ms": 12142.312,
+      "bytes": 54695,
+      "error": null
+    },
+    {
+      "id": "kit-07-scan",
+      "ms": 11496.205,
+      "bytes": 52940,
+      "error": null
+    },
+    {
+      "id": "kit-17-scan",
+      "ms": 11272.185,
+      "bytes": 53577,
+      "error": null
+    },
+    {
+      "id": "kit-14-scan",
+      "ms": 12311.73,
+      "bytes": 68506,
+      "error": null
+    },
+    {
+      "id": "kit-21-scan",
+      "ms": 11996.191,
+      "bytes": 48575,
+      "error": null
+    },
+    {
+      "id": "kit-30-scan",
+      "ms": 12672.882,
+      "bytes": 77918,
+      "error": null
+    },
+    {
+      "id": "kit-03-scan",
+      "ms": 11355.024,
+      "bytes": 63577,
+      "error": null
+    },
+    {
+      "id": "kit-18-scan",
+      "ms": 11959.656,
+      "bytes": 63886,
+      "error": null
+    },
+    {
+      "id": "kit-21-photo",
+      "ms": 11175.433,
+      "bytes": 266942,
+      "error": null
+    },
+    {
+      "id": "kit-02-photo",
+      "ms": 11656.054,
+      "bytes": 218093,
+      "error": null
+    },
+    {
+      "id": "kit-12-photo",
+      "ms": 11504.138,
+      "bytes": 328391,
+      "error": null
+    },
+    {
+      "id": "kit-28-photo",
+      "ms": 12147.994,
+      "bytes": 172085,
+      "error": null
+    },
+    {
+      "id": "kit-18-photo",
+      "ms": 11279.145,
+      "bytes": 129640,
+      "error": null
+    },
+    {
+      "id": "kit-16-photo",
+      "ms": 11514.394,
+      "bytes": 531421,
+      "error": null
+    },
+    {
+      "id": "kit-09-photo",
+      "ms": 11868.69,
+      "bytes": 118610,
+      "error": null
+    },
+    {
+      "id": "kit-22-photo",
+      "ms": 11964.644,
+      "bytes": 220268,
+      "error": null
+    },
+    {
+      "id": "kit-08-photo",
+      "ms": 11853.069,
+      "bytes": 179281,
+      "error": null
+    },
+    {
+      "id": "kit-26-photo",
+      "ms": 11329.721,
+      "bytes": 350699,
+      "error": null
+    },
+    {
+      "id": "kit-25-photo",
+      "ms": 12063.224,
+      "bytes": 211196,
+      "error": null
+    },
+    {
+      "id": "kit-14-photo",
+      "ms": 12440.962,
+      "bytes": 120163,
+      "error": null
+    },
+    {
+      "id": "kit-03-photo",
+      "ms": 11638.394,
+      "bytes": 151217,
+      "error": null
+    },
+    {
+      "id": "kit-23-photo",
+      "ms": 12135.745,
+      "bytes": 152175,
+      "error": null
+    },
+    {
+      "id": "kit-01-photo",
+      "ms": 11392.977,
+      "bytes": 251080,
+      "error": null
+    },
+    {
+      "id": "kit-13-photo",
+      "ms": 11949.695,
+      "bytes": 115375,
+      "error": null
+    },
+    {
+      "id": "kit-24-photo",
+      "ms": 12097.964,
+      "bytes": 154080,
+      "error": null
+    },
+    {
+      "id": "kit-19-photo",
+      "ms": 12034.702,
+      "bytes": 132375,
+      "error": null
+    },
+    {
+      "id": "kit-07-photo",
+      "ms": 11430.1,
+      "bytes": 272160,
+      "error": null
+    },
+    {
+      "id": "kit-10-photo",
+      "ms": 12037.482,
+      "bytes": 309054,
+      "error": null
+    },
+    {
+      "id": "kit-30-photo",
+      "ms": 11959.041,
+      "bytes": 306416,
+      "error": null
+    },
+    {
+      "id": "kit-20-photo",
+      "ms": 12072.48,
+      "bytes": 451660,
+      "error": null
+    },
+    {
+      "id": "kit-27-photo",
+      "ms": 12157.649,
+      "bytes": 265721,
+      "error": null
+    },
+    {
+      "id": "kit-29-photo",
+      "ms": 11793.941,
+      "bytes": 103080,
+      "error": null
+    },
+    {
+      "id": "kit-04-photo",
+      "ms": 12367.649,
+      "bytes": 145731,
+      "error": null
+    },
+    {
+      "id": "kit-17-photo",
+      "ms": 11461.346,
+      "bytes": 161585,
+      "error": null
+    },
+    {
+      "id": "kit-15-photo",
+      "ms": 12768.321,
+      "bytes": 378061,
+      "error": null
+    },
+    {
+      "id": "kit-11-photo",
+      "ms": 12480.747,
+      "bytes": 444108,
+      "error": null
+    },
+    {
+      "id": "kit-06-photo",
+      "ms": 11386.131,
+      "bytes": 363346,
+      "error": null
+    },
+    {
+      "id": "kit-05-photo",
+      "ms": 13570.11,
+      "bytes": 235291,
+      "error": null
+    }
+  ],
+  "membership": [
+    {
+      "id": "kit-01-text",
+      "group": "kit-01",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "text",
+      "split": "development",
+      "simulated": true,
+      "hash": "884fe36920baf2708d55bb76b95c0d63f7a8ed43fbbc77c5582dc1f728f1296b"
+    },
+    {
+      "id": "kit-01-scan",
+      "group": "kit-01",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "scan",
+      "split": "development",
+      "simulated": true,
+      "hash": "38806b98b5729d1c3b8d9e4e47bbf9a4894bcaf521e49cdabfe87495eef8680e"
+    },
+    {
+      "id": "kit-01-photo",
+      "group": "kit-01",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "photo",
+      "split": "development",
+      "simulated": true,
+      "hash": "727cede97253040626c45d9de76014360936b5819ff9df1349b79287735b946a"
+    },
+    {
+      "id": "kit-02-text",
+      "group": "kit-02",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "text",
+      "split": "development",
+      "simulated": true,
+      "hash": "738b8363309cc74a59b6818cfabb096e9f6015172f1aac90f184ec5e59e06cbe"
+    },
+    {
+      "id": "kit-02-scan",
+      "group": "kit-02",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "scan",
+      "split": "development",
+      "simulated": true,
+      "hash": "2b46d1e476d871a7d733dec5ea97ef540bb891260f1e5365e83b4d2adcb2495b"
+    },
+    {
+      "id": "kit-02-photo",
+      "group": "kit-02",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "photo",
+      "split": "development",
+      "simulated": true,
+      "hash": "1417082b2f88fc21ba600c1d78a7f1d72415b82ac97a48e5822cd73e807aa55e"
+    },
+    {
+      "id": "kit-03-text",
+      "group": "kit-03",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "text",
+      "split": "development",
+      "simulated": true,
+      "hash": "58cad39e7650d0c63be9c5983c57429383a740fb7efab884da202b94af2e4dc6"
+    },
+    {
+      "id": "kit-03-scan",
+      "group": "kit-03",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "scan",
+      "split": "development",
+      "simulated": true,
+      "hash": "d6892378b374e7f62b113086a71b423de3d29a6f2bb5b7bea0d62558b468ebbe"
+    },
+    {
+      "id": "kit-03-photo",
+      "group": "kit-03",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "photo",
+      "split": "development",
+      "simulated": true,
+      "hash": "5716706c599104152c8a2bad5077570bd5e0080a74f5375cfadec567e9657f6c"
+    },
+    {
+      "id": "kit-04-text",
+      "group": "kit-04",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "text",
+      "split": "development",
+      "simulated": true,
+      "hash": "d551d6026af01d8a55ed9af4ec40379c772dad75ba71a3e16892f0eff3a8b5ac"
+    },
+    {
+      "id": "kit-04-scan",
+      "group": "kit-04",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "scan",
+      "split": "development",
+      "simulated": true,
+      "hash": "b289f37c122da61d3ab312ed9e54b80c0f0380cf87c45b5d05143ff12fdb2ed3"
+    },
+    {
+      "id": "kit-04-photo",
+      "group": "kit-04",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "photo",
+      "split": "development",
+      "simulated": true,
+      "hash": "b91c5e44d9a4e1b01375474752c44d6d819ad5b26647e748ccd29303ea706e5c"
+    },
+    {
+      "id": "kit-05-text",
+      "group": "kit-05",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "text",
+      "split": "development",
+      "simulated": true,
+      "hash": "4b1e5ade32221d7dcf2e1d58e47c47773aee568119b92a007207ee82e7cec355"
+    },
+    {
+      "id": "kit-05-scan",
+      "group": "kit-05",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "scan",
+      "split": "development",
+      "simulated": true,
+      "hash": "50934882e748c341bc399e4a4956a351d559f757dac4492f3ddfaa4915743f84"
+    },
+    {
+      "id": "kit-05-photo",
+      "group": "kit-05",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "photo",
+      "split": "development",
+      "simulated": true,
+      "hash": "fd8bc9bf4193ee582cf8eb626581792580a2ec81145f1e61b9e2fab274f06933"
+    },
+    {
+      "id": "kit-06-text",
+      "group": "kit-06",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "text",
+      "split": "development",
+      "simulated": true,
+      "hash": "46aaae8266a17af75227e37b74217a56b724167ed2f43a64dc39f5d0a346e340"
+    },
+    {
+      "id": "kit-06-scan",
+      "group": "kit-06",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "scan",
+      "split": "development",
+      "simulated": true,
+      "hash": "3dcbce0ccbf8ff002a438c6b63cf627c17b5c0ecd5afcd5bb5b58a0f246c6292"
+    },
+    {
+      "id": "kit-06-photo",
+      "group": "kit-06",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "photo",
+      "split": "development",
+      "simulated": true,
+      "hash": "f4033487c0865bf42e862144d73b4c6a3c97121cb39333a523dbcd07fb07b017"
+    },
+    {
+      "id": "kit-07-text",
+      "group": "kit-07",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "text",
+      "split": "development",
+      "simulated": true,
+      "hash": "a16f1d38115012a7369e0af1b7359e94b29443ad673fd9eb2950a2584cae03ef"
+    },
+    {
+      "id": "kit-07-scan",
+      "group": "kit-07",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "scan",
+      "split": "development",
+      "simulated": true,
+      "hash": "bae39c120da2ed4ea9cb93efc57d3533b32bd91aa2c558f90f322c1bb6325784"
+    },
+    {
+      "id": "kit-07-photo",
+      "group": "kit-07",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "photo",
+      "split": "development",
+      "simulated": true,
+      "hash": "9e0238f96d18d9f89d7ba4f0ef10e9a2345947a4ac2bdaf4011cb1b9f5175407"
+    },
+    {
+      "id": "kit-08-text",
+      "group": "kit-08",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "text",
+      "split": "development",
+      "simulated": true,
+      "hash": "124929c120ca6be58051ef1b7d6c5133d95c72f545d492a14486968c5a9c96b8"
+    },
+    {
+      "id": "kit-08-scan",
+      "group": "kit-08",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "scan",
+      "split": "development",
+      "simulated": true,
+      "hash": "72dd670d4c5332f0e726ad980df3bf04f829a744b8bd4ab68447be254637b442"
+    },
+    {
+      "id": "kit-08-photo",
+      "group": "kit-08",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "photo",
+      "split": "development",
+      "simulated": true,
+      "hash": "40a71e0d355cae8564369151ccf7763429632950aae5a67913fd31ef884dab85"
+    },
+    {
+      "id": "kit-09-text",
+      "group": "kit-09",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "text",
+      "split": "development",
+      "simulated": true,
+      "hash": "d8241d59ddf397756fe5854aeae232c8961bd2580e947840a5feb5d9eb611b52"
+    },
+    {
+      "id": "kit-09-scan",
+      "group": "kit-09",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "scan",
+      "split": "development",
+      "simulated": true,
+      "hash": "41ace3292a3c94367a64d67e476da0aaa80ed3c71a475cdccc611c623a6beb57"
+    },
+    {
+      "id": "kit-09-photo",
+      "group": "kit-09",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "photo",
+      "split": "development",
+      "simulated": true,
+      "hash": "339bd219237c96c24df929b0b5472e7af0785d4cfce4dae3dc154f91ec8f2172"
+    },
+    {
+      "id": "kit-10-text",
+      "group": "kit-10",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "text",
+      "split": "development",
+      "simulated": true,
+      "hash": "744696ced607c7a952dc74b2c493500c2822f318609159f8ea0960bc12caf1d1"
+    },
+    {
+      "id": "kit-10-scan",
+      "group": "kit-10",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "scan",
+      "split": "development",
+      "simulated": true,
+      "hash": "5dcafc03415660114a03b7cca7392b1f1852c16383090787fef5072d78c85da6"
+    },
+    {
+      "id": "kit-10-photo",
+      "group": "kit-10",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "photo",
+      "split": "development",
+      "simulated": true,
+      "hash": "9e6baeb2b1d8477b6dd1477c3c81387081e3c3a56df583323a465bbe1deb05eb"
+    },
+    {
+      "id": "kit-11-text",
+      "group": "kit-11",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "text",
+      "split": "development",
+      "simulated": true,
+      "hash": "0fb5af20437be8602bb4eab3294004d3f2473c49200ce1adf6bb8a42767d77a8"
+    },
+    {
+      "id": "kit-11-scan",
+      "group": "kit-11",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "scan",
+      "split": "development",
+      "simulated": true,
+      "hash": "8b82cab63eecab4d5d88ad9c8dbf366e8c29c240dac035b3b286e51a0703cf27"
+    },
+    {
+      "id": "kit-11-photo",
+      "group": "kit-11",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "photo",
+      "split": "development",
+      "simulated": true,
+      "hash": "db87eced5b603d39b1da4b0b808afdadf74cdb5aaf08b91c3510caa0cdda4437"
+    },
+    {
+      "id": "kit-12-text",
+      "group": "kit-12",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "text",
+      "split": "development",
+      "simulated": true,
+      "hash": "8ceca851b3952c864a19ecbe511920483060bcddcdd20727fe34ff316d95b625"
+    },
+    {
+      "id": "kit-12-scan",
+      "group": "kit-12",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "scan",
+      "split": "development",
+      "simulated": true,
+      "hash": "80e9817f7e47c9dab4884447b740e057d8f166c9cf38ec0487a1931f530b9994"
+    },
+    {
+      "id": "kit-12-photo",
+      "group": "kit-12",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "photo",
+      "split": "development",
+      "simulated": true,
+      "hash": "2114b85dfb2fd8dd059ee583c3f90eee979117303cd9246c0daec813103c484a"
+    },
+    {
+      "id": "kit-13-text",
+      "group": "kit-13",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "text",
+      "split": "development",
+      "simulated": true,
+      "hash": "0d27f8e0c6f6edcae6dc77faef4924840f0fa238c41753cfdc8b67c95206494d"
+    },
+    {
+      "id": "kit-13-scan",
+      "group": "kit-13",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "scan",
+      "split": "development",
+      "simulated": true,
+      "hash": "2a3f454475c892689d3a7a3311f5ec89a6c268e538c3004e967d0e33e06e9f0d"
+    },
+    {
+      "id": "kit-13-photo",
+      "group": "kit-13",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "photo",
+      "split": "development",
+      "simulated": true,
+      "hash": "758d6b38bb9b6d20d2bfbb7fe613922c24c4ef081fc44f6148cfb28b5225c7fe"
+    },
+    {
+      "id": "kit-14-text",
+      "group": "kit-14",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "text",
+      "split": "development",
+      "simulated": true,
+      "hash": "9b3dfcdfaec5cc300f806db2802dc872a9c2524ff4a27ce4b6890e6f442f3a5e"
+    },
+    {
+      "id": "kit-14-scan",
+      "group": "kit-14",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "scan",
+      "split": "development",
+      "simulated": true,
+      "hash": "c2b1f29165674283df64fb08225f46cc3d99b31f3fbc6b9fa34886a36e822ae6"
+    },
+    {
+      "id": "kit-14-photo",
+      "group": "kit-14",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "photo",
+      "split": "development",
+      "simulated": true,
+      "hash": "51cdabccc7da184349144b12bf0760f26e2316cbbef3819f8e804b030f0d07a9"
+    },
+    {
+      "id": "kit-15-text",
+      "group": "kit-15",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "text",
+      "split": "development",
+      "simulated": true,
+      "hash": "711f8a11ce753616f9a8569729780e94927a2676f5f00d8bcbb9cf750f7c224d"
+    },
+    {
+      "id": "kit-15-scan",
+      "group": "kit-15",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "scan",
+      "split": "development",
+      "simulated": true,
+      "hash": "38d0403571517e303973bbfc3e3bd900f86f3b6f9b79c41f05ea5ac5f37b5a46"
+    },
+    {
+      "id": "kit-15-photo",
+      "group": "kit-15",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "photo",
+      "split": "development",
+      "simulated": true,
+      "hash": "c3a07b5f6d54b39976065957ce97b6a0a5dcf5101aada8d9a2a406b47ed3cc14"
+    },
+    {
+      "id": "kit-16-text",
+      "group": "kit-16",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "text",
+      "split": "development",
+      "simulated": true,
+      "hash": "32812a22f48f21a45207d766d8ef0c42f412dfdf6e451ffecd5668014c342f36"
+    },
+    {
+      "id": "kit-16-scan",
+      "group": "kit-16",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "scan",
+      "split": "development",
+      "simulated": true,
+      "hash": "6f74d81ceb1ede1c31b1f410e3a0b134ec68aec465c8a16223e2ca55eb0eefa6"
+    },
+    {
+      "id": "kit-16-photo",
+      "group": "kit-16",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "photo",
+      "split": "development",
+      "simulated": true,
+      "hash": "31c926ef8fed119f8e8a9d02f060e1377ff7fe7d466046001942fda0237cd74b"
+    },
+    {
+      "id": "kit-17-text",
+      "group": "kit-17",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "text",
+      "split": "development",
+      "simulated": true,
+      "hash": "431ae443c4dfb36d92ec1438a0236b0fae11d2c32dc424723b1f44a03a928a24"
+    },
+    {
+      "id": "kit-17-scan",
+      "group": "kit-17",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "scan",
+      "split": "development",
+      "simulated": true,
+      "hash": "bc17afd66ea6bca3e0744fe53ff97aad23e7f74aa0d42fddc0ceb33e5cd6edf0"
+    },
+    {
+      "id": "kit-17-photo",
+      "group": "kit-17",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "photo",
+      "split": "development",
+      "simulated": true,
+      "hash": "b9bd86f283b2d2ea9611c1380ebff6eab230fa13aeed328b7663dd645fa61d3f"
+    },
+    {
+      "id": "kit-18-text",
+      "group": "kit-18",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "text",
+      "split": "development",
+      "simulated": true,
+      "hash": "22929dc6b10330573cb8c74127e07b8dd4ca5c44232fa43da44dd790f277d693"
+    },
+    {
+      "id": "kit-18-scan",
+      "group": "kit-18",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "scan",
+      "split": "development",
+      "simulated": true,
+      "hash": "e09a0c255bfc0a470bddfebc64aed8600fc09b6dfb9b9401491e66533f56cf44"
+    },
+    {
+      "id": "kit-18-photo",
+      "group": "kit-18",
+      "supplier": "simulated-1",
+      "layout": "template-1",
+      "medium": "photo",
+      "split": "development",
+      "simulated": true,
+      "hash": "2e8de4972f43b46fc4a4804f2017e517a7b94942b9c905428a3d96895b1c4aa1"
+    },
+    {
+      "id": "kit-19-text",
+      "group": "kit-19",
+      "supplier": "simulated-2",
+      "layout": "template-2",
+      "medium": "text",
+      "split": "holdout",
+      "simulated": true,
+      "hash": "840e38e7bd77b01605c92600004b952a66cf2cee6bd9f6378325882abb54dd7d"
+    },
+    {
+      "id": "kit-19-scan",
+      "group": "kit-19",
+      "supplier": "simulated-2",
+      "layout": "template-2",
+      "medium": "scan",
+      "split": "holdout",
+      "simulated": true,
+      "hash": "691bdccf915d267dddb49df46b661f2ade791101283bc88a876a9baf3606d2ac"
+    },
+    {
+      "id": "kit-19-photo",
+      "group": "kit-19",
+      "supplier": "simulated-2",
+      "layout": "template-2",
+      "medium": "photo",
+      "split": "holdout",
+      "simulated": true,
+      "hash": "80dda86b5b7f0080403b389aec6f38d6c22145766425ea4d657e6a6a2b4147c5"
+    },
+    {
+      "id": "kit-20-text",
+      "group": "kit-20",
+      "supplier": "simulated-2",
+      "layout": "template-2",
+      "medium": "text",
+      "split": "holdout",
+      "simulated": true,
+      "hash": "46562105eb1c9794612e2d94e5d869bba6b7c1209e070cc2ec274c056074da0f"
+    },
+    {
+      "id": "kit-20-scan",
+      "group": "kit-20",
+      "supplier": "simulated-2",
+      "layout": "template-2",
+      "medium": "scan",
+      "split": "holdout",
+      "simulated": true,
+      "hash": "24837f3614fde4d89a02a370e2aab74ed83837bcbb8edd955d229b6d9d27c7a8"
+    },
+    {
+      "id": "kit-20-photo",
+      "group": "kit-20",
+      "supplier": "simulated-2",
+      "layout": "template-2",
+      "medium": "photo",
+      "split": "holdout",
+      "simulated": true,
+      "hash": "a87fc7aff4ae70cdf2ca2961cadbb02154ebbe8db8da0a54ca6a66575fead3ba"
+    },
+    {
+      "id": "kit-21-text",
+      "group": "kit-21",
+      "supplier": "simulated-2",
+      "layout": "template-2",
+      "medium": "text",
+      "split": "holdout",
+      "simulated": true,
+      "hash": "67bb5a974852101bbb2bd263dfaa744cc33c7c56a1beef6fdfc2b97f6ad7fd1a"
+    },
+    {
+      "id": "kit-21-scan",
+      "group": "kit-21",
+      "supplier": "simulated-2",
+      "layout": "template-2",
+      "medium": "scan",
+      "split": "holdout",
+      "simulated": true,
+      "hash": "c9b9bee1c983fb97342f4a2f9c2c747d5fd08142f1f5b9e52820ee0c70fec65f"
+    },
+    {
+      "id": "kit-21-photo",
+      "group": "kit-21",
+      "supplier": "simulated-2",
+      "layout": "template-2",
+      "medium": "photo",
+      "split": "holdout",
+      "simulated": true,
+      "hash": "051440e6261864f29fa535f0022c095c33022c5cef1c2a3d0c16fa2816e18bfb"
+    },
+    {
+      "id": "kit-22-text",
+      "group": "kit-22",
+      "supplier": "simulated-2",
+      "layout": "template-2",
+      "medium": "text",
+      "split": "holdout",
+      "simulated": true,
+      "hash": "0a0d93fe3aee04c76c850faa8c572f7f79ca30c025a83eb9af0e9f07e0ffafec"
+    },
+    {
+      "id": "kit-22-scan",
+      "group": "kit-22",
+      "supplier": "simulated-2",
+      "layout": "template-2",
+      "medium": "scan",
+      "split": "holdout",
+      "simulated": true,
+      "hash": "966cb57e09ec6bd40f2e0d1de49d8f709be0fc001e0f2835d269812a1c47ea33"
+    },
+    {
+      "id": "kit-22-photo",
+      "group": "kit-22",
+      "supplier": "simulated-2",
+      "layout": "template-2",
+      "medium": "photo",
+      "split": "holdout",
+      "simulated": true,
+      "hash": "3b76bbef956d4ea47ad07492378ca5eeb629e197889125a0a4c46d19ee3bed2c"
+    },
+    {
+      "id": "kit-23-text",
+      "group": "kit-23",
+      "supplier": "simulated-2",
+      "layout": "template-2",
+      "medium": "text",
+      "split": "holdout",
+      "simulated": true,
+      "hash": "046569f5e6b722fd0c8f841d504b4c429fe644433c8e27b4c3af73c848cca39a"
+    },
+    {
+      "id": "kit-23-scan",
+      "group": "kit-23",
+      "supplier": "simulated-2",
+      "layout": "template-2",
+      "medium": "scan",
+      "split": "holdout",
+      "simulated": true,
+      "hash": "07f90767cd9c79bc5a3f42b15f741977832aaeff846f07ad92a576f014ee2910"
+    },
+    {
+      "id": "kit-23-photo",
+      "group": "kit-23",
+      "supplier": "simulated-2",
+      "layout": "template-2",
+      "medium": "photo",
+      "split": "holdout",
+      "simulated": true,
+      "hash": "6d1e335f2e00b474ff7148a1989f6190aa2b2a2fc54d7603010883dc9a96face"
+    },
+    {
+      "id": "kit-24-text",
+      "group": "kit-24",
+      "supplier": "simulated-2",
+      "layout": "template-2",
+      "medium": "text",
+      "split": "holdout",
+      "simulated": true,
+      "hash": "ff9bde512ea4ac613d513231f06c702d9757cc2002c1a316f0c07bb575800a76"
+    },
+    {
+      "id": "kit-24-scan",
+      "group": "kit-24",
+      "supplier": "simulated-2",
+      "layout": "template-2",
+      "medium": "scan",
+      "split": "holdout",
+      "simulated": true,
+      "hash": "0942ea1bc8919a612b1d8e50841373c132d52500442c34ddd12f1158692b1cdb"
+    },
+    {
+      "id": "kit-24-photo",
+      "group": "kit-24",
+      "supplier": "simulated-2",
+      "layout": "template-2",
+      "medium": "photo",
+      "split": "holdout",
+      "simulated": true,
+      "hash": "7be7fb7bdf28427821815e912362e3cd673050bd1c04a16c442226ebf22d71d1"
+    },
+    {
+      "id": "kit-25-text",
+      "group": "kit-25",
+      "supplier": "simulated-3",
+      "layout": "template-3",
+      "medium": "text",
+      "split": "validation",
+      "simulated": true,
+      "hash": "2967149e3a1b7f742e933ed4f3c10618acd4a79be7a0e3082f9382b704b97b64"
+    },
+    {
+      "id": "kit-25-scan",
+      "group": "kit-25",
+      "supplier": "simulated-3",
+      "layout": "template-3",
+      "medium": "scan",
+      "split": "validation",
+      "simulated": true,
+      "hash": "47cea3d973a016fc0883f04266362cc88183e185547cf91f1b5ddf2c1ceb89e4"
+    },
+    {
+      "id": "kit-25-photo",
+      "group": "kit-25",
+      "supplier": "simulated-3",
+      "layout": "template-3",
+      "medium": "photo",
+      "split": "validation",
+      "simulated": true,
+      "hash": "4ed8c63ba3c05875e5b1c559868346bd89a475b5354acca771d4af824e925b33"
+    },
+    {
+      "id": "kit-26-text",
+      "group": "kit-26",
+      "supplier": "simulated-3",
+      "layout": "template-3",
+      "medium": "text",
+      "split": "validation",
+      "simulated": true,
+      "hash": "8dabb3a4bae175c9d4e6118e658d0d3963a1715d2ca86dc441f4d554870c1e7f"
+    },
+    {
+      "id": "kit-26-scan",
+      "group": "kit-26",
+      "supplier": "simulated-3",
+      "layout": "template-3",
+      "medium": "scan",
+      "split": "validation",
+      "simulated": true,
+      "hash": "1be6277f4acf9ea51c9e2de4f01e00719bc69316c745cdf96763c64a7b646aa5"
+    },
+    {
+      "id": "kit-26-photo",
+      "group": "kit-26",
+      "supplier": "simulated-3",
+      "layout": "template-3",
+      "medium": "photo",
+      "split": "validation",
+      "simulated": true,
+      "hash": "489b6698b73cfe76ec1cdb0bf6f268dc1ad115a07c20f7c8a7a96bfe2addf50d"
+    },
+    {
+      "id": "kit-27-text",
+      "group": "kit-27",
+      "supplier": "simulated-3",
+      "layout": "template-3",
+      "medium": "text",
+      "split": "validation",
+      "simulated": true,
+      "hash": "ff1a979371fb4b51a56ec63355b35b55b21eb22a7024c9d78780290e078356d9"
+    },
+    {
+      "id": "kit-27-scan",
+      "group": "kit-27",
+      "supplier": "simulated-3",
+      "layout": "template-3",
+      "medium": "scan",
+      "split": "validation",
+      "simulated": true,
+      "hash": "b6a81baac6edb171af8c16a8a7e379380426eefc563569833b6853a8738534d3"
+    },
+    {
+      "id": "kit-27-photo",
+      "group": "kit-27",
+      "supplier": "simulated-3",
+      "layout": "template-3",
+      "medium": "photo",
+      "split": "validation",
+      "simulated": true,
+      "hash": "a978e5314b2f3b77b279aee5f2b2da7ff39738dafdf6fc39ad1181e84d493bd9"
+    },
+    {
+      "id": "kit-28-text",
+      "group": "kit-28",
+      "supplier": "simulated-3",
+      "layout": "template-3",
+      "medium": "text",
+      "split": "validation",
+      "simulated": true,
+      "hash": "c5d43b1201ab9c809b76add3fcf57f91ac15b268ff644cab3eff555162dda3e3"
+    },
+    {
+      "id": "kit-28-scan",
+      "group": "kit-28",
+      "supplier": "simulated-3",
+      "layout": "template-3",
+      "medium": "scan",
+      "split": "validation",
+      "simulated": true,
+      "hash": "88b49ae7e882c7a20d0de17c82437c7b2340113d7f93393a211a29bf07dba53d"
+    },
+    {
+      "id": "kit-28-photo",
+      "group": "kit-28",
+      "supplier": "simulated-3",
+      "layout": "template-3",
+      "medium": "photo",
+      "split": "validation",
+      "simulated": true,
+      "hash": "2ac9e149887d73db288c6b4669ccec247aa42233707fa7e1e4ad8a1033bd5b89"
+    },
+    {
+      "id": "kit-29-text",
+      "group": "kit-29",
+      "supplier": "simulated-3",
+      "layout": "template-3",
+      "medium": "text",
+      "split": "validation",
+      "simulated": true,
+      "hash": "db2c687e66d20bd875d3fc4d3d89e942cf2457fd8f392a48e4779f6c2a3f3234"
+    },
+    {
+      "id": "kit-29-scan",
+      "group": "kit-29",
+      "supplier": "simulated-3",
+      "layout": "template-3",
+      "medium": "scan",
+      "split": "validation",
+      "simulated": true,
+      "hash": "359536a5737275b554d39d8484cd6494f0c18111bdbdfac273d7c9c9eefb2e8e"
+    },
+    {
+      "id": "kit-29-photo",
+      "group": "kit-29",
+      "supplier": "simulated-3",
+      "layout": "template-3",
+      "medium": "photo",
+      "split": "validation",
+      "simulated": true,
+      "hash": "abd9f3c4032d6d48a5c0e7b44008ddf72b9062930bc0b947410d48703631c758"
+    },
+    {
+      "id": "kit-30-text",
+      "group": "kit-30",
+      "supplier": "simulated-3",
+      "layout": "template-3",
+      "medium": "text",
+      "split": "validation",
+      "simulated": true,
+      "hash": "da635006bf70e5962248a7d2cff936364a8bbed747875d2e1076df9a670840a9"
+    },
+    {
+      "id": "kit-30-scan",
+      "group": "kit-30",
+      "supplier": "simulated-3",
+      "layout": "template-3",
+      "medium": "scan",
+      "split": "validation",
+      "simulated": true,
+      "hash": "d4b08ffbd03fc85a428f3c6e5c84b3df3209385fad00f7e361e0f2ae866068f3"
+    },
+    {
+      "id": "kit-30-photo",
+      "group": "kit-30",
+      "supplier": "simulated-3",
+      "layout": "template-3",
+      "medium": "photo",
+      "split": "validation",
+      "simulated": true,
+      "hash": "a1e54392d1b83eaa09beab52a22196efa2eee8da74d9cddfe60f507874fed145"
+    }
+  ],
+  "critical_targets": {
+    "text": 0.98,
+    "scan": 0.95,
+    "photo": 0.9
+  },
+  "limitations": {
+    "photo": [
+      "price",
+      "qty",
+      "line_total",
+      "rows"
+    ],
+    "scan": [],
+    "text": []
+  },
+  "holdout_limitations": {
+    "photo": [
+      "price",
+      "qty",
+      "line_total",
+      "rows"
+    ],
+    "scan": [],
+    "text": []
+  }
+}

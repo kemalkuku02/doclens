@@ -301,6 +301,9 @@ export function FieldEditor({
           </button>
         ))}
       </div>
+      {field.evidence.some((ref) => ref.engine === 'ocr') && (
+        <small>Рамка OCR может включать подпись или всю строку.</small>
+      )}
       {review?.origin === 'manual' && <small>Введено вручную</small>}
       {field.verification !== 'unreviewed' && (
         <p className="reviewed">

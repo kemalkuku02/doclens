@@ -388,11 +388,13 @@ it('объясняет обязательную сверку цены по ра�
     engine: 'ocr',
     status: 'uncertain',
     confidence: 0.995,
+    evidence: data.fields[0]!.evidence.map((e) => ({ ...e, engine: 'ocr' })),
     reasons: ['RASTER_REVIEW_REQUIRED'],
   })
   Object.assign(data.check!.findings[0]!, { code: 'OCR_UNCERTAIN', blocking: true })
   const { user } = launch(data)
   expect(await screen.findByText(/Цифры со скана или фото нужно сверить/)).toBeVisible()
+  expect(screen.getByText(/Рамка OCR может включать подпись или всю строку/)).toBeVisible()
   await user.click(screen.getByText('Как прочитано поле'))
   expect(screen.getByText(/Обязательная проверка по оригиналу/)).toBeVisible()
   expect(screen.queryByText('RASTER_REVIEW_REQUIRED')).toBeNull()

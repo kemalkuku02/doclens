@@ -119,6 +119,26 @@ def measure(run):
     )
 
 
+def score_run(run):
+    from evaluation_report import report
+
+    if not (run / "complete.json").is_file():
+        raise SystemExit(
+            "Незавершённый или неизвестный прогон. Проверьте ID и дождитесь завершения."
+        )
+    try:
+        report(run)
+    except (OSError, ValueError, KeyError) as exc:
+        if isinstance(exc, PermissionError):
+            raise SystemExit(
+                "Проверьте доступ к файлам прогона и каталогу отчёта."
+            ) from None
+        raise SystemExit(
+            "Не удалось проверить результаты. Сверьте исходные файлы, версию кода и веса. "
+            "После изменений запустите новый замер."
+        ) from None
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--profile", choices=["demo"], required=True)
@@ -150,15 +170,13 @@ def main():
             ap.error("Некорректный ID")
         run = REPORTS / args.score
         if run.is_symlink() or run.resolve().parent != REPORTS.resolve():
-            ap.error("Invalid run directory")
+            ap.error("Недопустимый каталог прогона")
     else:
         run = REPORTS / datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
         run.mkdir(parents=True, exist_ok=False)
         measure(run)
     if not args.measure_only:
-        from evaluation_report import report
-
-        report(run)
+        score_run(run)
     print(run)
 
 

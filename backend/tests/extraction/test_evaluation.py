@@ -103,6 +103,21 @@ def test_independent_inputs_and_truth(tmp_path: Path):
                 assert img.format in {"JPEG", "PNG"}
                 assert img.width > 1400
                 assert not img.getexif()
+                # Independently inspect the final encoded raster after distortion.
+                # A nonempty reference must include actual ink. Masked prices must not.
+                with img.convert("L") as raster:
+                    for key, f in fields.items():
+                        x, y, a, b = f["boxes"][0]["bbox"]
+                        region = (
+                            round(x * img.width),
+                            round(y * img.height),
+                            round(a * img.width),
+                            round(b * img.height),
+                        )
+                        with raster.crop(region) as patch:
+                            assert (
+                                bool(sum(patch.histogram()[:140])) == f["readable"]
+                            ), (g.document_id, key)
     assert sum(not f["readable"] for d in truth.values() for f in d["fields"]) == 3
     build_demo(tmp_path / "b")
     assert (path / "truth.json").read_bytes() == (

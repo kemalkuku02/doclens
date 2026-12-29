@@ -67,3 +67,73 @@ class BaselineTests(unittest.TestCase):
             (run / "truth.json").write_text("[0]", encoding="utf-8")
             with self.assertRaises(ValueError):
                 check_files(run)
+
+    def test_execution_profile_and_file_order(self):
+        from evaluation_report import validate_series
+
+        data = self.sample()
+        files = sorted(row["file"] for row in data[:30])
+        measured = sorted(data[:30], key=lambda row: row["file"])
+        correct = [
+            dict(measured[0], stage="cold"),
+            *[dict(r, stage="warmup") for r in measured[1:6]],
+            *measured,
+        ]
+        validate_series(correct, files)
+        for incomplete in (
+            data,
+            correct[1:],
+            [correct[0], *correct[2:], correct[1]],
+            [*correct[:6], *measured[:-1], measured[0]],
+        ):
+            with self.assertRaises(ValueError):
+                validate_series(incomplete, files)
+
+    def test_each_raster_must_prove_its_engine(self):
+        from evaluation_report import validate_engines
+
+        runtime = {
+            "detector": "abc",
+            "recognizer": "def",
+            "versions": {"rapidocr": "one", "onnxruntime": "two"},
+        }
+        ocr = {
+            "detector_sha256": "abc",
+            "recognizer_sha256": "def",
+            "rapidocr": "one",
+            "onnxruntime": "two",
+        }
+        raster = {"engine": "ocr", "transforms": {"ocr": ocr}}
+        text = {"engine": "text", "transforms": {}}
+        validate_engines([raster], runtime, "photo")
+        validate_engines([text], runtime, "text")
+        for empty in [[], [text], [{"engine": "ocr", "transforms": {}}]]:
+            with self.assertRaises(ValueError):
+                validate_engines(empty, runtime, "scan")
+        for key in ocr:
+            page = dict(raster, transforms={"ocr": ocr | {key: "changed"}})
+            with self.assertRaises(ValueError):
+                validate_engines([page], runtime, "photo")
+        with self.assertRaises(ValueError):
+            validate_engines([raster], runtime, "text")
+
+    def test_scoring_fails_cleanly_on_incomplete_or_stale_runs(self):
+        from unittest.mock import patch
+
+        from evaluate import score_run
+
+        with TemporaryDirectory() as td:
+            run = Path(td)
+            with self.assertRaisesRegex(SystemExit, "Незавершённый") as missing:
+                score_run(run)
+            self.assertNotIn(td, str(missing.exception))
+            (run / "complete.json").write_text("{}", encoding="utf-8")
+            with (
+                patch(
+                    "evaluation_report.report", side_effect=ValueError("private path")
+                ),
+                self.assertRaisesRegex(SystemExit, "провер") as changed,
+            ):
+                score_run(run)
+            self.assertNotIn("private path", str(changed.exception))
+            self.assertFalse((run / "baseline.json").exists())
