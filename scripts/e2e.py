@@ -89,5 +89,7 @@ if __name__ == "__main__":
             p.error("Укажите допустимое имя временного профиля")
         if args.command == "start":
             start(args.run, args.case)
-        else:
+        elif (ROOT / "var" / ("test_" + args.run)).exists():
+            # A regular startup failure already cleaned up. A timeout may leave
+            # resources behind. discard_test independently verifies the owner marker.
             finish(args.run)

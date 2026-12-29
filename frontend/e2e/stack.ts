@@ -41,8 +41,9 @@ export async function proof(page: Page, name: string) {
 }
 export async function withStack(page: Page, scenario: string, fn: () => Promise<void>) {
   const run = randomBytes(6).toString('hex')
-  const startup = command('start', run, scenario)
   try {
+    // Even an interrupted Python launcher can leave an owned database and volumes.
+    const startup = command('start', run, scenario)
     const { url, code } = JSON.parse(startup.split(/\r?\n/).at(-1)!) as { url: string; code: string }
     if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(url)) throw Error('Стенд не локальный')
     const external: string[] = [],

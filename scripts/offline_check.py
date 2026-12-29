@@ -5,6 +5,7 @@ import json
 import secrets
 import subprocess
 import time
+from urllib.request import ProxyHandler, build_opener
 
 from dev import ROOT, stack
 from study import Study, study
@@ -111,6 +112,22 @@ def check():
     with study() as session:
         verify_networks(session)
         require(session.get("/invoices")["items"] == [], "Profile was not empty")
+        with build_opener(ProxyHandler({})).open(
+            session.url + "/assets/licenses.txt", timeout=10
+        ) as response:
+            notices = response.read().decode("utf-8")
+        require(
+            all(
+                name in notices
+                for name in (
+                    "The Inter Project Authors",
+                    "lucide-react",
+                    "react-dom",
+                    "@tanstack/react-query",
+                )
+            ),
+            "Missing third-party notices",
+        )
         ready = session.get("/health/ready")
         require(all(ready.values()), "Service or OCR unavailable")
         name = secrets.token_hex(16) + ".png"
@@ -183,6 +200,7 @@ def check():
             "Original missing after restart",
         )
         return {
+            "client_notices": True,
             "empty_start": True,
             "restart_verified": True,
             "api": "internal",
