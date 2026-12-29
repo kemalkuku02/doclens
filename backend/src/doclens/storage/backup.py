@@ -235,7 +235,9 @@ def recover(db: Database, inventory: Data, stream: BinaryIO) -> None:
     with db.engine.begin() as conn:
         ws = UUID(inventory["workspace_id"])
         u = UnitOfWork(conn, ws)
-        if _inventory(u) != inventory or any(
+        if inventory["version"] not in {"0.1.0", __version__}:
+            raise ValueError("Unsupported source build")
+        if _inventory(u) != {**inventory, "version": __version__} or any(
             u.scalar(f"SELECT count(*) FROM {table}") for table in TRANSIENT
         ):
             raise ValueError("Unexpected contents in the recovery database")

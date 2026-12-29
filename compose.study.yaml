@@ -1,0 +1,14 @@
+# Explicit resource limits for the disposable benchmark only.
+services:
+  db:
+    cpuset: "0-3"
+    mem_limit: 2g
+  api:
+    cpuset: "0-3"
+    mem_limit: 2944m
+  worker:
+    cpuset: "0-3"
+    mem_limit: 3g
+  gateway:
+    cpuset: "0-3"
+    mem_limit: 128m

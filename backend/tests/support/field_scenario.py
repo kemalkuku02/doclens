@@ -13,13 +13,18 @@ def value(view, path=PRICE):
 
 def scenario(client, monkeypatch, identifier):
     case = next(c for c in load_cases() if c.id == identifier)
-    line = case.input["invoice"]["lines"][0]
+    path, view = recorded(client, monkeypatch, case.input)
+    return case, path, view
+
+
+def recorded(client, monkeypatch, source):
+    line = source["invoice"]["lines"][0]
     parse = handlers.parse_file
 
     def replay(*args, **kwargs):
         data = parse(*args, **kwargs)
         assert data["invoice"]["lines"][0]["line_total"] == line["line_total"]
-        for path in case.input["evidence"]["uncertain"]:
+        for path in source["evidence"]["uncertain"]:
             assert path == PRICE
             f = value(data, path)
             data["invoice"]["lines"][0]["price"] = line["price"]
@@ -36,9 +41,12 @@ def scenario(client, monkeypatch, identifier):
     with monkeypatch.context() as patch:
         patch.setattr(handlers, "parse_file", replay)
         path, view = linked(
-            client, "invoice-a.pdf" if identifier == "T04" else "invoice-c.pdf"
+            client,
+            "invoice-a.pdf"
+            if source["invoice"]["total"] == source["order"]["total"]
+            else "invoice-c.pdf",
         )
-    return case, path, view
+    return path, view
 
 
 def execute_field(client, path, view, step, **kwargs):

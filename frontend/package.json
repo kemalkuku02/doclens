@@ -1,6 +1,6 @@
 {
   "name": "doclens",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -17,6 +17,7 @@
     "test:unit": "vitest run",
     "lint": "eslint src e2e *.ts --max-warnings 0",
     "e2e": "playwright test",
+    "tour": "playwright test -c tour.config.ts",
     "format": "prettier --write src *.ts e2e --no-error-on-unmatched-pattern",
     "check:format": "prettier --check src *.ts e2e --no-error-on-unmatched-pattern"
   },

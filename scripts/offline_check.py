@@ -6,8 +6,8 @@ import secrets
 import subprocess
 import time
 
-from dev import ROOT
-from study import study
+from dev import ROOT, stack
+from study import Study, study
 
 
 def require(condition, message):
@@ -110,6 +110,7 @@ def check():
     require(source.is_file(), "Create the synthetic examples first")
     with study() as session:
         verify_networks(session)
+        require(session.get("/invoices")["items"] == [], "Profile was not empty")
         ready = session.get("/health/ready")
         require(all(ready.values()), "Service or OCR unavailable")
         name = secrets.token_hex(16) + ".png"
@@ -170,7 +171,20 @@ def check():
             b'"stage":"extract"' in logs and b'"stage":"request"' in logs,
             "Missing structured logs",
         )
+        stack("down", "test", session.run, browser=True)
+        reopened = Study(session.run)
+        verify_networks(reopened)
+        require(
+            reopened.get("/invoices/" + item["invoice_id"]) == record,
+            "Record changed after restart",
+        )
+        require(
+            reopened.get(base + "/original", raw=True) == data,
+            "Original missing after restart",
+        )
         return {
+            "empty_start": True,
+            "restart_verified": True,
             "api": "internal",
             "worker": "internal",
             "db": "internal",

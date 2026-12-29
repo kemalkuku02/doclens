@@ -178,6 +178,8 @@ def compose_config(profile, run_id="", *, command="smoke", browser=False, replay
         else []
     )
 
+    if browser and (secret.parent / "measure").is_file():
+        extra.extend(["-f", "compose.study.yaml"])
     return ["docker", "compose", "-f", "compose.yaml", *extra, "-p", project], env
 
 
@@ -210,7 +212,7 @@ def make_test(run):
 def discard_test(run):
     folder = ROOT / "var" / ("test_" + run)
     stack("discard-test", "test", run, browser=True)
-    for name in ("e2e", "password", "services"):
+    for name in ("e2e", "password", "services", "measure"):
         (folder / name).unlink(missing_ok=True)
     folder.rmdir()
 

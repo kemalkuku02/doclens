@@ -15,10 +15,10 @@ from doclens.storage.backup import (
     restore_args,
     write_blobs,
 )
-from tests.integration.conftest import fresh_database
 from tests.integration.test_decisions import accept
 from tests.integration.test_pipeline import linked
 from tests.support.api import Client
+from tests.support.postgres import fresh_database
 
 
 def test_restore_roundtrip(client, postgres_cluster, tmp_path):
@@ -59,6 +59,10 @@ def test_restore_roundtrip(client, postgres_cluster, tmp_path):
         )
         with pytest.raises(ValueError, match="Unexpected contents"):
             recover(target, {**inventory, "counts": {}}, BytesIO(files.getvalue()))
+        with pytest.raises(ValueError, match="Unsupported source"):
+            recover(
+                target, {**inventory, "version": "99.0.0"}, BytesIO(files.getvalue())
+            )
         files.seek(0)
         recover(target, inventory, files)
         with target.open_uow(target.workspace_id) as u:

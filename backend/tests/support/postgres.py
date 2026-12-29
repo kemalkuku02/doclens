@@ -1,4 +1,4 @@
-"""Fresh PostgreSQL 16 cluster with random credentials and a separate DB per test."""
+"""One PostgreSQL 16 cluster with random credentials and a fresh DB per test."""
 
 import os
 import secrets

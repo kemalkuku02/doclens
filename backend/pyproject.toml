@@ -1,6 +1,6 @@
 [project]
 name = "doclens"
-version = "0.1.0"
+version = "1.0.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "fastapi>=0.115,<1", "pydantic>=2,<3", "uvicorn>=0.34,<1",
@@ -26,6 +26,10 @@ cpu-ocr = [
     "reportlab>=5.2.0",
 ]
 ml = []
+release = [
+    "coverage>=7.10,<8",
+    "imageio-ffmpeg>=0.6,<1",
+]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

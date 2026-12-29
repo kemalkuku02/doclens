@@ -79,5 +79,5 @@ jobs:
       - run: npx playwright install --with-deps chromium --only-shell
         working-directory: frontend
       - run: python scripts/dev.py prepare --profile demo
-      - run: python scripts/offline_check.py
+      - run: python scripts/verify.py offline
       - run: python scripts/verify.py e2e

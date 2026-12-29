@@ -7,7 +7,7 @@ import time
 from contextlib import contextmanager
 from http.client import HTTPConnection
 
-from dev import compose_config, discard_test, make_test, stack
+from dev import ROOT, compose_config, discard_test, make_test, stack
 
 
 class Study:
@@ -90,10 +90,12 @@ class Study:
 
 
 @contextmanager
-def study():
+def study(*, measure=False):
     run = secrets.token_hex(6)
     make_test(run)
     try:
+        if measure:
+            (ROOT / "var" / ("test_" + run) / "measure").touch()
         yield Study(run)
     finally:
         discard_test(run)
