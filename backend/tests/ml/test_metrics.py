@@ -66,6 +66,10 @@ def test_extra_row_and_repeat_remain_visible():
     assert (s.rows_extra, s.rows_repeated, s.rows_missing) == (1, 1, 0)
     assert s.fields["price"].extra == 1
     assert s.fields["price"].rate == 1
+    assert s.queue[20].critical == s.queue[20].missed == 1
+    p["queues"]["20"] = {"mandatory": ["invoice.lines.3.price"], "additional": []}
+    shown = score(t, p).queue[20]
+    assert shown.critical == shown.flagged == 1 and shown.missed == 0
 
 
 def test_geometry_never_pairs_by_price():

@@ -237,3 +237,37 @@ def test_manual_pair_requires_confirmation_and_compatible_units(client):
         and blocked.json()["error"]["code"] == "UNIT_MISMATCH"
     )
     assert client.get(path).json()["check"]["amounts"] is None
+
+
+def test_disputed_copy_after_other_invoice_changed_gets_one_new_revision(client):
+    _, original = linked(client, "invoice-a.pdf")
+    url, candidate = duplicate(client)
+    assert "POSSIBLE_DUPLICATE" in findings(candidate)
+    disputed = client.post(
+        url + "/decisions",
+        version=candidate["revision"],
+        json={
+            "check_id": candidate["check"]["id"],
+            "decision": "disputed",
+            "reason": "Проверить реквизиты",
+        },
+    )
+    assert disputed.status_code == 200, disputed.text
+    before = disputed.json()
+    edit(client, original, "date", "2026-03-11")
+    fresh = client.post(url + "/recheck", version=before["revision"], json={})
+    assert fresh.status_code == 200, fresh.text
+    view = fresh.json()
+    assert "POSSIBLE_DUPLICATE" not in findings(view)
+    assert view["revision"] == before["revision"] + 1
+    assert view["check"]["input_versions"]["invoice_revision"] == view["revision"]
+    assert (
+        client.post(url + "/recheck", version=before["revision"], json={}).status_code
+        == 409
+    )
+    assert (
+        client.post(url + "/recheck", version=view["revision"], json={}).json() == view
+    )
+    saved = client.get("/checks/" + before["check"]["id"]).json()
+    assert saved["check"]["decision_status"] == "disputed"
+    assert "POSSIBLE_DUPLICATE" in findings(saved)

@@ -53,6 +53,7 @@ def test_scan_and_mixed(tmp_path, monkeypatch):
         assert 0.5 < x < r < 0.83 and 0.4 < y < b < 0.58 and len(ref.polygon) == 4
         details = output.pages[-1].transforms["ocr"]
         assert details["recognizer"].endswith(".onnx")
+        assert details["word_boxes"] >= 2, "Fixture has labelled multi-word lines"
         assert len(details["source_to_work"]) == 9
 
 

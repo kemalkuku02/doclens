@@ -414,6 +414,8 @@ def _document(doc: str, truth: Item, pred: Item, issues: list[dict[str, Any]]) -
             continue
         s.fields.setdefault(name, FieldScore()).extra += 1
         mistakes.add(key)
+        if name in CRITICAL:
+            critical.add(key)
         if (row := _line(key)) is not None:
             faulty_rows.update(i for i, j in matches.items() if j == row)
         issues.append({"document": doc, "path": key, "kind": "extra"})

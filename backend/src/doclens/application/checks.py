@@ -116,21 +116,19 @@ def calculate(u: UnitOfWork, view: Data, *, as_of: datetime | None = None) -> Da
     order = view["order"] or {}
     fields = view["fields"]
     previous = view.get("check")
-    if raster.legacy(view):
-        view["revision"] = max(
-            view["revision"],
-            1 + int(view["check"]["input_versions"]["invoice_revision"]),
-        )
     pending_raster = raster.mark_required(fields)
     uncertain = [
         f["path"]
         for f in fields
         if f["status"] == "uncertain" and f["verification"] == "unreviewed"
     ]
-    # Decision events advance the ETag but do not change the calculation inputs.
-    revision = view["revision"]
-    if view.get("decisions") and view["decisions"][-1]["revision"] == revision:
-        revision = view["check"]["input_versions"]["invoice_revision"]
+    # Decision events advance the ETag without changing calculation inputs.
+    # Reuse the saved input revision only to test whether a recheck is a no-op.
+    saved_input = int(previous["input_versions"]["invoice_revision"]) if previous else 0
+    saved_revision = (
+        int(view["decisions"][-1]["revision"]) if view.get("decisions") else saved_input
+    )
+    revision = saved_input if view["revision"] == saved_revision else view["revision"]
     versions = {
         "document": view["document_version_id"],
         "run": view["run_id"],
@@ -156,19 +154,28 @@ def calculate(u: UnitOfWork, view: Data, *, as_of: datetime | None = None) -> Da
             "duplicate_ids": view.get("duplicate_ids", []),
         },
     }
-    fingerprint = digest(
-        [
-            inputs,
-            versions,
-            source_hashes,
-            as_of,
-            asdict(policy),
-            view["duplicates"],
-            view["edition"],
-        ]
-    )
-    if view.get("check") and view["check"]["input_digest"] == fingerprint:
+
+    def fingerprint_for_inputs() -> str:
+        return digest(
+            [
+                inputs,
+                versions,
+                source_hashes,
+                as_of,
+                asdict(policy),
+                view["duplicates"],
+                view["edition"],
+            ]
+        )
+
+    fingerprint = fingerprint_for_inputs()
+    if previous and previous["input_digest"] == fingerprint:
         return view
+    if previous and view["revision"] <= saved_revision:
+        # External changes (policy, duplicates, stock) also invalidate old tabs.
+        view["revision"] = saved_revision + 1
+        versions["invoice_revision"] = view["revision"]
+        fingerprint = fingerprint_for_inputs()
     view.update(decisions=[], decision_version=0)
     result = reconcile(Snapshot.from_input(mode, {**inputs, "as_of": at}), policy)
     check = result.to_dict()

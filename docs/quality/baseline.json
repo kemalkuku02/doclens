@@ -10,13 +10,13 @@
       "split.json": "adf2ef8303b6000a93b44235429e13d047041d9f8da4e14456fe592ac715d98b",
       "truth.json": "4c3131b914a3337b7ef005ba7ffb58aff4faa33bcef4fd09faf23e8041b8d509"
     },
-    "pipeline_hash": "45e7717701796513d0763822fded9a9982966b05c67737b52a80c5a957ee8e71",
+    "pipeline_hash": "c20afc30be2deaa936f0991702cea6d9853556b277805b12ee2718ff13f385e5",
     "runner_hash": "b9db61f7c2dd1d37fdf0659ff59ab64e4773bcef01a093a9d62fd6bf742c5ad5",
-    "source_commit": "1ba4dcf31b37c6d953a75d1f1ba3cc19743494df",
-    "started_utc": "2026-12-28T23:56:03.722944+00:00",
-    "worker": "sha256:bd17cc17e3c09d5adcec93b7e7951cd12f504ba4e6336f6ade3b3094f6de8f45",
-    "finished_utc": "2026-12-29T00:11:27.182616+00:00",
-    "predictions": "3ac6c05bc938966eecdae9c3e1ab02e308f4c6bd1815f0f1fdac8f827c4aa0c5"
+    "source_commit": "9531e63cc9cb194fac7af54dba3b830c6ad2c52b",
+    "started_utc": "2026-12-29T00:18:06.561949+00:00",
+    "worker": "sha256:938533cf1a67228161c6bdcbbaa9221baf07cbef9be2095a444ae23f799a8f8b",
+    "finished_utc": "2026-12-29T00:33:03.056975+00:00",
+    "predictions": "ac36f3f6c4e07ebdfa5a0b63be33027cdb0beea0dfc8698f92f03b320dceee5a"
   },
   "policy": "1.0",
   "raster_policy": "raster-review-1",
@@ -42,14 +42,14 @@
       "geometry": {
         "annotated": 747,
         "page_hits": 621,
-        "hits": 514,
-        "composite_hits": 517,
-        "composite_iou": 445.9480214836934,
-        "iou_sum": 444.8076779831975,
+        "hits": 618,
+        "composite_hits": 621,
+        "composite_iou": 509.8574332273364,
+        "iou_sum": 508.7170897268404,
         "parsed": 503,
         "parsed_without_source": 0,
-        "mean_iou": 0.59545873893333,
-        "composite_mean": 0.5969853031910219
+        "mean_iou": 0.6810135069971089,
+        "composite_mean": 0.6825400712548011
       },
       "fields": {
         "number": {
@@ -234,14 +234,14 @@
       "geometry": {
         "annotated": 750,
         "page_hits": 747,
-        "hits": 639,
-        "composite_hits": 645,
-        "composite_iou": 550.5727326891875,
-        "iou_sum": 549.2353919471078,
+        "hits": 741,
+        "composite_hits": 747,
+        "composite_iou": 612.2434217309566,
+        "iou_sum": 610.906080988877,
         "parsed": 624,
         "parsed_without_source": 0,
-        "mean_iou": 0.7323138559294771,
-        "composite_mean": 0.7340969769189167
+        "mean_iou": 0.8145414413185026,
+        "composite_mean": 0.8163245623079421
       },
       "fields": {
         "number": {
@@ -582,7 +582,7 @@
   },
   "queue": "rules-1",
   "extractors": [
-    "cpu-ocr-3",
+    "cpu-ocr-4",
     "text-2"
   ],
   "runtime": {
@@ -605,7 +605,7 @@
   },
   "scorer": {
     "dataset.py": "60a8470cd7d7287d23df564fa6b29b5c4feb2b6e9bc0046e3a8ada82288dd8b8",
-    "evaluation.py": "d57b2b3086e02035adf8edd712e7c34dae8537b5debf5911e62c632cb153ab6f",
+    "evaluation.py": "f6750e99c13a779058026ed98fdc1f96616caa73bb3de81224e6bd51e660fbb2",
     "risk_queue.py": "1a8b3c383ab971e4488d9c07197eb32f4c608ae02e89874336e03be9bb04b7f4",
     "evaluation_report.py": "9e512cc5701d7489bc7f4044fda7da83ee34e99e7bd2b5ff67b22bd5e9c7df5e",
     "raster.py": "6314baab111113702c6ad6b7efe044df22ee51cd84da57076e964e87ee15c52b"
@@ -646,14 +646,14 @@
       "geometry": {
         "annotated": 747,
         "page_hits": 621,
-        "hits": 514,
-        "composite_hits": 517,
-        "composite_iou": 445.9480214836934,
-        "iou_sum": 444.8076779831975,
+        "hits": 618,
+        "composite_hits": 621,
+        "composite_iou": 509.8574332273364,
+        "iou_sum": 508.7170897268404,
         "parsed": 503,
         "parsed_without_source": 0,
-        "mean_iou": 0.59545873893333,
-        "composite_mean": 0.5969853031910219
+        "mean_iou": 0.6810135069971089,
+        "composite_mean": 0.6825400712548011
       },
       "fields": {
         "number": {
@@ -838,14 +838,14 @@
       "geometry": {
         "annotated": 750,
         "page_hits": 747,
-        "hits": 639,
-        "composite_hits": 645,
-        "composite_iou": 550.5727326891875,
-        "iou_sum": 549.2353919471078,
+        "hits": 741,
+        "composite_hits": 747,
+        "composite_iou": 612.2434217309566,
+        "iou_sum": 610.906080988877,
         "parsed": 624,
         "parsed_without_source": 0,
-        "mean_iou": 0.7323138559294771,
-        "composite_mean": 0.7340969769189167
+        "mean_iou": 0.8145414413185026,
+        "composite_mean": 0.8163245623079421
       },
       "fields": {
         "number": {
@@ -1206,14 +1206,14 @@
       "geometry": {
         "annotated": 155,
         "page_hits": 40,
-        "hits": 17,
-        "composite_hits": 17,
-        "composite_iou": 17.927097114181375,
-        "iou_sum": 17.92709711418138,
+        "hits": 40,
+        "composite_hits": 40,
+        "composite_iou": 32.99077526839976,
+        "iou_sum": 32.99077526839976,
         "parsed": 31,
         "parsed_without_source": 0,
-        "mean_iou": 0.11565869105923471,
-        "composite_mean": 0.11565869105923468
+        "mean_iou": 0.2128437114090307,
+        "composite_mean": 0.2128437114090307
       },
       "fields": {
         "number": {
@@ -1398,14 +1398,14 @@
       "geometry": {
         "annotated": 156,
         "page_hits": 156,
-        "hits": 131,
-        "composite_hits": 132,
-        "composite_iou": 110.7410864030021,
-        "iou_sum": 110.52290172660149,
+        "hits": 155,
+        "composite_hits": 156,
+        "composite_iou": 125.40532097756916,
+        "iou_sum": 125.18713630116855,
         "parsed": 133,
         "parsed_without_source": 0,
-        "mean_iou": 0.7084801392730865,
-        "composite_mean": 0.7098787589936032
+        "mean_iou": 0.8024816429562086,
+        "composite_mean": 0.8038802626767254
       },
       "fields": {
         "number": {
@@ -1766,14 +1766,14 @@
       "geometry": {
         "annotated": 1295,
         "page_hits": 1293,
-        "hits": 1172,
-        "composite_hits": 1179,
-        "composite_iou": 1001.5716628531776,
-        "iou_sum": 999.5371722422714,
+        "hits": 1286,
+        "composite_hits": 1293,
+        "composite_iou": 1073.7660154840678,
+        "iou_sum": 1071.7315248731616,
         "parsed": 1149,
         "parsed_without_source": 0,
-        "mean_iou": 0.7718433762488582,
-        "composite_mean": 0.7734144114696352
+        "mean_iou": 0.8275919110989665,
+        "composite_mean": 0.8291629463197435
       },
       "fields": {
         "number": {
@@ -1949,14 +1949,14 @@
       "geometry": {
         "annotated": 467,
         "page_hits": 352,
-        "hits": 303,
-        "composite_hits": 305,
-        "composite_iou": 260.71531370858776,
-        "iou_sum": 260.28269590649995,
+        "hits": 350,
+        "composite_hits": 352,
+        "composite_iou": 290.44322643737314,
+        "iou_sum": 290.0106086352854,
         "parsed": 320,
         "parsed_without_source": 0,
-        "mean_iou": 0.5573505265663811,
-        "composite_mean": 0.5582769030162479
+        "mean_iou": 0.6210077272704184,
+        "composite_mean": 0.6219341037202851
       },
       "fields": {
         "number": {
@@ -2141,14 +2141,14 @@
       "geometry": {
         "annotated": 485,
         "page_hits": 473,
-        "hits": 422,
-        "composite_hits": 428,
-        "composite_iou": 370.8524768110217,
-        "iou_sum": 369.5457329121479,
+        "hits": 467,
+        "composite_hits": 473,
+        "composite_iou": 394.5103122367587,
+        "iou_sum": 393.2035683378849,
         "parsed": 408,
         "parsed_without_source": 0,
-        "mean_iou": 0.7619499647673152,
-        "composite_mean": 0.7646442820845808
+        "mean_iou": 0.8107290068822369,
+        "composite_mean": 0.8134233241995025
       },
       "fields": {
         "number": {
@@ -2306,54 +2306,6 @@
   },
   "issues": [
     {
-      "document": "kit-01-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.44392
-    },
-    {
-      "document": "kit-01-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.30129
-    },
-    {
-      "document": "kit-01-photo",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.43275
-    },
-    {
-      "document": "kit-01-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.42885
-    },
-    {
-      "document": "kit-01-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.32041
-    },
-    {
-      "document": "kit-01-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.39921
-    },
-    {
-      "document": "kit-02-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.4476
-    },
-    {
-      "document": "kit-02-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.31378
-    },
-    {
       "document": "kit-02-photo",
       "path": "invoice.vat_included",
       "kind": "reference",
@@ -2363,78 +2315,6 @@
       "document": "kit-02-photo",
       "path": "invoice.vat_included",
       "kind": "missing"
-    },
-    {
-      "document": "kit-02-photo",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.45124
-    },
-    {
-      "document": "kit-02-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.43864
-    },
-    {
-      "document": "kit-02-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.32569
-    },
-    {
-      "document": "kit-02-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.45239
-    },
-    {
-      "document": "kit-03-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.43874
-    },
-    {
-      "document": "kit-03-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.32227
-    },
-    {
-      "document": "kit-03-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.43864
-    },
-    {
-      "document": "kit-03-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.31997
-    },
-    {
-      "document": "kit-03-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.48115
-    },
-    {
-      "document": "kit-04-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.42499
-    },
-    {
-      "document": "kit-04-photo",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.4734
-    },
-    {
-      "document": "kit-04-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.30663
     },
     {
       "document": "kit-04-photo",
@@ -2452,178 +2332,16 @@
       "kind": "wrong"
     },
     {
-      "document": "kit-04-photo",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.47317
-    },
-    {
-      "document": "kit-04-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.43699
-    },
-    {
-      "document": "kit-04-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.32041
-    },
-    {
-      "document": "kit-04-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.48115
-    },
-    {
-      "document": "kit-05-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.41151
-    },
-    {
-      "document": "kit-05-photo",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.47201
-    },
-    {
-      "document": "kit-05-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.30565
-    },
-    {
-      "document": "kit-05-photo",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.47165
-    },
-    {
-      "document": "kit-05-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.43751
-    },
-    {
-      "document": "kit-05-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.32704
-    },
-    {
       "document": "kit-05-scan",
       "path": "invoice.lines.0.name",
       "kind": "reference",
       "iou": 0.46166
     },
     {
-      "document": "kit-05-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.4824
-    },
-    {
       "document": "kit-05-text",
       "path": "invoice.lines.0.name",
       "kind": "reference",
       "iou": 0.40876
-    },
-    {
-      "document": "kit-06-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.40133
-    },
-    {
-      "document": "kit-06-photo",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.46509
-    },
-    {
-      "document": "kit-06-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.29364
-    },
-    {
-      "document": "kit-06-photo",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.41861
-    },
-    {
-      "document": "kit-06-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.43699
-    },
-    {
-      "document": "kit-06-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.30843
-    },
-    {
-      "document": "kit-06-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.45378
-    },
-    {
-      "document": "kit-07-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.39103
-    },
-    {
-      "document": "kit-07-photo",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.46057
-    },
-    {
-      "document": "kit-07-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.28485
-    },
-    {
-      "document": "kit-07-photo",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.46706
-    },
-    {
-      "document": "kit-07-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.43751
-    },
-    {
-      "document": "kit-07-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.32041
-    },
-    {
-      "document": "kit-07-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.49235
-    },
-    {
-      "document": "kit-08-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.45057
-    },
-    {
-      "document": "kit-08-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.30181
     },
     {
       "document": "kit-08-photo",
@@ -2634,36 +2352,6 @@
       "document": "kit-08-photo",
       "path": "invoice.lines.2.unit",
       "kind": "wrong"
-    },
-    {
-      "document": "kit-08-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.43864
-    },
-    {
-      "document": "kit-08-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.32569
-    },
-    {
-      "document": "kit-08-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.48252
-    },
-    {
-      "document": "kit-09-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.4476
-    },
-    {
-      "document": "kit-09-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.32456
     },
     {
       "document": "kit-09-photo",
@@ -2677,64 +2365,10 @@
       "kind": "missing"
     },
     {
-      "document": "kit-09-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.43685
-    },
-    {
-      "document": "kit-09-scan",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.49867
-    },
-    {
-      "document": "kit-09-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.31997
-    },
-    {
-      "document": "kit-09-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.48252
-    },
-    {
-      "document": "kit-10-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.4396
-    },
-    {
-      "document": "kit-10-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.31566
-    },
-    {
       "document": "kit-10-photo",
       "path": "invoice.lines.0.name",
       "kind": "reference",
       "iou": 0.4433
-    },
-    {
-      "document": "kit-10-photo",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.49238
-    },
-    {
-      "document": "kit-10-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.43864
-    },
-    {
-      "document": "kit-10-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.32186
     },
     {
       "document": "kit-10-scan",
@@ -2743,219 +2377,15 @@
       "iou": 0.44284
     },
     {
-      "document": "kit-10-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.48377
-    },
-    {
       "document": "kit-10-text",
       "path": "invoice.lines.0.name",
       "kind": "reference",
       "iou": 0.39055
     },
     {
-      "document": "kit-11-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.39577
-    },
-    {
-      "document": "kit-11-photo",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.4901
-    },
-    {
-      "document": "kit-11-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.30158
-    },
-    {
-      "document": "kit-11-photo",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.42405
-    },
-    {
-      "document": "kit-11-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.42885
-    },
-    {
-      "document": "kit-11-scan",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.49947
-    },
-    {
-      "document": "kit-11-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.30153
-    },
-    {
-      "document": "kit-11-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.44375
-    },
-    {
-      "document": "kit-12-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.39221
-    },
-    {
-      "document": "kit-12-photo",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.47963
-    },
-    {
-      "document": "kit-12-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.30148
-    },
-    {
       "document": "kit-12-photo",
       "path": "invoice.lines.0.unit",
       "kind": "wrong"
-    },
-    {
-      "document": "kit-12-photo",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.46567
-    },
-    {
-      "document": "kit-12-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.43685
-    },
-    {
-      "document": "kit-12-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.30843
-    },
-    {
-      "document": "kit-12-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.49376
-    },
-    {
-      "document": "kit-13-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.40094
-    },
-    {
-      "document": "kit-13-photo",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.46568
-    },
-    {
-      "document": "kit-13-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.28972
-    },
-    {
-      "document": "kit-13-photo",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.48318
-    },
-    {
-      "document": "kit-13-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.43864
-    },
-    {
-      "document": "kit-13-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.32041
-    },
-    {
-      "document": "kit-13-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.49107
-    },
-    {
-      "document": "kit-14-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.3903
-    },
-    {
-      "document": "kit-14-photo",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.45878
-    },
-    {
-      "document": "kit-14-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.28808
-    },
-    {
-      "document": "kit-14-photo",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.46483
-    },
-    {
-      "document": "kit-14-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.43685
-    },
-    {
-      "document": "kit-14-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.32569
-    },
-    {
-      "document": "kit-14-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.48377
-    },
-    {
-      "document": "kit-15-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.44633
-    },
-    {
-      "document": "kit-15-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.31748
-    },
-    {
-      "document": "kit-15-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.43751
-    },
-    {
-      "document": "kit-15-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.31738
     },
     {
       "document": "kit-15-scan",
@@ -2971,130 +2401,10 @@
     },
     {
       "document": "kit-16-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.43383
-    },
-    {
-      "document": "kit-16-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.28467
-    },
-    {
-      "document": "kit-16-photo",
       "path": "invoice.lines.0.unit",
       "kind": "wrong"
     },
     {
-      "document": "kit-16-photo",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.48484
-    },
-    {
-      "document": "kit-16-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.43685
-    },
-    {
-      "document": "kit-16-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.32041
-    },
-    {
-      "document": "kit-16-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.49235
-    },
-    {
-      "document": "kit-17-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.43854
-    },
-    {
-      "document": "kit-17-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.32295
-    },
-    {
-      "document": "kit-17-photo",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.48231
-    },
-    {
-      "document": "kit-17-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.43751
-    },
-    {
-      "document": "kit-17-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.32569
-    },
-    {
-      "document": "kit-17-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.48968
-    },
-    {
-      "document": "kit-18-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.42447
-    },
-    {
-      "document": "kit-18-photo",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.48863
-    },
-    {
-      "document": "kit-18-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.31084
-    },
-    {
-      "document": "kit-18-photo",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.49769
-    },
-    {
-      "document": "kit-18-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.43864
-    },
-    {
-      "document": "kit-18-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.31997
-    },
-    {
-      "document": "kit-18-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.49235
-    },
-    {
-      "document": "kit-19-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.2027
-    },
-    {
       "document": "kit-19-photo",
       "path": "invoice.supplier_name",
       "kind": "reference",
@@ -3104,12 +2414,6 @@
       "document": "kit-19-photo",
       "path": "invoice.supplier_name",
       "kind": "missing"
-    },
-    {
-      "document": "kit-19-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.28431
     },
     {
       "document": "kit-19-photo",
@@ -3374,12 +2678,6 @@
       "document": "kit-19-photo",
       "path": "invoice.lines.3.line_total",
       "kind": "missing"
-    },
-    {
-      "document": "kit-19-photo",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.29444
     },
     {
       "document": "kit-19-photo",
@@ -3412,54 +2710,12 @@
       "kind": "extra"
     },
     {
-      "document": "kit-19-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.22075
-    },
-    {
-      "document": "kit-19-scan",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.40899
-    },
-    {
-      "document": "kit-19-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.30511
-    },
-    {
-      "document": "kit-19-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.31597
-    },
-    {
-      "document": "kit-20-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.19777
-    },
-    {
-      "document": "kit-20-photo",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.35328
-    },
-    {
       "document": "kit-20-photo",
       "path": "invoice.supplier_name",
       "kind": "wrong"
     },
     {
       "document": "kit-20-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.27903
-    },
-    {
-      "document": "kit-20-photo",
       "path": "invoice.lines.0.name",
       "kind": "reference",
       "iou": 0.0
@@ -3787,12 +3043,6 @@
       "document": "kit-20-photo",
       "path": "invoice.lines.4.line_total",
       "kind": "missing"
-    },
-    {
-      "document": "kit-20-photo",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.30659
     },
     {
       "document": "kit-20-photo",
@@ -3831,33 +3081,9 @@
     },
     {
       "document": "kit-20-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.24258
-    },
-    {
-      "document": "kit-20-scan",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.3878
-    },
-    {
-      "document": "kit-20-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.31442
-    },
-    {
-      "document": "kit-20-scan",
       "path": "invoice.lines.0.name",
       "kind": "reference",
       "iou": 0.4724
-    },
-    {
-      "document": "kit-20-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.35071
     },
     {
       "document": "kit-20-text",
@@ -3867,24 +3093,6 @@
     },
     {
       "document": "kit-21-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.19701
-    },
-    {
-      "document": "kit-21-photo",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.38047
-    },
-    {
-      "document": "kit-21-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.27398
-    },
-    {
-      "document": "kit-21-photo",
       "path": "invoice.lines.0.name",
       "kind": "reference",
       "iou": 0.0
@@ -3948,12 +3156,6 @@
       "document": "kit-21-photo",
       "path": "invoice.lines.0.line_total",
       "kind": "missing"
-    },
-    {
-      "document": "kit-21-photo",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.27632
     },
     {
       "document": "kit-21-photo",
@@ -3971,48 +3173,6 @@
       "kind": "extra"
     },
     {
-      "document": "kit-21-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.23443
-    },
-    {
-      "document": "kit-21-scan",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.38492
-    },
-    {
-      "document": "kit-21-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.31037
-    },
-    {
-      "document": "kit-21-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.32544
-    },
-    {
-      "document": "kit-22-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.21456
-    },
-    {
-      "document": "kit-22-photo",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.37122
-    },
-    {
-      "document": "kit-22-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.2883
-    },
-    {
       "document": "kit-22-photo",
       "path": "invoice.lines.0.name",
       "kind": "reference",
@@ -4143,12 +3303,6 @@
       "document": "kit-22-photo",
       "path": "invoice.lines.1.line_total",
       "kind": "missing"
-    },
-    {
-      "document": "kit-22-photo",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.2917
     },
     {
       "document": "kit-22-photo",
@@ -4171,48 +3325,6 @@
       "kind": "extra"
     },
     {
-      "document": "kit-22-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.22075
-    },
-    {
-      "document": "kit-22-scan",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.40899
-    },
-    {
-      "document": "kit-22-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.30511
-    },
-    {
-      "document": "kit-22-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.31656
-    },
-    {
-      "document": "kit-23-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.22559
-    },
-    {
-      "document": "kit-23-photo",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.39191
-    },
-    {
-      "document": "kit-23-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.29084
-    },
-    {
       "document": "kit-23-photo",
       "path": "invoice.lines.0.name",
       "kind": "reference",
@@ -4409,12 +3521,6 @@
       "document": "kit-23-photo",
       "path": "invoice.lines.2.line_total",
       "kind": "missing"
-    },
-    {
-      "document": "kit-23-photo",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.30072
     },
     {
       "document": "kit-23-photo",
@@ -4442,48 +3548,6 @@
       "kind": "extra"
     },
     {
-      "document": "kit-23-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.22039
-    },
-    {
-      "document": "kit-23-scan",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.3878
-    },
-    {
-      "document": "kit-23-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.30362
-    },
-    {
-      "document": "kit-23-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.32473
-    },
-    {
-      "document": "kit-24-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.22339
-    },
-    {
-      "document": "kit-24-photo",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.37113
-    },
-    {
-      "document": "kit-24-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.29955
-    },
-    {
       "document": "kit-24-photo",
       "path": "invoice.lines.0.name",
       "kind": "reference",
@@ -4746,12 +3810,6 @@
       "document": "kit-24-photo",
       "path": "invoice.lines.3.line_total",
       "kind": "missing"
-    },
-    {
-      "document": "kit-24-photo",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.31168
     },
     {
       "document": "kit-24-photo",
@@ -4784,48 +3842,6 @@
       "kind": "extra"
     },
     {
-      "document": "kit-24-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.22437
-    },
-    {
-      "document": "kit-24-scan",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.38492
-    },
-    {
-      "document": "kit-24-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.31037
-    },
-    {
-      "document": "kit-24-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.32473
-    },
-    {
-      "document": "kit-25-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.43031
-    },
-    {
-      "document": "kit-25-photo",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.46321
-    },
-    {
-      "document": "kit-25-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.34962
-    },
-    {
       "document": "kit-25-photo",
       "path": "invoice.vat_included",
       "kind": "reference",
@@ -4843,40 +3859,10 @@
       "iou": 0.4625
     },
     {
-      "document": "kit-25-photo",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.44163
-    },
-    {
-      "document": "kit-25-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.44573
-    },
-    {
-      "document": "kit-25-scan",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.41685
-    },
-    {
-      "document": "kit-25-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.3533
-    },
-    {
       "document": "kit-25-scan",
       "path": "invoice.lines.0.name",
       "kind": "reference",
       "iou": 0.44817
-    },
-    {
-      "document": "kit-25-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.44287
     },
     {
       "document": "kit-25-text",
@@ -4908,12 +3894,6 @@
     },
     {
       "document": "kit-26-photo",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.44579
-    },
-    {
-      "document": "kit-26-photo",
       "path": "invoice.supplier_inn",
       "kind": "reference",
       "iou": 0.0
@@ -4922,30 +3902,6 @@
       "document": "kit-26-photo",
       "path": "invoice.supplier_inn",
       "kind": "missing"
-    },
-    {
-      "document": "kit-26-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.34153
-    },
-    {
-      "document": "kit-26-photo",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.39492
-    },
-    {
-      "document": "kit-26-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.44374
-    },
-    {
-      "document": "kit-26-scan",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.42485
     },
     {
       "document": "kit-26-scan",
@@ -4957,24 +3913,6 @@
       "document": "kit-26-scan",
       "path": "invoice.supplier_inn",
       "kind": "missing"
-    },
-    {
-      "document": "kit-26-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.35061
-    },
-    {
-      "document": "kit-26-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.41479
-    },
-    {
-      "document": "kit-27-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.42253
     },
     {
       "document": "kit-27-photo",
@@ -4986,54 +3924,6 @@
       "document": "kit-27-photo",
       "path": "invoice.date",
       "kind": "missing"
-    },
-    {
-      "document": "kit-27-photo",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.42455
-    },
-    {
-      "document": "kit-27-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.3264
-    },
-    {
-      "document": "kit-27-photo",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.38852
-    },
-    {
-      "document": "kit-27-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.43012
-    },
-    {
-      "document": "kit-27-scan",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.46753
-    },
-    {
-      "document": "kit-27-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.35493
-    },
-    {
-      "document": "kit-27-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.42379
-    },
-    {
-      "document": "kit-28-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.40198
     },
     {
       "document": "kit-28-photo",
@@ -5048,12 +3938,6 @@
     },
     {
       "document": "kit-28-photo",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.40404
-    },
-    {
-      "document": "kit-28-photo",
       "path": "invoice.supplier_inn",
       "kind": "reference",
       "iou": 0.0
@@ -5062,30 +3946,6 @@
       "document": "kit-28-photo",
       "path": "invoice.supplier_inn",
       "kind": "missing"
-    },
-    {
-      "document": "kit-28-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.31514
-    },
-    {
-      "document": "kit-28-photo",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.38428
-    },
-    {
-      "document": "kit-28-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.42889
-    },
-    {
-      "document": "kit-28-scan",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.42553
     },
     {
       "document": "kit-28-scan",
@@ -5100,12 +3960,6 @@
     },
     {
       "document": "kit-28-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.3533
-    },
-    {
-      "document": "kit-28-scan",
       "path": "invoice.total",
       "kind": "reference",
       "iou": 0.0
@@ -5114,60 +3968,6 @@
       "document": "kit-28-scan",
       "path": "invoice.total",
       "kind": "missing"
-    },
-    {
-      "document": "kit-29-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.45069
-    },
-    {
-      "document": "kit-29-photo",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.49356
-    },
-    {
-      "document": "kit-29-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.35905
-    },
-    {
-      "document": "kit-29-photo",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.458
-    },
-    {
-      "document": "kit-29-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.4281
-    },
-    {
-      "document": "kit-29-scan",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.42485
-    },
-    {
-      "document": "kit-29-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.33366
-    },
-    {
-      "document": "kit-29-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.45113
-    },
-    {
-      "document": "kit-30-photo",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.44175
     },
     {
       "document": "kit-30-photo",
@@ -5179,12 +3979,6 @@
       "document": "kit-30-photo",
       "path": "invoice.supplier_inn",
       "kind": "missing"
-    },
-    {
-      "document": "kit-30-photo",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.36208
     },
     {
       "document": "kit-30-photo",
@@ -5209,40 +4003,10 @@
       "kind": "wrong"
     },
     {
-      "document": "kit-30-photo",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.47034
-    },
-    {
-      "document": "kit-30-scan",
-      "path": "invoice.number",
-      "kind": "reference",
-      "iou": 0.44321
-    },
-    {
-      "document": "kit-30-scan",
-      "path": "invoice.supplier_name",
-      "kind": "reference",
-      "iou": 0.43275
-    },
-    {
-      "document": "kit-30-scan",
-      "path": "invoice.currency",
-      "kind": "reference",
-      "iou": 0.35493
-    },
-    {
       "document": "kit-30-scan",
       "path": "invoice.lines.0.name",
       "kind": "reference",
       "iou": 0.49522
-    },
-    {
-      "document": "kit-30-scan",
-      "path": "invoice.total",
-      "kind": "reference",
-      "iou": 0.44251
     },
     {
       "document": "kit-30-text",
@@ -5330,18 +4094,18 @@
       "documents": 30,
       "pages": 30,
       "bytes": 1403764,
-      "cold_ms": 1743.126,
+      "cold_ms": 1807.467,
       "warmup_ms": [
-        1811.642,
-        1966.389,
-        2042.603,
-        1740.24,
-        1813.896
+        1814.849,
+        2197.055,
+        1814.141,
+        1814.44,
+        1812.513
       ],
-      "p50_ms": 1965.256,
-      "p95_ms": 2268.52,
+      "p50_ms": 1814.527,
+      "p95_ms": 2117.926,
       "queue_wait_ms": null,
-      "max_child_kib_so_far": 81872,
+      "max_child_kib_so_far": 81836,
       "errors": {},
       "preparation_errors": {},
       "p95_target_ms": 5000,
@@ -5351,18 +4115,18 @@
       "documents": 30,
       "pages": 30,
       "bytes": 1809082,
-      "cold_ms": 12057.55,
+      "cold_ms": 10701.914,
       "warmup_ms": [
-        11861.092,
-        11109.702,
-        11955.148,
-        11436.75,
-        11050.5
+        11993.955,
+        11233.954,
+        12152.558,
+        11043.251,
+        10881.705
       ],
-      "p50_ms": 11767.872,
-      "p95_ms": 13269.218,
+      "p50_ms": 11358.561,
+      "p95_ms": 12135.656,
       "queue_wait_ms": null,
-      "max_child_kib_so_far": 837160,
+      "max_child_kib_so_far": 848620,
       "errors": {},
       "preparation_errors": {},
       "p95_target_ms": 30000,
@@ -5372,18 +4136,18 @@
       "documents": 30,
       "pages": 30,
       "bytes": 7239304,
-      "cold_ms": 11716.289,
+      "cold_ms": 12601.851,
       "warmup_ms": [
-        11784.333,
-        12024.491,
-        11699.464,
-        10968.893,
-        11086.075
+        12369.26,
+        12660.657,
+        11552.586,
+        11995.339,
+        11321.749
       ],
-      "p50_ms": 11949.695,
-      "p95_ms": 12768.321,
+      "p50_ms": 11432.067,
+      "p95_ms": 12062.056,
       "queue_wait_ms": null,
-      "max_child_kib_so_far": 854664,
+      "max_child_kib_so_far": 854780,
       "errors": {},
       "preparation_errors": {},
       "p95_target_ms": null,
@@ -5393,558 +4157,558 @@
   "holdout_timing": {
     "text": {
       "pages": 6,
-      "p50_ms": 1813.74,
-      "p95_ms": 1985.919
+      "p50_ms": 1771.639,
+      "p95_ms": 2049.488
     },
     "scan": {
       "pages": 6,
-      "p50_ms": 11583.343,
-      "p95_ms": 12290.969
+      "p50_ms": 11341.792,
+      "p95_ms": 11801.652
     },
     "photo": {
       "pages": 6,
-      "p50_ms": 12034.702,
-      "p95_ms": 12135.745
+      "p50_ms": 11375.673,
+      "p95_ms": 11763.864
     }
   },
   "samples": [
     {
       "id": "kit-23-text",
-      "ms": 1804.945,
+      "ms": 1737.416,
       "bytes": 26610,
       "error": null
     },
     {
       "id": "kit-22-text",
-      "ms": 1743.982,
+      "ms": 1972.505,
       "bytes": 26440,
       "error": null
     },
     {
       "id": "kit-13-text",
-      "ms": 1822.848,
+      "ms": 1814.243,
       "bytes": 49228,
       "error": null
     },
     {
       "id": "kit-11-text",
-      "ms": 1742.948,
+      "ms": 1746.78,
       "bytes": 48315,
       "error": null
     },
     {
       "id": "kit-08-text",
-      "ms": 2280.779,
+      "ms": 1753.926,
       "bytes": 49263,
       "error": null
     },
     {
       "id": "kit-18-text",
-      "ms": 1881.332,
+      "ms": 1815.071,
       "bytes": 49267,
       "error": null
     },
     {
       "id": "kit-25-text",
-      "ms": 1813.047,
+      "ms": 2041.856,
       "bytes": 60549,
       "error": null
     },
     {
       "id": "kit-16-text",
-      "ms": 1739.22,
+      "ms": 1661.449,
       "bytes": 48583,
       "error": null
     },
     {
       "id": "kit-17-text",
-      "ms": 1811.747,
+      "ms": 2192.251,
       "bytes": 49148,
       "error": null
     },
     {
       "id": "kit-20-text",
-      "ms": 1876.327,
+      "ms": 1771.639,
       "bytes": 27093,
       "error": null
     },
     {
       "id": "kit-06-text",
-      "ms": 2030.579,
+      "ms": 1813.536,
       "bytes": 48349,
       "error": null
     },
     {
       "id": "kit-05-text",
-      "ms": 2037.165,
+      "ms": 1889.481,
       "bytes": 49376,
       "error": null
     },
     {
       "id": "kit-03-text",
-      "ms": 1974.633,
+      "ms": 1744.686,
       "bytes": 49220,
       "error": null
     },
     {
       "id": "kit-21-text",
-      "ms": 1985.919,
+      "ms": 1818.694,
       "bytes": 26121,
       "error": null
     },
     {
       "id": "kit-15-text",
-      "ms": 1970.586,
+      "ms": 1981.237,
       "bytes": 49372,
       "error": null
     },
     {
       "id": "kit-02-text",
-      "ms": 2206.35,
+      "ms": 1741.476,
       "bytes": 48664,
       "error": null
     },
     {
       "id": "kit-10-text",
-      "ms": 2047.196,
+      "ms": 1814.527,
       "bytes": 49464,
       "error": null
     },
     {
       "id": "kit-19-text",
-      "ms": 1886.157,
+      "ms": 2049.488,
       "bytes": 26692,
       "error": null
     },
     {
       "id": "kit-01-text",
-      "ms": 2268.52,
+      "ms": 1816.705,
       "bytes": 48822,
       "error": null
     },
     {
       "id": "kit-12-text",
-      "ms": 1889.24,
+      "ms": 1803.211,
       "bytes": 48650,
       "error": null
     },
     {
       "id": "kit-26-text",
-      "ms": 2059.445,
+      "ms": 1886.651,
       "bytes": 59795,
       "error": null
     },
     {
       "id": "kit-14-text",
-      "ms": 2039.04,
+      "ms": 1812.971,
       "bytes": 49365,
       "error": null
     },
     {
       "id": "kit-07-text",
-      "ms": 2061.519,
+      "ms": 1741.258,
       "bytes": 48893,
       "error": null
     },
     {
       "id": "kit-28-text",
-      "ms": 1965.256,
+      "ms": 2117.926,
       "bytes": 59980,
       "error": null
     },
     {
       "id": "kit-04-text",
-      "ms": 2116.187,
+      "ms": 1820.39,
       "bytes": 49338,
       "error": null
     },
     {
       "id": "kit-09-text",
-      "ms": 1893.599,
+      "ms": 1817.158,
       "bytes": 49303,
       "error": null
     },
     {
       "id": "kit-30-text",
-      "ms": 2056.592,
+      "ms": 1890.877,
       "bytes": 60818,
       "error": null
     },
     {
       "id": "kit-29-text",
-      "ms": 1743.999,
+      "ms": 1736.859,
       "bytes": 60028,
       "error": null
     },
     {
       "id": "kit-27-text",
-      "ms": 2176.35,
+      "ms": 1964.054,
       "bytes": 60148,
       "error": null
     },
     {
       "id": "kit-24-text",
-      "ms": 1813.74,
+      "ms": 1737.781,
       "bytes": 26870,
       "error": null
     },
     {
       "id": "kit-23-scan",
-      "ms": 11426.051,
+      "ms": 11047.855,
       "bytes": 59215,
       "error": null
     },
     {
       "id": "kit-24-scan",
-      "ms": 11583.343,
+      "ms": 11341.792,
       "bytes": 69392,
       "error": null
     },
     {
       "id": "kit-26-scan",
-      "ms": 10881.386,
+      "ms": 11209.007,
       "bytes": 45816,
       "error": null
     },
     {
       "id": "kit-20-scan",
-      "ms": 12290.969,
+      "ms": 11801.652,
       "bytes": 77401,
       "error": null
     },
     {
       "id": "kit-13-scan",
-      "ms": 11126.032,
+      "ms": 10880.371,
       "bytes": 59378,
       "error": null
     },
     {
       "id": "kit-02-scan",
-      "ms": 11163.993,
+      "ms": 10739.491,
       "bytes": 50773,
       "error": null
     },
     {
       "id": "kit-29-scan",
-      "ms": 11731.729,
+      "ms": 11190.674,
       "bytes": 65167,
       "error": null
     },
     {
       "id": "kit-01-scan",
-      "ms": 10581.534,
+      "ms": 10974.714,
       "bytes": 43559,
       "error": null
     },
     {
       "id": "kit-15-scan",
-      "ms": 11837.261,
+      "ms": 11658.022,
       "bytes": 80669,
       "error": null
     },
     {
       "id": "kit-06-scan",
-      "ms": 11802.012,
+      "ms": 11083.753,
       "bytes": 45404,
       "error": null
     },
     {
       "id": "kit-09-scan",
-      "ms": 12064.445,
+      "ms": 11358.561,
       "bytes": 70572,
       "error": null
     },
     {
       "id": "kit-25-scan",
-      "ms": 11812.444,
+      "ms": 11382.914,
       "bytes": 71395,
       "error": null
     },
     {
       "id": "kit-05-scan",
-      "ms": 12109.826,
+      "ms": 11771.492,
       "bytes": 73770,
       "error": null
     },
     {
       "id": "kit-10-scan",
-      "ms": 13569.83,
+      "ms": 12060.384,
       "bytes": 73523,
       "error": null
     },
     {
       "id": "kit-19-scan",
-      "ms": 12181.079,
+      "ms": 11429.301,
       "bytes": 59851,
       "error": null
     },
     {
       "id": "kit-16-scan",
-      "ms": 13269.218,
+      "ms": 11153.614,
       "bytes": 45476,
       "error": null
     },
     {
       "id": "kit-08-scan",
-      "ms": 11369.27,
+      "ms": 11304.607,
       "bytes": 59314,
       "error": null
     },
     {
       "id": "kit-12-scan",
-      "ms": 11767.872,
+      "ms": 11710.741,
       "bytes": 56002,
       "error": null
     },
     {
       "id": "kit-28-scan",
-      "ms": 11429.632,
+      "ms": 11355.87,
       "bytes": 58242,
       "error": null
     },
     {
       "id": "kit-11-scan",
-      "ms": 11357.101,
+      "ms": 10641.597,
       "bytes": 45808,
       "error": null
     },
     {
       "id": "kit-22-scan",
-      "ms": 11582.408,
+      "ms": 11718.978,
       "bytes": 49698,
       "error": null
     },
     {
       "id": "kit-04-scan",
-      "ms": 11960.99,
+      "ms": 11421.618,
       "bytes": 64983,
       "error": null
     },
     {
       "id": "kit-27-scan",
-      "ms": 12142.312,
+      "ms": 10896.752,
       "bytes": 54695,
       "error": null
     },
     {
       "id": "kit-07-scan",
-      "ms": 11496.205,
+      "ms": 11533.629,
       "bytes": 52940,
       "error": null
     },
     {
       "id": "kit-17-scan",
-      "ms": 11272.185,
+      "ms": 11516.907,
       "bytes": 53577,
       "error": null
     },
     {
       "id": "kit-14-scan",
-      "ms": 12311.73,
+      "ms": 12516.104,
       "bytes": 68506,
       "error": null
     },
     {
       "id": "kit-21-scan",
-      "ms": 11996.191,
+      "ms": 10974.381,
       "bytes": 48575,
       "error": null
     },
     {
       "id": "kit-30-scan",
-      "ms": 12672.882,
+      "ms": 12135.656,
       "bytes": 77918,
       "error": null
     },
     {
       "id": "kit-03-scan",
-      "ms": 11355.024,
+      "ms": 11917.642,
       "bytes": 63577,
       "error": null
     },
     {
       "id": "kit-18-scan",
-      "ms": 11959.656,
+      "ms": 12011.939,
       "bytes": 63886,
       "error": null
     },
     {
       "id": "kit-21-photo",
-      "ms": 11175.433,
+      "ms": 11763.864,
       "bytes": 266942,
       "error": null
     },
     {
       "id": "kit-02-photo",
-      "ms": 11656.054,
+      "ms": 11538.736,
       "bytes": 218093,
       "error": null
     },
     {
       "id": "kit-12-photo",
-      "ms": 11504.138,
+      "ms": 11694.368,
       "bytes": 328391,
       "error": null
     },
     {
       "id": "kit-28-photo",
-      "ms": 12147.994,
+      "ms": 11793.289,
       "bytes": 172085,
       "error": null
     },
     {
       "id": "kit-18-photo",
-      "ms": 11279.145,
+      "ms": 11247.642,
       "bytes": 129640,
       "error": null
     },
     {
       "id": "kit-16-photo",
-      "ms": 11514.394,
+      "ms": 11516.257,
       "bytes": 531421,
       "error": null
     },
     {
       "id": "kit-09-photo",
-      "ms": 11868.69,
+      "ms": 11606.839,
       "bytes": 118610,
       "error": null
     },
     {
       "id": "kit-22-photo",
-      "ms": 11964.644,
+      "ms": 11375.673,
       "bytes": 220268,
       "error": null
     },
     {
       "id": "kit-08-photo",
-      "ms": 11853.069,
+      "ms": 11432.067,
       "bytes": 179281,
       "error": null
     },
     {
       "id": "kit-26-photo",
-      "ms": 11329.721,
+      "ms": 11338.948,
       "bytes": 350699,
       "error": null
     },
     {
       "id": "kit-25-photo",
-      "ms": 12063.224,
+      "ms": 11725.858,
       "bytes": 211196,
       "error": null
     },
     {
       "id": "kit-14-photo",
-      "ms": 12440.962,
+      "ms": 11225.775,
       "bytes": 120163,
       "error": null
     },
     {
       "id": "kit-03-photo",
-      "ms": 11638.394,
+      "ms": 11162.152,
       "bytes": 151217,
       "error": null
     },
     {
       "id": "kit-23-photo",
-      "ms": 12135.745,
+      "ms": 11732.53,
       "bytes": 152175,
       "error": null
     },
     {
       "id": "kit-01-photo",
-      "ms": 11392.977,
+      "ms": 10671.916,
       "bytes": 251080,
       "error": null
     },
     {
       "id": "kit-13-photo",
-      "ms": 11949.695,
+      "ms": 10830.218,
       "bytes": 115375,
       "error": null
     },
     {
       "id": "kit-24-photo",
-      "ms": 12097.964,
+      "ms": 11264.104,
       "bytes": 154080,
       "error": null
     },
     {
       "id": "kit-19-photo",
-      "ms": 12034.702,
+      "ms": 11202.578,
       "bytes": 132375,
       "error": null
     },
     {
       "id": "kit-07-photo",
-      "ms": 11430.1,
+      "ms": 10853.75,
       "bytes": 272160,
       "error": null
     },
     {
       "id": "kit-10-photo",
-      "ms": 12037.482,
+      "ms": 11185.25,
       "bytes": 309054,
       "error": null
     },
     {
       "id": "kit-30-photo",
-      "ms": 11959.041,
+      "ms": 11729.885,
       "bytes": 306416,
       "error": null
     },
     {
       "id": "kit-20-photo",
-      "ms": 12072.48,
+      "ms": 11611.17,
       "bytes": 451660,
       "error": null
     },
     {
       "id": "kit-27-photo",
-      "ms": 12157.649,
+      "ms": 11025.577,
       "bytes": 265721,
       "error": null
     },
     {
       "id": "kit-29-photo",
-      "ms": 11793.941,
+      "ms": 11767.791,
       "bytes": 103080,
       "error": null
     },
     {
       "id": "kit-04-photo",
-      "ms": 12367.649,
+      "ms": 12189.266,
       "bytes": 145731,
       "error": null
     },
     {
       "id": "kit-17-photo",
-      "ms": 11461.346,
+      "ms": 11259.716,
       "bytes": 161585,
       "error": null
     },
     {
       "id": "kit-15-photo",
-      "ms": 12768.321,
+      "ms": 11659.518,
       "bytes": 378061,
       "error": null
     },
     {
       "id": "kit-11-photo",
-      "ms": 12480.747,
+      "ms": 11336.379,
       "bytes": 444108,
       "error": null
     },
     {
       "id": "kit-06-photo",
-      "ms": 11386.131,
+      "ms": 11460.86,
       "bytes": 363346,
       "error": null
     },
     {
       "id": "kit-05-photo",
-      "ms": 13570.11,
+      "ms": 12062.056,
       "bytes": 235291,
       "error": null
     }

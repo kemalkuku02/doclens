@@ -88,11 +88,6 @@ def candidates(u: UnitOfWork, invoice_id: UUID | str) -> list[Data]:
 def refresh(u: UnitOfWork, view: Data) -> None:
     register_keys(u, view)
     found = candidates(u, view["invoice_id"])
-    if view.get("check") and found != view.get("duplicates", []):
-        view["revision"] = max(
-            view["revision"],
-            1 + int(view["check"]["input_versions"]["invoice_revision"]),
-        )
     view["duplicates"] = found
     view["duplicate_ids"] = [d["invoice_id"] for d in found]
     view.setdefault("edition", 1)
