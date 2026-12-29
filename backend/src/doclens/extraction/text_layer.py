@@ -31,6 +31,7 @@ class Word:
     confidence: float | None = None
     secondary: tuple["Word", ...] = ()
     conflicts: tuple[str, ...] = ()
+    parts: tuple["Word", ...] = ()
 
     @property
     def bbox(self) -> Box:

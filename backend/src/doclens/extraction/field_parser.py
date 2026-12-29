@@ -86,13 +86,37 @@ def normalize_field(name: str, raw: str) -> Value:
     return raw
 
 
+def _source_words(word: Word, start: int, end: int) -> Cell:
+    """Narrow a partial line match only at exact OCR token boundaries."""
+    text = word.text.strip()
+    if (
+        not word.parts
+        or word.secondary
+        or word.conflicts
+        or (start <= 0 and end >= len(text))
+    ):
+        return (word,)
+    ranges = list(re.finditer(r"\S+", text))
+    if len(ranges) != len(word.parts):
+        return (word,)
+    selected: list[Word] = []
+    for span, part in zip(ranges, word.parts, strict=True):
+        if span.group() != part.text:
+            return (word,)
+        if span.start() < end and start < span.end():
+            if start > span.start() or end < span.end():
+                return (word,)
+            selected.append(part)
+    return tuple(selected) or (word,)
+
+
 def _span(group: Cell, start: int, end: int) -> Cell:
-    selected = []
+    selected: list[Word] = []
     offset = 0
     for word in group:
         right = offset + len(word.text.strip())
         if start < right and end > offset:
-            selected.append(word)
+            selected.extend(_source_words(word, start - offset, end - offset))
         offset = right + 1
     return tuple(selected)
 
