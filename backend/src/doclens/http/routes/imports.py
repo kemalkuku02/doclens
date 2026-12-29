@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Query, Response, UploadFile
@@ -6,10 +6,10 @@ from fastapi.responses import FileResponse
 from pydantic import (
     AwareDatetime,
     BaseModel,
+    BeforeValidator,
     ConfigDict,
     Field,
     StrictBool,
-    field_validator,
 )
 
 from doclens.adapters.receipts_xlsx import HEADER as RECEIPT_HEADER
@@ -152,13 +152,22 @@ def original_receipt(receipt_id: UUID, db: DB, actor: Current) -> FileResponse:
     )
 
 
+def explicit_time(value: object) -> str:
+    if not isinstance(value, str) or "T" not in value:
+        raise ValueError("Укажите время с часовым поясом")
+    return value
+
+
+Timestamp = Annotated[AwareDatetime, BeforeValidator(explicit_time)]
+
+
 @router.get("/orders/{order_id}/balance", response_model=models.Balance)
 def read_balance(
     order_id: UUID,
     db: DB,
     actor: Current,
     response: Response,
-    as_of: AwareDatetime | None = None,
+    as_of: Timestamp | None = None,
 ) -> Data:
     with db.open_uow(actor.workspace_id) as u:
         report = ledger.balance(u, order_id, as_of)
@@ -170,16 +179,9 @@ class ReturnRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     receipt_line_id: UUID
     return_number: str = Field(min_length=1, max_length=128)
-    returned_at: AwareDatetime
+    returned_at: Timestamp
     qty: int = Field(strict=True, ge=1, le=1_000_000_000)
     reason: str = Field(max_length=1000)
-
-    @field_validator("returned_at", mode="before")
-    @classmethod
-    def explicit_time(cls, value: object) -> str:
-        if not isinstance(value, str) or "T" not in value:
-            raise ValueError("Укажите время с часовым поясом")
-        return value
 
 
 @router.post("/returns", status_code=201, response_model=models.Returned)

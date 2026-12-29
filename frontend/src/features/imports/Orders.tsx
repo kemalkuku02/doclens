@@ -1,6 +1,7 @@
 import { useDeferredValue, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronRight, ClipboardList, Download, FileSpreadsheet } from 'lucide-react'
+import { ChevronRight, Warehouse, ClipboardList, Download, FileSpreadsheet } from 'lucide-react'
 import { api } from '../../api/client'
 import { useWorkspace } from '../../app/context'
 import { money, day, mode } from '../../app/format'
@@ -78,6 +79,10 @@ function OrderDetail({ id, close }: { id: string; close: () => void }) {
         )}
       </div>
       <footer className="modal-actions">
+        <Link className="button" to={'/orders/' + id + '/receipts'}>
+          <Warehouse />
+          Приёмки и остатки
+        </Link>
         <button className="button" onClick={close}>
           Готово
         </button>
@@ -145,6 +150,7 @@ export function Orders() {
                   <th className="right">Позиций</th>
                   <th className="right">Сумма</th>
                   <th>Версия</th>
+                  <th>Склад</th>
                   <th aria-label="Просмотр" />
                 </tr>
               </thead>
@@ -165,6 +171,17 @@ export function Orders() {
                     <td className="right">{o.row_count}</td>
                     <td className="right strong">{money(o.total)}</td>
                     <td>{o.version_no}</td>
+                    <td>
+                      <Link
+                        onClick={(e) => e.stopPropagation()}
+                        className="link"
+                        to={'/orders/' + o.order_id + '/receipts'}
+                        aria-label={'Остатки заказа № ' + o.number}
+                      >
+                        <Warehouse />
+                        Остатки
+                      </Link>
+                    </td>
                     <td>
                       <ChevronRight />
                     </td>

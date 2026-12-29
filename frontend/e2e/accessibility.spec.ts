@@ -1,20 +1,10 @@
 import { writeFile, mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import AxeBuilder from '@axe-core/playwright'
+import { audit } from './access'
 import { test, expect, type Page } from '@playwright/test'
 import { withStack, example, proof } from './stack'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
-async function audit(page: Page, state: string) {
-  const result = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  const failures = result.violations.map((v) => [
-    v.id,
-    v.nodes.slice(0, 3).map((n) => [n.target.join(' '), n.failureSummary]),
-  ])
-  expect.soft(failures, state).toEqual([])
-}
 const sessions = new WeakMap<Page, import('@playwright/test').CDPSession>()
 async function size(page: Page, width: number, height: number, zoom: number) {
   // Chrome page zoom divides the CSS layout viewport and changes devicePixelRatio.

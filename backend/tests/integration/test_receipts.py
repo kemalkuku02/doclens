@@ -473,3 +473,27 @@ def test_no_repeated_keys_in_warehouse(client):
     error(commit(client, p, "three_way"), 422, "AMBIGUOUS_RECEIPT")
     order = commit(client, p).json()
     error(switch(client, order), 422, "AMBIGUOUS_RECEIPT")
+
+
+def test_calendar_boundaries(client):
+    order = three_way(client)
+    assert stage(client, sheet(edits={"D2": "0001-01-01"})).status_code == 422
+    lot = receive(client)["lines"][0]
+    for date in (
+        "0001-01-01T00:00:00+03:00",
+        "9999-12-31T23:59:59-05:00",
+        "1701000000",
+    ):
+        assert (
+            client.get(
+                "/orders/" + order["order_id"] + "/balance", params={"as_of": date}
+            ).status_code
+            == 422
+        )
+        assert (
+            client.post(
+                "/returns", version=2, json=returning(lot, returned_at=date)
+            ).status_code
+            == 422
+        )
+    assert balance(client, order)["ledger_revision"] == 2

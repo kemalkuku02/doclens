@@ -15,6 +15,7 @@ import { api, ApiError, type Account } from '../api/client'
 import { Brand, Busy, ErrorBox } from '../components/ui'
 import { Inbox } from '../features/inbox/Inbox'
 import { OrderImport } from '../features/imports/OrderImport'
+import { Stock } from '../features/receipts/Stock'
 import { Orders } from '../features/imports/Orders'
 import { History } from '../features/history/History'
 import { Review } from '../features/review/Review'
@@ -233,6 +234,7 @@ function Workspace({ actor, logout }: { actor: Account; logout: () => Promise<vo
           <Route path="/" element={<Navigate to="/inbox" replace />} />
           <Route path="/inbox" element={<Inbox />} />
           <Route path="/orders" element={<Orders />} />
+          <Route path="/orders/:id/receipts" element={<Stock />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/invoices/:id" element={<Review />} />
           <Route path="/invoices/:id/history" element={<History />} />
@@ -261,7 +263,8 @@ function Workspace({ actor, logout }: { actor: Account; logout: () => Promise<vo
             void cache.invalidateQueries({ queryKey: ['orders'] })
             void cache.invalidateQueries({ queryKey: ['invoice'] })
             setToast('Заказ № ' + order.number + ' сохранён. Версия ' + order.version_no)
-            if (location.pathname === '/orders') navigate('/orders', { replace: true })
+            if (order.mode === 'three_way') navigate('/orders/' + order.order_id + '/receipts')
+            else if (location.pathname === '/orders') navigate('/orders', { replace: true })
           }}
         />
       )}

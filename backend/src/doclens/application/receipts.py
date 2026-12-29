@@ -70,9 +70,16 @@ def _received(u: UnitOfWork, day: str, zone: str) -> datetime:
         "SELECT EXISTS(SELECT 1 FROM pg_timezone_names WHERE name=:zone)", zone=zone
     ):
         raise Problem(503, "TIMEZONE_INVALID", "Проверьте часовой пояс организации")
-    stamp: datetime = u.one(
-        "SELECT timezone(:zone,CAST(:day AS timestamp)) AS ts", day=day, zone=zone
-    )["ts"]
+    stamp: datetime | None = u.scalar(
+        """SELECT ts FROM (SELECT timezone(:zone,CAST(:day AS timestamp)) AS ts) q
+           WHERE ts >= TIMESTAMPTZ '0001-01-01 00:00:00+00'""",
+        day=day,
+        zone=zone,
+    )
+    if stamp is None:
+        raise Problem(
+            422, "INVALID_CELL", "Дата приёмки вне допустимого диапазона UTC", cell="D2"
+        )
     if stamp > ledger.now(u):
         raise Problem(422, "FUTURE_RECEIPT", "Приёмка ещё не состоялась", cell="D2")
     return stamp.astimezone(UTC)
@@ -280,7 +287,7 @@ def register_return(db: Database, command: Command, data: Data) -> Data:
         ledger.check_revision(command.revision, row["ledger_revision"])
         ledger.require_stock(ledger.order_data(u, row["current_version_id"]))
         ledger.lock_lines(u, target, row["current_version_id"])
-        at = data["returned_at"].astimezone(UTC)
+        at = ledger.utc(data["returned_at"])
         if at < item["received_at"] or at > ledger.now(u):
             raise Problem(
                 422,

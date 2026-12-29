@@ -74,6 +74,17 @@ def check_revision(expected: int | None, current: int) -> None:
         )
 
 
+def utc(value: datetime) -> datetime:
+    if value.tzinfo is None:
+        raise Problem(422, "INVALID_TIME", "Укажите часовой пояс")
+    try:
+        return value.astimezone(UTC)
+    except OverflowError as exc:
+        raise Problem(
+            422, "INVALID_TIME", "Время вне допустимого диапазона UTC"
+        ) from exc
+
+
 def now(u: UnitOfWork) -> datetime:
     at: datetime = u.one("SELECT clock_timestamp() AS t")["t"]
     return at.astimezone(UTC)
@@ -184,7 +195,7 @@ def lots(u: UnitOfWork, order_id: UUID, revision: int, at: datetime) -> list[Dat
 def balance(u: UnitOfWork, order_id: UUID, as_of: datetime | None = None) -> Data:
     locked_order(u, order_id, write=False)
     current = now(u)
-    at = as_of.astimezone(UTC) if as_of else current
+    at = utc(as_of) if as_of else current
     if at > current:
         raise Problem(422, "FUTURE_CUTOFF", "Выберите настоящее время или прошлый срез")
     event = u.find(

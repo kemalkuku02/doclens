@@ -9,9 +9,12 @@ export function OrderImport({ initial, onClose, onComplete }: Props) {
   const [preview, setPreview] = useState<Preview | undefined>(initial)
   const [error, setError] = useState<unknown>()
   const [busy, setBusy] = useState<'read' | 'commit' | null>(null)
+  const [mode, setMode] = useState<Types['Mode']>(initial?.previous?.mode ?? 'two_way')
   const [basis, setBasis] = useState<Types['CommitRequest']['payment_basis']>(
     initial?.previous?.payment_basis ?? 'unknown',
   )
+  const unsupported =
+    mode === 'three_way' && (basis !== 'on_receipt' || !!preview?.repeated_skus?.length)
   const [filename, setFilename] = useState(initial ? 'Учебный заказ' : '')
   const lock = useRef(false)
   const key = useRef('')
@@ -31,6 +34,7 @@ export function OrderImport({ initial, onClose, onComplete }: Props) {
       const result = keepRepeated ? await api.previewOrder(file, true) : await api.previewOrder(file)
       setFilename(file.name)
       setPreview(result)
+      setMode(result.previous?.mode ?? 'two_way')
       setBasis(result.previous?.payment_basis ?? 'unknown')
       key.current = crypto.randomUUID()
     } catch (e) {
@@ -42,7 +46,7 @@ export function OrderImport({ initial, onClose, onComplete }: Props) {
     }
   }
   async function commit() {
-    if (!preview || lock.current) return
+    if (!preview || unsupported || lock.current) return
     lock.current = true
     setBusy('commit')
     setError(null)
@@ -52,7 +56,7 @@ export function OrderImport({ initial, onClose, onComplete }: Props) {
         {
           preview_id: preview.preview_id,
           revision: preview.revision,
-          mode: 'two_way',
+          mode,
           payment_basis: basis,
         },
         key.current,
@@ -197,10 +201,22 @@ export function OrderImport({ initial, onClose, onComplete }: Props) {
               </table>
             </div>
             <div className="split">
-              <div>
-                <b>Сверка с заказом</b>
-                <p className="note muted">Без проверки приёмок</p>
-              </div>
+              <label className="control">
+                Режим сверки
+                <select
+                  disabled={!!busy || !!preview.previous}
+                  value={mode}
+                  onChange={(event) => {
+                    setMode(event.target.value as Types['Mode'])
+                    key.current = crypto.randomUUID()
+                  }}
+                >
+                  <option value="two_way">С заказом</option>
+                  <option disabled={!!preview.repeated_skus?.length} value="three_way">
+                    С заказом и приёмкой
+                  </option>
+                </select>
+              </label>
               <label className="control">
                 Условие оплаты
                 <select
@@ -217,6 +233,19 @@ export function OrderImport({ initial, onClose, onComplete }: Props) {
                 </select>
               </label>
             </div>
+            {mode === 'three_way' && basis !== 'on_receipt' ? (
+              <p className="alert warning" role="alert">
+                Для сверки со складом нужна оплата по факту приёмки. Проверьте условия заказа.
+              </p>
+            ) : (
+              <p className="note muted">
+                {mode === 'two_way'
+                  ? 'Проверяем весь заказ без учёта приёмок.'
+                  : 'После импорта добавьте приёмки. Частичные счета допустимы в пределах остатков.'}
+                {preview.previous &&
+                  ' Режим меняется отдельно в разделе «Приёмки и остатки» после сверки обязательств.'}
+              </p>
+            )}
           </>
         )}
         <ErrorBox error={error} />
@@ -248,7 +277,7 @@ export function OrderImport({ initial, onClose, onComplete }: Props) {
             >
               {initial ? 'Отмена' : 'Другой файл'}
             </button>
-            <button className="button primary" disabled={!!busy} onClick={commit}>
+            <button className="button primary" disabled={!!busy || unsupported} onClick={commit}>
               {busy ? <LoaderCircle className="spin" /> : <Check />}
               {busy ? 'Сохраняем…' : 'Подтвердить импорт'}
             </button>

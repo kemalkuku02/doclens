@@ -151,6 +151,27 @@ export class ApiClient {
       key,
     })
   }
+  balance = (id: string, as_of?: string, signal?: AbortSignal) =>
+    this.request<Types['Balance']>('/orders/' + id + '/balance' + query({ as_of }), { signal })
+  previewReceipt(file: File, order_id: string) {
+    const body = new FormData()
+    body.set('file', file)
+    return this.request<Types['ReceiptPreview']>('/imports/receipts/preview' + query({ order_id }), {
+      method: 'POST',
+      body,
+    })
+  }
+  commitReceipt = ({ preview_id, revision }: Types['ReceiptPreview'], key: string) =>
+    this.request<Types['Receipt']>('/imports/' + preview_id + '/commit', {
+      method: 'POST',
+      body: { kind: 'receipts' },
+      revision,
+      key,
+    })
+  registerReturn = (revision: number, body: Types['ReturnRequest'], key: string) =>
+    this.request<Types['Returned']>('/returns', { method: 'POST', body, revision, key })
+  changeMode = (id: string, revision: number, body: Types['ModeReview'], key: string) =>
+    this.request<Order>('/orders/' + id + '/mode', { method: 'POST', body, revision, key })
   createInvoices(files: File[], key?: string, ids?: string[]) {
     const body = new FormData()
     files.forEach((f, i) => {
