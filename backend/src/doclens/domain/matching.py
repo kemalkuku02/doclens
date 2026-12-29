@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from doclens.domain.findings import Code, Finding
 from doclens.domain.money import normalize_sku, normalize_unit
-from doclens.domain.types import Document, Line, Snapshot
+from doclens.domain.types import Document, Line, Mode, Snapshot
 from doclens.domain.validate import Validation
 
 
@@ -88,6 +88,20 @@ def _keys(doc: Document, scope: str, bad: frozenset[str]) -> dict[str, str]:
 
 def match_lines(snapshot: Snapshot, validation: Validation) -> Pairs:
     doc, order = snapshot.invoice, snapshot.order
+    if snapshot.mode == Mode.THREE_WAY and (
+        order is None or order.payment_basis != "on_receipt"
+    ):
+        return Pairs(
+            (),
+            (
+                Finding(
+                    Code.UNSUPPORTED_TERMS,
+                    "order.payment_basis",
+                    message="Сверка с приёмками требует оплаты по факту приёмки",
+                ),
+            ),
+            False,
+        )
     bad = validation.unusable
     if order is None:
         issues = []
@@ -185,7 +199,7 @@ def match_lines(snapshot: Snapshot, validation: Validation) -> Pairs:
             continue
         pairs.append(Pair(line, ordered))
     linked = doc.complete and bool(doc.lines) and len(assigned) == len(doc.lines)
-    if linked and snapshot.mode == "two_way" and order.complete:
+    if linked and snapshot.mode == Mode.TWO_WAY and order.complete:
         for j, ordered in enumerate(order.lines):
             if ordered.line_id not in assigned and ordered.line_id in ord_keys:
                 code = (

@@ -4,6 +4,12 @@ from dataclasses import asdict, dataclass
 from decimal import Decimal, localcontext
 from typing import Any
 
+from doclens.domain.allocations import (
+    AllocationPlan,
+    Assignment,
+    Balance,
+    plan_allocations,
+)
 from doclens.domain.findings import QUANTITY_BLOCKS, Code, Finding
 from doclens.domain.matching import Pair, match_lines
 from doclens.domain.money import checked, format_money, json_money, quantity
@@ -79,6 +85,8 @@ class CheckResult:
     skipped: tuple[Skipped, ...]
     uncertain: frozenset[str]
     decision_status: DecisionStatus = DecisionStatus.PENDING
+    stock: tuple[Balance, ...] = ()
+    allocation_plan: tuple[Assignment, ...] = ()
 
     @property
     def accept_allowed(self) -> bool:
@@ -86,10 +94,19 @@ class CheckResult:
             self.check_status in {CheckStatus.DIFFERENCES, CheckStatus.MATCHED}
             and not any(f.code in QUANTITY_BLOCKS for f in self.findings)
             and self.decision_status == DecisionStatus.PENDING
+            and (self.mode == Mode.TWO_WAY or bool(self.allocation_plan))
         )
 
     def to_dict(self) -> dict[str, Any]:
         return {
+            **(
+                {
+                    "stock": [asdict(row) for row in self.stock],
+                    "allocation_plan": [asdict(part) for part in self.allocation_plan],
+                }
+                if self.mode == Mode.THREE_WAY
+                else {}
+            ),
             "mode": self.mode.value,
             "policy": asdict(self.policy),
             "check_status": self.check_status.value,
@@ -167,8 +184,6 @@ def _run(snapshot: Snapshot, policy: Policy) -> CheckResult:
     skipped = list(validation.skipped)
     matches = match_lines(snapshot, validation)
     findings.extend(matches.findings)
-    if snapshot.mode != Mode.TWO_WAY:
-        findings.append(Finding(Code.UNSUPPORTED_TERMS, "order.mode"))
     if snapshot.duplicate_ids:
         findings.append(
             Finding(
@@ -193,6 +208,24 @@ def _run(snapshot: Snapshot, policy: Policy) -> CheckResult:
         for f in findings
     )
     stop = stop or bool({"invoice.vat_total", "order.vat_total"} & validation.unusable)
+    plan = AllocationPlan()
+    if snapshot.mode == Mode.THREE_WAY:
+        if stop or not snapshot.order:
+            skipped.append(Skipped("receipts", "Проверьте условия и данные заказа"))
+        else:
+            eligible = tuple(
+                p
+                for p in matches.items
+                if p.invoice.line_id not in blocked_lines
+                and p.order.line_id not in blocked_orders
+            )
+            plan = plan_allocations(snapshot, eligible)
+            findings.extend(plan.findings)
+            performed.append("receipts")
+            blocked_lines.update(
+                f.line_id for f in plan.findings if f.blocking and f.line_id
+            )
+    stock = {row.order_line_id: row for row in plan.balances}
     positions = {row.line_id: i for i, row in enumerate(snapshot.invoice.lines)}
     checked_pairs = []
     for pair in matches.items:
@@ -208,7 +241,7 @@ def _run(snapshot: Snapshot, policy: Policy) -> CheckResult:
             or order.price is None
         ):
             raise ValueError("Validation omitted a required field")
-        if inv.qty != order.qty:
+        if snapshot.mode == Mode.TWO_WAY and inv.qty != order.qty:
             findings.append(
                 Finding(
                     Code.ORDER_QTY_MISMATCH,
@@ -222,7 +255,13 @@ def _run(snapshot: Snapshot, policy: Policy) -> CheckResult:
         unit_delta = json_money(inv.price) - json_money(order.price)
         if unit_delta:
             findings.append(_price_finding(pair, base + "price", unit_delta))
-        coverage = min(inv.qty, order.qty)
+        if snapshot.mode == Mode.THREE_WAY:
+            b = stock[order.line_id]
+            if b.receipt_available is None:
+                raise ValueError("Неизвестен остаток приёмки")
+            coverage = min(inv.qty, b.order_available, b.receipt_available)
+        else:
+            coverage = min(inv.qty, order.qty)
         deltas = calculate_deltas(pair, coverage)
         checked_pairs.append(
             CheckedPair(inv.line_id, order.line_id, coverage, deltas, unit_delta)
@@ -257,4 +296,6 @@ def _run(snapshot: Snapshot, policy: Policy) -> CheckResult:
         tuple(performed),
         tuple(skipped),
         snapshot.uncertain,
+        stock=plan.balances,
+        allocation_plan=plan.assignments if amounts is not None else (),
     )

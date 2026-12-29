@@ -24,6 +24,7 @@ class Code(StrEnum):
     RECEIPT_QTY_SHORT = "RECEIPT_QTY_SHORT"
     ORDER_QTY_EXCEEDED = "ORDER_QTY_EXCEEDED"
     RETURN_CONFLICT = "RETURN_CONFLICT"
+    ALLOCATION_CONFLICT = "ALLOCATION_CONFLICT"
     STALE_ALLOCATION = "STALE_ALLOCATION"
 
     @property
@@ -62,6 +63,7 @@ MESSAGES = {
     Code.RECEIPT_QTY_SHORT: "Не хватает принятого количества",
     Code.ORDER_QTY_EXCEEDED: "Превышен остаток заказа",
     Code.RETURN_CONFLICT: "Возврат затрагивает использованную партию",
+    Code.ALLOCATION_CONFLICT: "Действующие распределения превышают подтверждённое количество",
     Code.STALE_ALLOCATION: "Остатки изменились. Обновите проверку",
 }
 

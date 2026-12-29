@@ -114,6 +114,20 @@ class Document:
 
 
 @dataclass(frozen=True, slots=True)
+class Lot:
+    receipt_id: str
+    receipt_line_id: str
+    order_line_id: str
+    received_at: str
+    received_qty: int
+    returned_qty: int
+    allocated_qty: int
+    available: int
+    allocation_ids: tuple[str, ...]
+    decision_ids: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class Snapshot:
     mode: Mode
     invoice: Document
@@ -125,9 +139,12 @@ class Snapshot:
     invoice_version: str | None = None
     order_version: str | None = None
     ledger_revision: int | None = None
+    lots: tuple[Lot, ...] = ()
 
     @classmethod
     def from_input(cls, mode: str, input: Mapping[str, Any]) -> Self:
+        from doclens.domain.inventory import lots_at
+
         evidence = input.get("evidence", {})
         invoice = Document.from_input(input["invoice"])
         order = (
@@ -146,4 +163,5 @@ class Snapshot:
             invoice_version=input.get("invoice_version"),
             order_version=input.get("order_version"),
             ledger_revision=input.get("ledger_revision"),
+            lots=lots_at(input) if mode == Mode.THREE_WAY else (),
         )
