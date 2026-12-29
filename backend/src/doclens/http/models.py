@@ -359,3 +359,119 @@ class AuditEvent(DTO):
 
 class History(DTO):
     items: list[AuditEvent]
+
+
+class ReceiptItem(DTO):
+    order_line_id: UUID
+    sku: str
+    name: str
+    unit: str
+    qty: int
+    source_row: int
+
+
+class PostedItem(ReceiptItem):
+    receipt_line_id: UUID
+
+
+class ReceiptHeader(DTO):
+    receipt_number: str
+    receipt_date: str
+    received_at: str
+    time_precision: Literal["day", "instant"]
+    source_timezone: str
+    order_id: UUID
+    order_version_id: UUID
+    order_number: str
+    supplier_id: str
+    supplier_name: str
+    revision: int
+    ledger_revision: int
+    row_count: int
+    as_of: str
+
+
+class ReceiptPreview(ReceiptHeader):
+    preview_id: UUID
+    expires_at: str
+    proposed_version: int
+    kind: Literal["receipts"]
+    lines: list[ReceiptItem]
+
+
+class Receipt(ReceiptHeader):
+    receipt_id: UUID
+    source_version_id: UUID
+    posted_at: str
+    lines: list[PostedItem]
+
+
+class Returned(DTO):
+    return_id: UUID
+    order_id: UUID
+    receipt_line_id: UUID
+    return_number: str
+    returned_at: str
+    qty: int
+    reason: str
+    posted_at: str
+    ledger_revision: int
+
+
+class Lot(DTO):
+    receipt_line_id: UUID
+    order_line_id: UUID
+    order_version_id: UUID
+    receipt_id: UUID
+    receipt_number: str
+    receipt_date: str
+    received_at: str
+    time_precision: Literal["day", "instant"]
+    source_timezone: str
+    source_version_id: UUID
+    source_row: int
+    source_hash: str
+    ledger_revision: int
+    posted_at: str
+    received_qty: int
+    returned_qty: int
+    allocated_qty: int
+    available: int
+    returns: list[Returned]
+
+
+class StockLine(DTO):
+    order_line_id: UUID
+    name: str
+    sku: str
+    unit: str
+    ordered_qty: int
+    allocated_qty: int
+    order_available: int
+    received_qty: int
+    returned_qty: int
+    receipt_available: int | None
+    lots: list[Lot]
+
+
+class Obligation(DTO):
+    decision_id: UUID
+    invoice_id: UUID
+    check_id: UUID
+    number: str | None
+
+
+class Balance(DTO):
+    order_id: UUID
+    order_version_id: UUID
+    order_number: str
+    supplier_name: str
+    supplier_id: str
+    revision: int
+    ledger_revision: int
+    as_of: str
+    historical: bool
+    mode: Mode
+    payment_basis: Literal["on_receipt", "prepaid", "unknown"]
+    active_obligations: list[Obligation]
+    lines: list[StockLine]

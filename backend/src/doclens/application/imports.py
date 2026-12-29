@@ -3,6 +3,7 @@
 from uuid import UUID, uuid4, uuid5
 
 from doclens.adapters.orders_xlsx import preview_order
+from doclens.application import ledger
 from doclens.application.commands import (
     Command,
     Data,
@@ -83,7 +84,7 @@ def stage_import(
     )
 
 
-def _preview(
+def find_preview(
     u: UnitOfWork, actor: Actor, preview_id: UUID, *, locked: bool = False
 ) -> Row:
     sql = """SELECT *, expires_at<=clock_timestamp() AS expired FROM import_previews
@@ -117,6 +118,7 @@ def _commit_order(
     u: UnitOfWork, command: Command, preview: Row, mode: Mode, payment_basis: str
 ) -> Data:
     data = preview["data"]
+    ledger.require_terms(mode, payment_basis)
     if mode == Mode.THREE_WAY and data.get("repeated_skus"):
         raise Problem(
             422,
@@ -137,7 +139,6 @@ def _commit_order(
         supplier=supplier,
         number=data["number"],
     )
-    order_id = row["id"]
     revision = row["revision"]
     if preview["base_revision"] != revision:
         raise conflict(revision)
@@ -156,6 +157,22 @@ def _commit_order(
     source = register_source(u, "orders", preview["blob_id"], preview["filename"])
     if revision and old["source_version_id"] == source:
         raise Problem(409, "ALREADY_IMPORTED", "Эта версия заказа уже зарегистрирована")
+    return save_version(u, command, row, source, data, mode, payment_basis)
+
+
+def save_version(
+    u: UnitOfWork,
+    command: Command,
+    row: Row,
+    source: UUID,
+    data: Data,
+    mode: Mode,
+    payment_basis: str,
+    *,
+    review_reason: str | None = None,
+) -> Data:
+    order_id = row["id"]
+    revision = row["revision"]
     version = uuid4()
     # Repeated keys are deliberately version-local. An Excel row number is never an identity.
     repeated = set(data.get("repeated_skus", ()))
@@ -168,6 +185,9 @@ def _commit_order(
         }
         for line in data["lines"]
     ]
+    if revision:
+        ledger.lock_lines(u, order_id, row["current_version_id"])
+        ledger.validate_line_change(u, order_id, lines)
     result = {
         **data,
         "order_id": str(order_id),
@@ -202,19 +222,33 @@ def _commit_order(
             **line,
         )
     u.execute(
-        """UPDATE orders SET revision=revision+1,ledger_revision=ledger_revision+1,current_version_id=:version
+        """UPDATE orders SET revision=revision+1,current_version_id=:version
                  WHERE workspace_id=:ws AND id=:o""",
         version=version,
         o=order_id,
     )
+    ledger.advance(u, order_id, "order", version)
+    if review_reason:
+        u.execute(
+            """INSERT INTO mode_reviews(workspace_id,order_id,previous_version_id,order_version_id,actor,reason)
+           VALUES(:ws,:o,:old,:new,:actor,:reason)""",
+            o=order_id,
+            old=row["current_version_id"],
+            new=version,
+            actor=command.actor.user_id,
+            reason=review_reason,
+        )
     command.audit(
         u,
-        "order.import",
+        "order.mode" if review_reason else "order.import",
         order_id,
         before=row["current_version_id"],
         after=version,
         version=revision + 1,
         repeated_skus=sorted(repeated),
+        reason=review_reason,
+        mode=mode.value,
+        payment_basis=payment_basis,
     )
     return result
 
@@ -223,13 +257,15 @@ def commit_order(
     db: Database, command: Command, preview_id: UUID, mode: Mode, payment_basis: str
 ) -> Data:
     with db.open_uow(command.actor.workspace_id) as u:
-        preview = _preview(u, command.actor, preview_id)
+        preview = find_preview(u, command.actor, preview_id)
     blob = BlobStore(db).get(command.actor.workspace_id, preview["blob_id"])
     if preview["committed_id"] is None:
         blob.verify()
 
     def commit(u: UnitOfWork) -> Data:
-        row = _preview(u, command.actor, preview_id, locked=True)
+        row = find_preview(u, command.actor, preview_id, locked=True)
+        if row["kind"] != "orders":
+            raise missing()
         if row["expired"] or row["committed_id"] is not None:
             raise Problem(
                 409, "PREVIEW_EXPIRED", "Повторите предпросмотр перед импортом"

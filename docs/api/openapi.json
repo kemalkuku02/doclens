@@ -105,6 +105,92 @@
         "title": "AuditEvent",
         "type": "object"
       },
+      "Balance": {
+        "additionalProperties": true,
+        "properties": {
+          "active_obligations": {
+            "items": {
+              "$ref": "#/components/schemas/Obligation"
+            },
+            "title": "Active Obligations",
+            "type": "array"
+          },
+          "as_of": {
+            "title": "As Of",
+            "type": "string"
+          },
+          "historical": {
+            "title": "Historical",
+            "type": "boolean"
+          },
+          "ledger_revision": {
+            "title": "Ledger Revision",
+            "type": "integer"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/StockLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/Mode"
+          },
+          "order_id": {
+            "format": "uuid",
+            "title": "Order Id",
+            "type": "string"
+          },
+          "order_number": {
+            "title": "Order Number",
+            "type": "string"
+          },
+          "order_version_id": {
+            "format": "uuid",
+            "title": "Order Version Id",
+            "type": "string"
+          },
+          "payment_basis": {
+            "enum": [
+              "on_receipt",
+              "prepaid",
+              "unknown"
+            ],
+            "title": "Payment Basis",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "supplier_id": {
+            "title": "Supplier Id",
+            "type": "string"
+          },
+          "supplier_name": {
+            "title": "Supplier Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id",
+          "order_version_id",
+          "order_number",
+          "supplier_name",
+          "supplier_id",
+          "revision",
+          "ledger_revision",
+          "as_of",
+          "historical",
+          "mode",
+          "payment_basis",
+          "active_obligations",
+          "lines"
+        ],
+        "title": "Balance",
+        "type": "object"
+      },
       "Batch": {
         "additionalProperties": true,
         "properties": {
@@ -2235,6 +2321,122 @@
         "title": "Login",
         "type": "object"
       },
+      "Lot": {
+        "additionalProperties": true,
+        "properties": {
+          "allocated_qty": {
+            "title": "Allocated Qty",
+            "type": "integer"
+          },
+          "available": {
+            "title": "Available",
+            "type": "integer"
+          },
+          "ledger_revision": {
+            "title": "Ledger Revision",
+            "type": "integer"
+          },
+          "order_line_id": {
+            "format": "uuid",
+            "title": "Order Line Id",
+            "type": "string"
+          },
+          "order_version_id": {
+            "format": "uuid",
+            "title": "Order Version Id",
+            "type": "string"
+          },
+          "posted_at": {
+            "title": "Posted At",
+            "type": "string"
+          },
+          "receipt_date": {
+            "title": "Receipt Date",
+            "type": "string"
+          },
+          "receipt_id": {
+            "format": "uuid",
+            "title": "Receipt Id",
+            "type": "string"
+          },
+          "receipt_line_id": {
+            "format": "uuid",
+            "title": "Receipt Line Id",
+            "type": "string"
+          },
+          "receipt_number": {
+            "title": "Receipt Number",
+            "type": "string"
+          },
+          "received_at": {
+            "title": "Received At",
+            "type": "string"
+          },
+          "received_qty": {
+            "title": "Received Qty",
+            "type": "integer"
+          },
+          "returned_qty": {
+            "title": "Returned Qty",
+            "type": "integer"
+          },
+          "returns": {
+            "items": {
+              "$ref": "#/components/schemas/Returned"
+            },
+            "title": "Returns",
+            "type": "array"
+          },
+          "source_hash": {
+            "title": "Source Hash",
+            "type": "string"
+          },
+          "source_row": {
+            "title": "Source Row",
+            "type": "integer"
+          },
+          "source_timezone": {
+            "title": "Source Timezone",
+            "type": "string"
+          },
+          "source_version_id": {
+            "format": "uuid",
+            "title": "Source Version Id",
+            "type": "string"
+          },
+          "time_precision": {
+            "enum": [
+              "day",
+              "instant"
+            ],
+            "title": "Time Precision",
+            "type": "string"
+          }
+        },
+        "required": [
+          "receipt_line_id",
+          "order_line_id",
+          "order_version_id",
+          "receipt_id",
+          "receipt_number",
+          "receipt_date",
+          "received_at",
+          "time_precision",
+          "source_timezone",
+          "source_version_id",
+          "source_row",
+          "source_hash",
+          "ledger_revision",
+          "posted_at",
+          "received_qty",
+          "returned_qty",
+          "allocated_qty",
+          "available",
+          "returns"
+        ],
+        "title": "Lot",
+        "type": "object"
+      },
       "Me": {
         "additionalProperties": true,
         "properties": {
@@ -2293,6 +2495,85 @@
         ],
         "title": "Mode",
         "type": "string"
+      },
+      "ModeReview": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_ledger_revision": {
+            "minimum": 1.0,
+            "title": "Expected Ledger Revision",
+            "type": "integer"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/Mode"
+          },
+          "opening_balance_checked": {
+            "title": "Opening Balance Checked",
+            "type": "boolean"
+          },
+          "payment_basis": {
+            "enum": [
+              "on_receipt",
+              "prepaid",
+              "unknown"
+            ],
+            "title": "Payment Basis",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "payment_basis",
+          "expected_ledger_revision",
+          "opening_balance_checked",
+          "reason"
+        ],
+        "title": "ModeReview",
+        "type": "object"
+      },
+      "Obligation": {
+        "additionalProperties": true,
+        "properties": {
+          "check_id": {
+            "format": "uuid",
+            "title": "Check Id",
+            "type": "string"
+          },
+          "decision_id": {
+            "format": "uuid",
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "invoice_id": {
+            "format": "uuid",
+            "title": "Invoice Id",
+            "type": "string"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number"
+          }
+        },
+        "required": [
+          "decision_id",
+          "invoice_id",
+          "check_id",
+          "number"
+        ],
+        "title": "Obligation",
+        "type": "object"
       },
       "Order": {
         "additionalProperties": true,
@@ -2690,6 +2971,52 @@
         "title": "Page",
         "type": "object"
       },
+      "PostedItem": {
+        "additionalProperties": true,
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "order_line_id": {
+            "format": "uuid",
+            "title": "Order Line Id",
+            "type": "string"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          },
+          "receipt_line_id": {
+            "format": "uuid",
+            "title": "Receipt Line Id",
+            "type": "string"
+          },
+          "sku": {
+            "title": "Sku",
+            "type": "string"
+          },
+          "source_row": {
+            "title": "Source Row",
+            "type": "integer"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_line_id",
+          "sku",
+          "name",
+          "unit",
+          "qty",
+          "source_row",
+          "receipt_line_id"
+        ],
+        "title": "PostedItem",
+        "type": "object"
+      },
       "Profile": {
         "additionalProperties": true,
         "properties": {
@@ -2718,6 +3045,284 @@
           "profile"
         ],
         "title": "Profile",
+        "type": "object"
+      },
+      "Receipt": {
+        "additionalProperties": true,
+        "properties": {
+          "as_of": {
+            "title": "As Of",
+            "type": "string"
+          },
+          "ledger_revision": {
+            "title": "Ledger Revision",
+            "type": "integer"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/PostedItem"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "order_id": {
+            "format": "uuid",
+            "title": "Order Id",
+            "type": "string"
+          },
+          "order_number": {
+            "title": "Order Number",
+            "type": "string"
+          },
+          "order_version_id": {
+            "format": "uuid",
+            "title": "Order Version Id",
+            "type": "string"
+          },
+          "posted_at": {
+            "title": "Posted At",
+            "type": "string"
+          },
+          "receipt_date": {
+            "title": "Receipt Date",
+            "type": "string"
+          },
+          "receipt_id": {
+            "format": "uuid",
+            "title": "Receipt Id",
+            "type": "string"
+          },
+          "receipt_number": {
+            "title": "Receipt Number",
+            "type": "string"
+          },
+          "received_at": {
+            "title": "Received At",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "row_count": {
+            "title": "Row Count",
+            "type": "integer"
+          },
+          "source_timezone": {
+            "title": "Source Timezone",
+            "type": "string"
+          },
+          "source_version_id": {
+            "format": "uuid",
+            "title": "Source Version Id",
+            "type": "string"
+          },
+          "supplier_id": {
+            "title": "Supplier Id",
+            "type": "string"
+          },
+          "supplier_name": {
+            "title": "Supplier Name",
+            "type": "string"
+          },
+          "time_precision": {
+            "enum": [
+              "day",
+              "instant"
+            ],
+            "title": "Time Precision",
+            "type": "string"
+          }
+        },
+        "required": [
+          "receipt_number",
+          "receipt_date",
+          "received_at",
+          "time_precision",
+          "source_timezone",
+          "order_id",
+          "order_version_id",
+          "order_number",
+          "supplier_id",
+          "supplier_name",
+          "revision",
+          "ledger_revision",
+          "row_count",
+          "as_of",
+          "receipt_id",
+          "source_version_id",
+          "posted_at",
+          "lines"
+        ],
+        "title": "Receipt",
+        "type": "object"
+      },
+      "ReceiptCommit": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "receipts",
+            "default": "receipts",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "title": "ReceiptCommit",
+        "type": "object"
+      },
+      "ReceiptItem": {
+        "additionalProperties": true,
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "order_line_id": {
+            "format": "uuid",
+            "title": "Order Line Id",
+            "type": "string"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          },
+          "sku": {
+            "title": "Sku",
+            "type": "string"
+          },
+          "source_row": {
+            "title": "Source Row",
+            "type": "integer"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_line_id",
+          "sku",
+          "name",
+          "unit",
+          "qty",
+          "source_row"
+        ],
+        "title": "ReceiptItem",
+        "type": "object"
+      },
+      "ReceiptPreview": {
+        "additionalProperties": true,
+        "properties": {
+          "as_of": {
+            "title": "As Of",
+            "type": "string"
+          },
+          "expires_at": {
+            "title": "Expires At",
+            "type": "string"
+          },
+          "kind": {
+            "const": "receipts",
+            "title": "Kind",
+            "type": "string"
+          },
+          "ledger_revision": {
+            "title": "Ledger Revision",
+            "type": "integer"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptItem"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "order_id": {
+            "format": "uuid",
+            "title": "Order Id",
+            "type": "string"
+          },
+          "order_number": {
+            "title": "Order Number",
+            "type": "string"
+          },
+          "order_version_id": {
+            "format": "uuid",
+            "title": "Order Version Id",
+            "type": "string"
+          },
+          "preview_id": {
+            "format": "uuid",
+            "title": "Preview Id",
+            "type": "string"
+          },
+          "proposed_version": {
+            "title": "Proposed Version",
+            "type": "integer"
+          },
+          "receipt_date": {
+            "title": "Receipt Date",
+            "type": "string"
+          },
+          "receipt_number": {
+            "title": "Receipt Number",
+            "type": "string"
+          },
+          "received_at": {
+            "title": "Received At",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "row_count": {
+            "title": "Row Count",
+            "type": "integer"
+          },
+          "source_timezone": {
+            "title": "Source Timezone",
+            "type": "string"
+          },
+          "supplier_id": {
+            "title": "Supplier Id",
+            "type": "string"
+          },
+          "supplier_name": {
+            "title": "Supplier Name",
+            "type": "string"
+          },
+          "time_precision": {
+            "enum": [
+              "day",
+              "instant"
+            ],
+            "title": "Time Precision",
+            "type": "string"
+          }
+        },
+        "required": [
+          "receipt_number",
+          "receipt_date",
+          "received_at",
+          "time_precision",
+          "source_timezone",
+          "order_id",
+          "order_version_id",
+          "order_number",
+          "supplier_id",
+          "supplier_name",
+          "revision",
+          "ledger_revision",
+          "row_count",
+          "as_of",
+          "preview_id",
+          "expires_at",
+          "proposed_version",
+          "kind",
+          "lines"
+        ],
+        "title": "ReceiptPreview",
         "type": "object"
       },
       "Recheck": {
@@ -2789,6 +3394,104 @@
         "required": [
           "error"
         ],
+        "type": "object"
+      },
+      "ReturnRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "qty": {
+            "maximum": 1000000000.0,
+            "minimum": 1.0,
+            "title": "Qty",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "title": "Reason",
+            "type": "string"
+          },
+          "receipt_line_id": {
+            "format": "uuid",
+            "title": "Receipt Line Id",
+            "type": "string"
+          },
+          "return_number": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Return Number",
+            "type": "string"
+          },
+          "returned_at": {
+            "format": "date-time",
+            "title": "Returned At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "receipt_line_id",
+          "return_number",
+          "returned_at",
+          "qty",
+          "reason"
+        ],
+        "title": "ReturnRequest",
+        "type": "object"
+      },
+      "Returned": {
+        "additionalProperties": true,
+        "properties": {
+          "ledger_revision": {
+            "title": "Ledger Revision",
+            "type": "integer"
+          },
+          "order_id": {
+            "format": "uuid",
+            "title": "Order Id",
+            "type": "string"
+          },
+          "posted_at": {
+            "title": "Posted At",
+            "type": "string"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "receipt_line_id": {
+            "format": "uuid",
+            "title": "Receipt Line Id",
+            "type": "string"
+          },
+          "return_id": {
+            "format": "uuid",
+            "title": "Return Id",
+            "type": "string"
+          },
+          "return_number": {
+            "title": "Return Number",
+            "type": "string"
+          },
+          "returned_at": {
+            "title": "Returned At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "return_id",
+          "order_id",
+          "receipt_line_id",
+          "return_number",
+          "returned_at",
+          "qty",
+          "reason",
+          "posted_at",
+          "ledger_revision"
+        ],
+        "title": "Returned",
         "type": "object"
       },
       "ReverseRequest": {
@@ -3095,6 +3798,81 @@
           "failed"
         ],
         "type": "string"
+      },
+      "StockLine": {
+        "additionalProperties": true,
+        "properties": {
+          "allocated_qty": {
+            "title": "Allocated Qty",
+            "type": "integer"
+          },
+          "lots": {
+            "items": {
+              "$ref": "#/components/schemas/Lot"
+            },
+            "title": "Lots",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "order_available": {
+            "title": "Order Available",
+            "type": "integer"
+          },
+          "order_line_id": {
+            "format": "uuid",
+            "title": "Order Line Id",
+            "type": "string"
+          },
+          "ordered_qty": {
+            "title": "Ordered Qty",
+            "type": "integer"
+          },
+          "receipt_available": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Available"
+          },
+          "received_qty": {
+            "title": "Received Qty",
+            "type": "integer"
+          },
+          "returned_qty": {
+            "title": "Returned Qty",
+            "type": "integer"
+          },
+          "sku": {
+            "title": "Sku",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_line_id",
+          "name",
+          "sku",
+          "unit",
+          "ordered_qty",
+          "allocated_qty",
+          "order_available",
+          "received_qty",
+          "returned_qty",
+          "receipt_available",
+          "lots"
+        ],
+        "title": "StockLine",
+        "type": "object"
       },
       "Supplier": {
         "additionalProperties": true,
@@ -4122,6 +4900,109 @@
         ]
       }
     },
+    "/api/v1/imports/receipts/template": {
+      "get": {
+        "operationId": "receipt_template_api_v1_imports_receipts_template_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "428": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          }
+        },
+        "security": [
+          {
+            "demoSession": []
+          },
+          {
+            "testSession": []
+          },
+          {
+            "localSession": []
+          }
+        ],
+        "summary": "Receipt Template",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
     "/api/v1/imports/{kind}/preview": {
       "post": {
         "operationId": "preview_api_v1_imports__kind__preview_post",
@@ -4131,7 +5012,10 @@
             "name": "kind",
             "required": true,
             "schema": {
-              "const": "orders",
+              "enum": [
+                "orders",
+                "receipts"
+              ],
               "title": "Kind",
               "type": "string"
             }
@@ -4144,6 +5028,23 @@
               "default": false,
               "title": "Keep Repeated",
               "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Order Id"
             }
           },
           {
@@ -4186,7 +5087,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ImportPreview"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ImportPreview"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ReceiptPreview"
+                    }
+                  ],
+                  "title": "Response Preview Api V1 Imports  Kind  Preview Post"
                 }
               }
             },
@@ -4331,7 +5240,15 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CommitRequest"
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CommitRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ReceiptCommit"
+                  }
+                ],
+                "title": "Payload"
               }
             }
           },
@@ -4342,7 +5259,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Order"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Order"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Receipt"
+                    }
+                  ],
+                  "title": "Response Commit Api V1 Imports  Preview Id  Commit Post"
                 }
               }
             },
@@ -7461,6 +8386,285 @@
         ]
       }
     },
+    "/api/v1/orders/{order_id}/balance": {
+      "get": {
+        "operationId": "read_balance_api_v1_orders__order_id__balance_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Order Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Balance"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "428": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          }
+        },
+        "security": [
+          {
+            "demoSession": []
+          },
+          {
+            "testSession": []
+          },
+          {
+            "localSession": []
+          }
+        ],
+        "summary": "Read Balance",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/api/v1/orders/{order_id}/mode": {
+      "post": {
+        "operationId": "change_order_mode_api_v1_orders__order_id__mode_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Order Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModeReview"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Order"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "428": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          }
+        },
+        "security": [
+          {
+            "demoSession": []
+          },
+          {
+            "testSession": []
+          },
+          {
+            "localSession": []
+          }
+        ],
+        "summary": "Change Order Mode",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
     "/api/v1/profile": {
       "get": {
         "operationId": "profile_api_v1_profile_get",
@@ -7549,6 +8753,259 @@
         "summary": "Profile",
         "tags": [
           "session"
+        ]
+      }
+    },
+    "/api/v1/receipts/{receipt_id}/original": {
+      "get": {
+        "operationId": "original_receipt_api_v1_receipts__receipt_id__original_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "receipt_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Receipt Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "428": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          }
+        },
+        "security": [
+          {
+            "demoSession": []
+          },
+          {
+            "testSession": []
+          },
+          {
+            "localSession": []
+          }
+        ],
+        "summary": "Original Receipt",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/api/v1/returns": {
+      "post": {
+        "operationId": "post_return_api_v1_returns_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Returned"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "428": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            },
+            "description": "Ошибка запроса"
+          }
+        },
+        "security": [
+          {
+            "demoSession": []
+          },
+          {
+            "testSession": []
+          },
+          {
+            "localSession": []
+          }
+        ],
+        "summary": "Post Return",
+        "tags": [
+          "orders"
         ]
       }
     },

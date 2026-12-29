@@ -63,6 +63,7 @@ services:
       dockerfile: backend/Dockerfile
     environment:
       POSTGRES_USER: doclens_api
+      DOCLENS_TIMEZONE: ${DOCLENS_TIMEZONE:-Europe/Moscow}
       POSTGRES_DB: ${DB_NAME:?}
       POSTGRES_PASSWORD: ${DOCLENS_API_PASSWORD:?}
       DOCLENS_PROFILE: ${DOCLENS_PROFILE:?}

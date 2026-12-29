@@ -15,11 +15,13 @@ class Settings(BaseModel):
     db_password: SecretStr | None = None
     data_dir: Path = Path("/data")
     teaching_replay: str = ""
+    organization_timezone: str = "Europe/Moscow"
 
     @classmethod
     def from_env(cls) -> Self:
         return cls.model_validate(
             {
+                "organization_timezone": os.getenv("DOCLENS_TIMEZONE", "Europe/Moscow"),
                 "profile": os.getenv("DOCLENS_PROFILE", "local"),
                 "db_user": os.getenv("POSTGRES_USER", "doclens"),
                 "db_name": os.getenv("POSTGRES_DB"),

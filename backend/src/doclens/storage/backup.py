@@ -229,13 +229,13 @@ def recover(db: Database, inventory: Data, stream: BinaryIO) -> None:
         or not db.settings.db_name
         or root.exists()
         or root.is_symlink()
-        or inventory["schema"] != db.head
+        or inventory["schema"] not in {"007_decisions", db.head}
     ):
         raise ValueError("New compatible test profile required")
     with db.engine.begin() as conn:
         ws = UUID(inventory["workspace_id"])
         u = UnitOfWork(conn, ws)
-        if inventory["version"] not in {"0.1.0", __version__}:
+        if inventory["version"] not in {"0.1.0", "1.0.0", __version__}:
             raise ValueError("Unsupported source build")
         if _inventory(u) != {**inventory, "version": __version__} or any(
             u.scalar(f"SELECT count(*) FROM {table}") for table in TRANSIENT
@@ -247,3 +247,6 @@ def recover(db: Database, inventory: Data, stream: BinaryIO) -> None:
             replay(view)
         _restore_files(root, inventory, stream)
         u.execute("UPDATE workspaces SET profile='test' WHERE id=:ws")
+    if inventory["schema"] != db.head:
+        # Only after the original schema, stored rows, files and checks are verified.
+        db.migrate()

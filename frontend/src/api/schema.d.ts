@@ -123,6 +123,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/imports/receipts/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Receipt Template */
+        get: operations["receipt_template_api_v1_imports_receipts_template_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/imports/{kind}/preview": {
         parameters: {
             query?: never;
@@ -481,6 +498,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/{order_id}/balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Balance */
+        get: operations["read_balance_api_v1_orders__order_id__balance_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/mode": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change Order Mode */
+        post: operations["change_order_mode_api_v1_orders__order_id__mode_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profile": {
         parameters: {
             query?: never;
@@ -492,6 +543,40 @@ export interface paths {
         get: operations["profile_api_v1_profile_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/receipts/{receipt_id}/original": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Original Receipt */
+        get: operations["original_receipt_api_v1_receipts__receipt_id__original_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Return */
+        post: operations["post_return_api_v1_returns_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -590,6 +675,45 @@ export interface components {
             login: string | null;
             /** Reason */
             reason: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** Balance */
+        Balance: {
+            /** Active Obligations */
+            active_obligations: components["schemas"]["Obligation"][];
+            /** As Of */
+            as_of: string;
+            /** Historical */
+            historical: boolean;
+            /** Ledger Revision */
+            ledger_revision: number;
+            /** Lines */
+            lines: components["schemas"]["StockLine"][];
+            mode: components["schemas"]["Mode"];
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            /** Order Number */
+            order_number: string;
+            /**
+             * Order Version Id
+             * Format: uuid
+             */
+            order_version_id: string;
+            /**
+             * Payment Basis
+             * @enum {string}
+             */
+            payment_basis: "on_receipt" | "prepaid" | "unknown";
+            /** Revision */
+            revision: number;
+            /** Supplier Id */
+            supplier_id: string;
+            /** Supplier Name */
+            supplier_name: string;
         } & {
             [key: string]: unknown;
         };
@@ -1242,6 +1366,67 @@ export interface components {
             /** Code */
             code?: string | null;
         };
+        /** Lot */
+        Lot: {
+            /** Allocated Qty */
+            allocated_qty: number;
+            /** Available */
+            available: number;
+            /** Ledger Revision */
+            ledger_revision: number;
+            /**
+             * Order Line Id
+             * Format: uuid
+             */
+            order_line_id: string;
+            /**
+             * Order Version Id
+             * Format: uuid
+             */
+            order_version_id: string;
+            /** Posted At */
+            posted_at: string;
+            /** Receipt Date */
+            receipt_date: string;
+            /**
+             * Receipt Id
+             * Format: uuid
+             */
+            receipt_id: string;
+            /**
+             * Receipt Line Id
+             * Format: uuid
+             */
+            receipt_line_id: string;
+            /** Receipt Number */
+            receipt_number: string;
+            /** Received At */
+            received_at: string;
+            /** Received Qty */
+            received_qty: number;
+            /** Returned Qty */
+            returned_qty: number;
+            /** Returns */
+            returns: components["schemas"]["Returned"][];
+            /** Source Hash */
+            source_hash: string;
+            /** Source Row */
+            source_row: number;
+            /** Source Timezone */
+            source_timezone: string;
+            /**
+             * Source Version Id
+             * Format: uuid
+             */
+            source_version_id: string;
+            /**
+             * Time Precision
+             * @enum {string}
+             */
+            time_precision: "day" | "instant";
+        } & {
+            [key: string]: unknown;
+        };
         /** Me */
         Me: {
             /** Csrf */
@@ -1270,6 +1455,43 @@ export interface components {
          * @enum {string}
          */
         Mode: "two_way" | "three_way";
+        /** ModeReview */
+        ModeReview: {
+            /** Expected Ledger Revision */
+            expected_ledger_revision: number;
+            mode: components["schemas"]["Mode"];
+            /** Opening Balance Checked */
+            opening_balance_checked: boolean;
+            /**
+             * Payment Basis
+             * @enum {string}
+             */
+            payment_basis: "on_receipt" | "prepaid" | "unknown";
+            /** Reason */
+            reason: string;
+        };
+        /** Obligation */
+        Obligation: {
+            /**
+             * Check Id
+             * Format: uuid
+             */
+            check_id: string;
+            /**
+             * Decision Id
+             * Format: uuid
+             */
+            decision_id: string;
+            /**
+             * Invoice Id
+             * Format: uuid
+             */
+            invoice_id: string;
+            /** Number */
+            number: string | null;
+        } & {
+            [key: string]: unknown;
+        };
         /** Order */
         Order: {
             /** Currency */
@@ -1392,6 +1614,31 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** PostedItem */
+        PostedItem: {
+            /** Name */
+            name: string;
+            /**
+             * Order Line Id
+             * Format: uuid
+             */
+            order_line_id: string;
+            /** Qty */
+            qty: number;
+            /**
+             * Receipt Line Id
+             * Format: uuid
+             */
+            receipt_line_id: string;
+            /** Sku */
+            sku: string;
+            /** Source Row */
+            source_row: number;
+            /** Unit */
+            unit: string;
+        } & {
+            [key: string]: unknown;
+        };
         /** Profile */
         Profile: {
             /** Has Session */
@@ -1401,6 +1648,149 @@ export interface components {
              * @enum {string}
              */
             profile: "demo" | "local" | "test";
+        } & {
+            [key: string]: unknown;
+        };
+        /** Receipt */
+        Receipt: {
+            /** As Of */
+            as_of: string;
+            /** Ledger Revision */
+            ledger_revision: number;
+            /** Lines */
+            lines: components["schemas"]["PostedItem"][];
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            /** Order Number */
+            order_number: string;
+            /**
+             * Order Version Id
+             * Format: uuid
+             */
+            order_version_id: string;
+            /** Posted At */
+            posted_at: string;
+            /** Receipt Date */
+            receipt_date: string;
+            /**
+             * Receipt Id
+             * Format: uuid
+             */
+            receipt_id: string;
+            /** Receipt Number */
+            receipt_number: string;
+            /** Received At */
+            received_at: string;
+            /** Revision */
+            revision: number;
+            /** Row Count */
+            row_count: number;
+            /** Source Timezone */
+            source_timezone: string;
+            /**
+             * Source Version Id
+             * Format: uuid
+             */
+            source_version_id: string;
+            /** Supplier Id */
+            supplier_id: string;
+            /** Supplier Name */
+            supplier_name: string;
+            /**
+             * Time Precision
+             * @enum {string}
+             */
+            time_precision: "day" | "instant";
+        } & {
+            [key: string]: unknown;
+        };
+        /** ReceiptCommit */
+        ReceiptCommit: {
+            /**
+             * Kind
+             * @default receipts
+             * @constant
+             */
+            kind: "receipts";
+        };
+        /** ReceiptItem */
+        ReceiptItem: {
+            /** Name */
+            name: string;
+            /**
+             * Order Line Id
+             * Format: uuid
+             */
+            order_line_id: string;
+            /** Qty */
+            qty: number;
+            /** Sku */
+            sku: string;
+            /** Source Row */
+            source_row: number;
+            /** Unit */
+            unit: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** ReceiptPreview */
+        ReceiptPreview: {
+            /** As Of */
+            as_of: string;
+            /** Expires At */
+            expires_at: string;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "receipts";
+            /** Ledger Revision */
+            ledger_revision: number;
+            /** Lines */
+            lines: components["schemas"]["ReceiptItem"][];
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            /** Order Number */
+            order_number: string;
+            /**
+             * Order Version Id
+             * Format: uuid
+             */
+            order_version_id: string;
+            /**
+             * Preview Id
+             * Format: uuid
+             */
+            preview_id: string;
+            /** Proposed Version */
+            proposed_version: number;
+            /** Receipt Date */
+            receipt_date: string;
+            /** Receipt Number */
+            receipt_number: string;
+            /** Received At */
+            received_at: string;
+            /** Revision */
+            revision: number;
+            /** Row Count */
+            row_count: number;
+            /** Source Timezone */
+            source_timezone: string;
+            /** Supplier Id */
+            supplier_id: string;
+            /** Supplier Name */
+            supplier_name: string;
+            /**
+             * Time Precision
+             * @enum {string}
+             */
+            time_precision: "day" | "instant";
         } & {
             [key: string]: unknown;
         };
@@ -1420,6 +1810,57 @@ export interface components {
         };
         RequestError: {
             error: components["schemas"]["ErrorInfo"];
+        };
+        /** ReturnRequest */
+        ReturnRequest: {
+            /** Qty */
+            qty: number;
+            /** Reason */
+            reason: string;
+            /**
+             * Receipt Line Id
+             * Format: uuid
+             */
+            receipt_line_id: string;
+            /** Return Number */
+            return_number: string;
+            /**
+             * Returned At
+             * Format: date-time
+             */
+            returned_at: string;
+        };
+        /** Returned */
+        Returned: {
+            /** Ledger Revision */
+            ledger_revision: number;
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            /** Posted At */
+            posted_at: string;
+            /** Qty */
+            qty: number;
+            /** Reason */
+            reason: string;
+            /**
+             * Receipt Line Id
+             * Format: uuid
+             */
+            receipt_line_id: string;
+            /**
+             * Return Id
+             * Format: uuid
+             */
+            return_id: string;
+            /** Return Number */
+            return_number: string;
+            /** Returned At */
+            returned_at: string;
+        } & {
+            [key: string]: unknown;
         };
         /** ReverseRequest */
         ReverseRequest: {
@@ -1515,6 +1956,36 @@ export interface components {
         };
         /** @enum {string} */
         State: "queued" | "processing" | "ready" | "cancelled" | "failed";
+        /** StockLine */
+        StockLine: {
+            /** Allocated Qty */
+            allocated_qty: number;
+            /** Lots */
+            lots: components["schemas"]["Lot"][];
+            /** Name */
+            name: string;
+            /** Order Available */
+            order_available: number;
+            /**
+             * Order Line Id
+             * Format: uuid
+             */
+            order_line_id: string;
+            /** Ordered Qty */
+            ordered_qty: number;
+            /** Receipt Available */
+            receipt_available: number | null;
+            /** Received Qty */
+            received_qty: number;
+            /** Returned Qty */
+            returned_qty: number;
+            /** Sku */
+            sku: string;
+            /** Unit */
+            unit: string;
+        } & {
+            [key: string]: unknown;
+        };
         /** Supplier */
         Supplier: {
             /** External Id */
@@ -2188,10 +2659,94 @@ export interface operations {
             };
         };
     };
+    receipt_template_api_v1_imports_receipts_template_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            /** @description Ошибка запроса */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+        };
+    };
     preview_api_v1_imports__kind__preview_post: {
         parameters: {
             query?: {
                 keep_repeated?: boolean;
+                order_id?: string | null;
             };
             header: {
                 Origin: string;
@@ -2199,7 +2754,7 @@ export interface operations {
                 "X-CSRF-Token": string;
             };
             path: {
-                kind: "orders";
+                kind: "orders" | "receipts";
             };
             cookie?: never;
         };
@@ -2215,7 +2770,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ImportPreview"];
+                    "application/json": components["schemas"]["ImportPreview"] | components["schemas"]["ReceiptPreview"];
                 };
             };
             /** @description Ошибка запроса */
@@ -2299,7 +2854,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CommitRequest"];
+                "application/json": components["schemas"]["CommitRequest"] | components["schemas"]["ReceiptCommit"];
             };
         };
         responses: {
@@ -2309,7 +2864,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Order"];
+                    "application/json": components["schemas"]["Order"] | components["schemas"]["Receipt"];
                 };
             };
             /** @description Ошибка запроса */
@@ -4208,6 +4763,186 @@ export interface operations {
             };
         };
     };
+    read_balance_api_v1_orders__order_id__balance_get: {
+        parameters: {
+            query?: {
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Balance"];
+                };
+            };
+            /** @description Ошибка запроса */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+        };
+    };
+    change_order_mode_api_v1_orders__order_id__mode_post: {
+        parameters: {
+            query?: never;
+            header: {
+                Origin: string;
+                "Idempotency-Key": string;
+                "X-CSRF-Token": string;
+            };
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModeReview"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+            /** @description Ошибка запроса */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+        };
+    };
     profile_api_v1_profile_get: {
         parameters: {
             query?: never;
@@ -4224,6 +4959,181 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Profile"];
+                };
+            };
+            /** @description Ошибка запроса */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+        };
+    };
+    original_receipt_api_v1_receipts__receipt_id__original_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                receipt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ошибка запроса */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+            /** @description Ошибка запроса */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestError"];
+                };
+            };
+        };
+    };
+    post_return_api_v1_returns_post: {
+        parameters: {
+            query?: never;
+            header: {
+                Origin: string;
+                "Idempotency-Key": string;
+                "X-CSRF-Token": string;
+                "If-Match": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Returned"];
                 };
             };
             /** @description Ошибка запроса */

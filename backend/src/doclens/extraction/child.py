@@ -54,6 +54,10 @@ def perform(action: str, source: Path, options: dict[str, Any]) -> dict[str, Any
         return extract_document(
             source, ExtractionConfig(**options, preview_dir=Path.cwd(), progress=report)
         ).to_dict()
+    if action == "receipt":
+        from doclens.adapters.receipts_xlsx import read_receipt
+
+        return read_receipt(source)
     if action == "order":
         from doclens.adapters.orders_xlsx import read_order
 

@@ -62,3 +62,29 @@ def order_data():
     # A clean checkout contains no original files. Use independently authored synthetic data in CI.
     path = SAMPLES / "order-42.xlsx"
     return path.read_bytes() if path.exists() else book()
+
+
+RECEIPT_HEADER = [
+    "supplier_id",
+    "order_number",
+    "receipt_number",
+    "receipt_date",
+    "sku",
+    "qty",
+    "unit",
+]
+
+
+def receipt_book(number="GR-8", qty=8, *, edits=None, extra=()):
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Receipt"
+    ws.append(RECEIPT_HEADER)
+    ws.append(["S1", "42", number, "2026-03-11", "D-10", qty, "шт"])
+    for row in extra:
+        ws.append(row)
+    for cell, value in (edits or {}).items():
+        ws[cell] = value
+    data = BytesIO()
+    wb.save(data)
+    return data.getvalue()
