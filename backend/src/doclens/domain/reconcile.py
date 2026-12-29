@@ -222,9 +222,7 @@ def _run(snapshot: Snapshot, policy: Policy) -> CheckResult:
             plan = plan_allocations(snapshot, eligible)
             findings.extend(plan.findings)
             performed.append("receipts")
-            blocked_lines.update(
-                f.line_id for f in plan.findings if f.blocking and f.line_id
-            )
+    stock_blocks = {f.line_id for f in plan.findings if f.blocking}
     stock = {row.order_line_id: row for row in plan.balances}
     positions = {row.line_id: i for i, row in enumerate(snapshot.invoice.lines)}
     checked_pairs = []
@@ -256,6 +254,11 @@ def _run(snapshot: Snapshot, policy: Policy) -> CheckResult:
         if unit_delta:
             findings.append(_price_finding(pair, base + "price", unit_delta))
         if snapshot.mode == Mode.THREE_WAY:
+            if inv.line_id in stock_blocks:
+                skipped.append(
+                    Skipped(base + "coverage", "Нет подтверждённого остатка")
+                )
+                continue
             b = stock[order.line_id]
             if b.receipt_available is None:
                 raise ValueError("Неизвестен остаток приёмки")

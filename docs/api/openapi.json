@@ -25,6 +25,38 @@
         "title": "Amounts",
         "type": "object"
       },
+      "Assignment": {
+        "additionalProperties": true,
+        "properties": {
+          "invoice_line_id": {
+            "format": "uuid",
+            "title": "Invoice Line Id",
+            "type": "string"
+          },
+          "order_line_id": {
+            "format": "uuid",
+            "title": "Order Line Id",
+            "type": "string"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          },
+          "receipt_line_id": {
+            "format": "uuid",
+            "title": "Receipt Line Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoice_line_id",
+          "order_line_id",
+          "receipt_line_id",
+          "qty"
+        ],
+        "title": "Assignment",
+        "type": "object"
+      },
       "AuditEvent": {
         "additionalProperties": true,
         "properties": {
@@ -288,6 +320,20 @@
             "title": "Accept Allowed",
             "type": "boolean"
           },
+          "allocation_plan": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Assignment"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allocation Plan"
+          },
           "amounts": {
             "anyOf": [
               {
@@ -323,6 +369,17 @@
             ],
             "title": "Freshness",
             "type": "string"
+          },
+          "historical": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Historical"
           },
           "id": {
             "format": "uuid",
@@ -386,6 +443,31 @@
             },
             "title": "Skipped",
             "type": "array"
+          },
+          "stock": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CheckedBalance"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stock"
+          },
+          "stock_changed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stock Changed"
           }
         },
         "required": [
@@ -419,6 +501,136 @@
         ],
         "title": "CheckStatus",
         "type": "string"
+      },
+      "CheckedBalance": {
+        "additionalProperties": true,
+        "properties": {
+          "allocated_qty": {
+            "title": "Allocated Qty",
+            "type": "integer"
+          },
+          "lots": {
+            "items": {
+              "$ref": "#/components/schemas/CheckedLot"
+            },
+            "title": "Lots",
+            "type": "array"
+          },
+          "order_available": {
+            "title": "Order Available",
+            "type": "integer"
+          },
+          "order_line_id": {
+            "format": "uuid",
+            "title": "Order Line Id",
+            "type": "string"
+          },
+          "ordered_qty": {
+            "title": "Ordered Qty",
+            "type": "integer"
+          },
+          "receipt_available": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Available"
+          },
+          "received_qty": {
+            "title": "Received Qty",
+            "type": "integer"
+          },
+          "returned_qty": {
+            "title": "Returned Qty",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "order_line_id",
+          "ordered_qty",
+          "received_qty",
+          "returned_qty",
+          "allocated_qty",
+          "order_available",
+          "receipt_available",
+          "lots"
+        ],
+        "title": "CheckedBalance",
+        "type": "object"
+      },
+      "CheckedLot": {
+        "additionalProperties": true,
+        "properties": {
+          "allocated_qty": {
+            "title": "Allocated Qty",
+            "type": "integer"
+          },
+          "allocation_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Allocation Ids",
+            "type": "array"
+          },
+          "available": {
+            "title": "Available",
+            "type": "integer"
+          },
+          "decision_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Decision Ids",
+            "type": "array"
+          },
+          "order_line_id": {
+            "format": "uuid",
+            "title": "Order Line Id",
+            "type": "string"
+          },
+          "receipt_id": {
+            "format": "uuid",
+            "title": "Receipt Id",
+            "type": "string"
+          },
+          "receipt_line_id": {
+            "format": "uuid",
+            "title": "Receipt Line Id",
+            "type": "string"
+          },
+          "received_at": {
+            "title": "Received At",
+            "type": "string"
+          },
+          "received_qty": {
+            "title": "Received Qty",
+            "type": "integer"
+          },
+          "returned_qty": {
+            "title": "Returned Qty",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "receipt_id",
+          "receipt_line_id",
+          "order_line_id",
+          "received_at",
+          "received_qty",
+          "returned_qty",
+          "allocated_qty",
+          "available",
+          "allocation_ids",
+          "decision_ids"
+        ],
+        "title": "CheckedLot",
+        "type": "object"
       },
       "CommitRequest": {
         "additionalProperties": false,
@@ -3710,6 +3922,18 @@
       "Selection": {
         "additionalProperties": false,
         "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
           "mode": {
             "anyOf": [
               {

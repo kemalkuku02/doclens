@@ -79,6 +79,14 @@ def plan_allocations(snapshot: Snapshot, pairs: tuple[Pair, ...]) -> AllocationP
     inv_ids = {p.invoice.line_id for p in pairs}
     if len(links) != len(pairs) or len(inv_ids) != len(pairs):
         raise ValueError("Строки нельзя использовать повторно")
+    invoice_lines = {row.line_id: row for row in snapshot.invoice.lines}
+    ordered = {row.line_id: row for row in order.lines}
+    if any(
+        invoice_lines.get(p.invoice.line_id) != p.invoice
+        or ordered.get(p.order.line_id) != p.order
+        for p in pairs
+    ):
+        raise ValueError("Пара не соответствует строкам снимка")
     positions = {row.line_id: i for i, row in enumerate(snapshot.invoice.lines)}
     findings = []
     assignments = []

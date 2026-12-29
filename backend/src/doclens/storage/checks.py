@@ -95,9 +95,9 @@ def store_snapshot(u: UnitOfWork, view: Data) -> None:
     order_id = check["input_versions"]["order"]
     u.execute(
         """INSERT INTO checks(id,workspace_id,invoice_id,run_id,order_version_id,policy_id,input_revision,
-        input_digest,mode,as_of,status,snapshot,monetary_breakdown)
+        input_digest,mode,as_of,status,snapshot,monetary_breakdown,historical)
         VALUES(:id,:ws,:invoice,:run,:order,:policy,:revision,:digest,:mode,:time,:status,
-         CAST(:data AS jsonb),CAST(:money AS jsonb))""",
+         CAST(:data AS jsonb),CAST(:money AS jsonb),:historical)""",
         id=check["id"],
         invoice=view["invoice_id"],
         run=view["run_id"],
@@ -110,6 +110,7 @@ def store_snapshot(u: UnitOfWork, view: Data) -> None:
         status=check["check_status"],
         data=pack(view),
         money=pack(check["amounts"]),
+        historical=check.get("historical", False),
     )
     pairs = {pair["line_id"]: pair for pair in check["pairs"]}
     lines = [
@@ -130,6 +131,8 @@ def store_snapshot(u: UnitOfWork, view: Data) -> None:
         check=check["id"],
         findings=pack(check["findings"]),
     )
+    if check.get("historical"):
+        return
     u.execute(
         """UPDATE invoices SET revision=:revision,current_check_id=:check,order_version_id=:order,supplier_id=:supplier,
          number=:number,invoice_date=:date,currency=:currency,vat_included=:vat,vat_total=:tax,total=:total

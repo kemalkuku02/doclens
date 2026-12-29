@@ -184,6 +184,7 @@ def replay(view: Data) -> None:
         "invoice": view["invoice"],
         "order": view["order"],
         "as_of": check["as_of"],
+        **view.get("inventory", {}),
         "invoice_version": versions["document"],
         "order_version": versions["order"],
         "manual_links": view.get("manual_links", {}),
@@ -200,7 +201,17 @@ def replay(view: Data) -> None:
         **{**check["policy"], "vat_method": VatMethod(check["policy"]["vat_method"])}
     )
     actual = reconcile(Snapshot.from_input(check["mode"], inputs), policy).to_dict()
-    for key in ("mode", "check_status", "amounts", "positive", "negative", "pairs"):
+    keys: tuple[str, ...] = (
+        "mode",
+        "check_status",
+        "amounts",
+        "positive",
+        "negative",
+        "pairs",
+    )
+    if check["mode"] == "three_way" and "inventory" in view:
+        keys = (*keys, "stock", "allocation_plan")
+    for key in keys:
         if pack(actual[key]) != pack(check[key]):
             raise ValueError("Snapshot calculation mismatch")
     if [f["id"] for f in actual["findings"]] != [f["id"] for f in check["findings"]]:
@@ -229,7 +240,7 @@ def recover(db: Database, inventory: Data, stream: BinaryIO) -> None:
         or not db.settings.db_name
         or root.exists()
         or root.is_symlink()
-        or inventory["schema"] not in {"007_decisions", db.head}
+        or inventory["schema"] not in {"007_decisions", "008_receipts", db.head}
     ):
         raise ValueError("New compatible test profile required")
     with db.engine.begin() as conn:

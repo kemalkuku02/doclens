@@ -46,6 +46,18 @@ def project_raster_policy(view: Data, *, explain: bool) -> None:
         ]
 
 
+def project_stock(view: Data, revision: int | None) -> None:
+    check = view["check"]
+    if (
+        check["mode"] != "three_way"
+        or check.get("historical")
+        or check["freshness"] != "current"
+    ):
+        return
+    if check["input_versions"].get("ledger_revision") != revision:
+        check.update(stock_changed=True, accept_allowed=False, freshness="stale")
+
+
 def get_invoice(
     u: UnitOfWork, invoice_id: UUID, *, command: Command | None = None
 ) -> Data:
@@ -60,7 +72,7 @@ def get_invoice(
         command.check(locked["revision"])
     row = u.find(
         """SELECT i.*,j.status AS processing_status,j.error_code,d.original_filename,c.snapshot,
-              o.current_version_id AS current_order, """
+              o.current_version_id AS current_order,o.ledger_revision, """
         + DECISION_LOG
         + """
         FROM invoices i JOIN jobs j ON j.workspace_id=i.workspace_id AND j.id=i.job_id
@@ -90,6 +102,7 @@ def get_invoice(
         elif row["order_version_id"] != row["current_order"]:
             view["check"]["freshness"] = "stale"
             view["check"]["accept_allowed"] = False
+        project_stock(view, row["ledger_revision"])
         project_raster_policy(view, explain=command is None)
         view["allowed_actions"] = actions(view)
         return view
@@ -115,7 +128,7 @@ def get_check(
     u: UnitOfWork, check_id: UUID, decision_version: int | None = None
 ) -> Data:
     row = u.find(
-        """SELECT c.snapshot,i.current_check_id,i.id,i.closed_as,c.order_version_id,o.current_version_id, """
+        """SELECT c.snapshot,i.current_check_id,i.id,i.closed_as,c.order_version_id,o.current_version_id,o.ledger_revision, """
         + DECISION_LOG
         + """
         FROM checks c JOIN invoices i ON i.workspace_id=c.workspace_id AND i.id=c.invoice_id
@@ -128,10 +141,14 @@ def get_check(
         raise missing()
     view = dict(row["snapshot"])
     project_decisions(view, row["decision_log"], decision_version)
+    if view["check"].get("historical"):
+        view["allowed_actions"] = ["export"]
+        return view
     if row["closed_as"] or row["current_check_id"] != check_id:
         view["check"].update(freshness="superseded", accept_allowed=False)
     elif row["order_version_id"] != row["current_version_id"]:
         view["check"].update(freshness="stale", accept_allowed=False)
+    project_stock(view, row["ledger_revision"])
     project_raster_policy(view, explain=True)
     view["allowed_actions"] = actions(view)
     return view

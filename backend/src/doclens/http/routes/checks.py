@@ -4,7 +4,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Query, Response
 from fastapi.responses import FileResponse
-from pydantic import AwareDatetime, BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict
 
 from doclens.application import queries
 from doclens.application.checks import link_order, recheck
@@ -19,13 +19,14 @@ class Selection(BaseModel):
     model_config = ConfigDict(extra="forbid")
     order_version_id: UUID | None
     supplier_id: UUID | None = None
+    as_of: models.Timestamp | None = None
     mode: Literal["two_way", "three_way"] | None = None
 
 
 class Recheck(BaseModel):
     model_config = ConfigDict(extra="forbid")
     mode: Literal["two_way", "three_way"] | None = None
-    as_of: AwareDatetime | None = None
+    as_of: models.Timestamp | None = None
 
 
 def tagged(response: Response, view: Data) -> Data:
@@ -89,7 +90,13 @@ def link(
     return tagged(
         response,
         link_order(
-            db, command, invoice_id, body.order_version_id, body.supplier_id, body.mode
+            db,
+            command,
+            invoice_id,
+            body.order_version_id,
+            body.supplier_id,
+            body.mode,
+            body.as_of,
         ),
     )
 

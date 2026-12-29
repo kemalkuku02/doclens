@@ -262,3 +262,61 @@ def test_fifo_conservation(first, second, returned, issued):
         assert plan[0].receipt_line_id == "r1l1" and plan[0].qty == min(
             first - ret - prior, 8
         )
+
+
+def test_missing_receipt_does_not_hide_a_proven_unit_price_change():
+    raw = data("R03")
+    raw["receipts"] = []
+    result = check(raw)
+    assert {"PRICE_MISMATCH", "RECEIPT_MISSING"} == {f.code for f in result.findings}
+    assert result.amounts is None and not result.allocation_plan
+
+
+def test_plan_rejects_reused_and_replaced_rows():
+    from doclens.domain.allocations import plan_allocations
+    from doclens.domain.matching import Pair
+    from doclens.domain.types import Mode
+
+    base = Snapshot.from_input("three_way", data("R01"))
+    pair = Pair(base.invoice.lines[0], base.order.lines[0])
+    assert not plan_allocations(replace(base, mode=Mode.TWO_WAY), (pair,)).assignments
+    assert not plan_allocations(replace(base, order=None), (pair,)).assignments
+    with pytest.raises(ValueError):
+        plan_allocations(base, (pair, pair))
+    with pytest.raises(ValueError):
+        plan_allocations(base, (replace(pair, invoice=replace(pair.invoice, qty=1)),))
+
+
+def test_stock_provenance_and_cutoff_consider_revision_and_effective_time():
+    raw = data("R08")
+    raw["ledger_revision"] = 2
+    raw["allocations"][0].update(ledger_revision=3, decision_id="d")
+    assert check(raw).stock[0].receipt_available == 10
+    raw["ledger_revision"] = 3
+    lot = check(raw).stock[0].lots[0]
+    assert lot.decision_ids == ("d",) and lot.allocation_ids == ("a1",)
+    raw["as_of"] = "2026-03-10T08:59:59.999999Z"
+    raw["allocations"][0].update(posted_at="2026-03-11T10:00:00Z")
+    assert check(raw).stock[0].receipt_available is None
+    raw["as_of"] = "2026-03-10T09:00:00Z"
+    assert check(raw).stock[0].receipt_available == 10
+
+
+def test_stock_orphans_and_incomplete_values():
+    for changes in [{"order_line_id": "other"}, {"receipt_line_id": ""}]:
+        raw = data("R01")
+        raw["receipts"][0]["lines"][0].update(changes)
+        with pytest.raises(ValueError):
+            check(raw)
+    raw = data("R01")
+    raw["reversals"] = [{"reversal_id": "r", "reversed_id": "absent"}]
+    with pytest.raises(ValueError):
+        check(raw)
+    raw = data("R01")
+    raw["order"]["lines"][0]["qty"] = None
+    result = check(raw)
+    assert not result.amounts and not result.allocation_plan
+    raw = data("R01")
+    raw["evidence"]["uncertain"] = ["invoice.fragments.0"]
+    result = check(raw)
+    assert result.check_status == "blocked" and not result.allocation_plan

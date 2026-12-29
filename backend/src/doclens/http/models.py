@@ -1,12 +1,21 @@
 """Versioned response schemas shared with the generated browser client."""
 
 from datetime import date, datetime
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import AwareDatetime, BaseModel, BeforeValidator, ConfigDict
 
 from doclens.domain.types import CheckStatus, DecisionStatus, Mode, Verification
+
+
+def explicit_time(value: object) -> str:
+    if not isinstance(value, str) or "T" not in value:
+        raise ValueError("Укажите время с часовым поясом")
+    return value
+
+
+Timestamp = Annotated[AwareDatetime, BeforeValidator(explicit_time)]
 
 
 class DTO(BaseModel):
@@ -181,7 +190,42 @@ class Skipped(DTO):
     reason: str
 
 
+class Assignment(DTO):
+    invoice_line_id: UUID
+    order_line_id: UUID
+    receipt_line_id: UUID
+    qty: int
+
+
+class CheckedLot(DTO):
+    receipt_id: UUID
+    receipt_line_id: UUID
+    order_line_id: UUID
+    received_at: str
+    received_qty: int
+    returned_qty: int
+    allocated_qty: int
+    available: int
+    allocation_ids: list[UUID]
+    decision_ids: list[UUID]
+
+
+class CheckedBalance(DTO):
+    order_line_id: UUID
+    ordered_qty: int
+    received_qty: int
+    returned_qty: int
+    allocated_qty: int
+    order_available: int
+    receipt_available: int | None
+    lots: list[CheckedLot]
+
+
 class Check(DTO):
+    historical: bool | None = None
+    stock_changed: bool | None = None
+    stock: list[CheckedBalance] | None = None
+    allocation_plan: list[Assignment] | None = None
     id: UUID
     check_status: CheckStatus
     decision_status: DecisionStatus

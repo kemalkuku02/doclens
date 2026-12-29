@@ -649,6 +649,28 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** Assignment */
+        Assignment: {
+            /**
+             * Invoice Line Id
+             * Format: uuid
+             */
+            invoice_line_id: string;
+            /**
+             * Order Line Id
+             * Format: uuid
+             */
+            order_line_id: string;
+            /** Qty */
+            qty: number;
+            /**
+             * Receipt Line Id
+             * Format: uuid
+             */
+            receipt_line_id: string;
+        } & {
+            [key: string]: unknown;
+        };
         /** AuditEvent */
         AuditEvent: {
             /** After Ref */
@@ -750,6 +772,8 @@ export interface components {
         Check: {
             /** Accept Allowed */
             accept_allowed: boolean;
+            /** Allocation Plan */
+            allocation_plan?: components["schemas"]["Assignment"][] | null;
             amounts: components["schemas"]["Amounts"] | null;
             /** As Of */
             as_of: string;
@@ -762,6 +786,8 @@ export interface components {
              * @enum {string}
              */
             freshness: "current" | "superseded" | "stale";
+            /** Historical */
+            historical?: boolean | null;
             /**
              * Id
              * Format: uuid
@@ -784,6 +810,10 @@ export interface components {
             positive: string | null;
             /** Skipped */
             skipped: components["schemas"]["Skipped"][];
+            /** Stock */
+            stock?: components["schemas"]["CheckedBalance"][] | null;
+            /** Stock Changed */
+            stock_changed?: boolean | null;
         } & {
             [key: string]: unknown;
         };
@@ -792,6 +822,64 @@ export interface components {
          * @enum {string}
          */
         CheckStatus: "not_run" | "blocked" | "differences" | "matched";
+        /** CheckedBalance */
+        CheckedBalance: {
+            /** Allocated Qty */
+            allocated_qty: number;
+            /** Lots */
+            lots: components["schemas"]["CheckedLot"][];
+            /** Order Available */
+            order_available: number;
+            /**
+             * Order Line Id
+             * Format: uuid
+             */
+            order_line_id: string;
+            /** Ordered Qty */
+            ordered_qty: number;
+            /** Receipt Available */
+            receipt_available: number | null;
+            /** Received Qty */
+            received_qty: number;
+            /** Returned Qty */
+            returned_qty: number;
+        } & {
+            [key: string]: unknown;
+        };
+        /** CheckedLot */
+        CheckedLot: {
+            /** Allocated Qty */
+            allocated_qty: number;
+            /** Allocation Ids */
+            allocation_ids: string[];
+            /** Available */
+            available: number;
+            /** Decision Ids */
+            decision_ids: string[];
+            /**
+             * Order Line Id
+             * Format: uuid
+             */
+            order_line_id: string;
+            /**
+             * Receipt Id
+             * Format: uuid
+             */
+            receipt_id: string;
+            /**
+             * Receipt Line Id
+             * Format: uuid
+             */
+            receipt_line_id: string;
+            /** Received At */
+            received_at: string;
+            /** Received Qty */
+            received_qty: number;
+            /** Returned Qty */
+            returned_qty: number;
+        } & {
+            [key: string]: unknown;
+        };
         /** CommitRequest */
         CommitRequest: {
             mode: components["schemas"]["Mode"];
@@ -1931,6 +2019,8 @@ export interface components {
         Scalar: string | boolean | number | null;
         /** Selection */
         Selection: {
+            /** As Of */
+            as_of?: string | null;
             /** Mode */
             mode?: ("two_way" | "three_way") | null;
             /** Order Version Id */

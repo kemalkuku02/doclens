@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID, uuid4
 
-from doclens.application import raster
+from doclens.application import ledger, raster
 from doclens.application.commands import Command, Data, change_invoice, digest
 from doclens.application.duplicates import refresh
 from doclens.application.errors import Problem, missing
@@ -37,7 +37,9 @@ def select_supplier(u: UnitOfWork, view: Data, supplier: UUID | None = None) -> 
     invoice["supplier_id"] = row["external_id"] if row else None
 
 
-def select_order(u: UnitOfWork, view: Data, version: UUID | None) -> None:
+def select_order(
+    u: UnitOfWork, view: Data, version: UUID | None, *, historical: bool = False
+) -> None:
     if version is None:
         view["order"] = None
         return
@@ -46,12 +48,12 @@ def select_order(u: UnitOfWork, view: Data, version: UUID | None) -> None:
         JOIN orders o ON o.workspace_id=v.workspace_id AND o.id=v.order_id
         JOIN document_versions d ON d.workspace_id=v.workspace_id AND d.id=v.source_version_id
         JOIN blobs b ON b.workspace_id=d.workspace_id AND b.id=d.blob_id WHERE v.workspace_id=:ws AND v.id=:version
-        FOR SHARE OF o""",
+        """,
         version=version,
     )
     if row is None:
         raise missing()
-    if row["current_version_id"] != version:
+    if not historical and row["current_version_id"] != version:
         raise Problem(409, "STALE_ORDER", "Заказ изменился. Выберите актуальную версию")
     view["order"] = {
         **row["data"],
@@ -85,12 +87,15 @@ def actions(view: Data) -> list[str]:
     if view.get("closed_as") or view["check"]["freshness"] == "superseded":
         return ["export"]
     check = view["check"]
+    if check.get("historical"):
+        return ["export"]
     if check["decision_status"] == "accepted":
         return ["reverse", "export"]
     if check["freshness"] == "stale":
-        return ["link_order", "export"] + (
-            ["reverse"] if check["decision_status"] == "disputed" else []
-        )
+        allowed = ["link_order", "export"]
+        if check.get("stock_changed"):
+            allowed.append("recheck")
+        return allowed + (["reverse"] if check["decision_status"] == "disputed" else [])
     allowed = ["link_order", "recheck", "export", "confirm_field", "correct_field"]
     if view.get("duplicates"):
         allowed.append("resolve_duplicate")
@@ -111,9 +116,23 @@ def actions(view: Data) -> list[str]:
 
 
 def calculate(u: UnitOfWork, view: Data, *, as_of: datetime | None = None) -> Data:
-    refresh(u, view)
-    policy = Policy()
+    # Take business-key locks ahead of the order lock, just as acceptance does.
+    if as_of is None:
+        refresh(u, view)
     order = view["order"] or {}
+    mode = order.get("mode", "two_way")
+    policy = Policy(version="1.1") if mode == "three_way" else Policy()
+    if as_of is not None and mode != "three_way":
+        raise Problem(
+            422, "INVALID_AS_OF", "Срез по времени доступен для складской сверки"
+        )
+    if order and mode == "two_way":
+        current = ledger.locked_order(u, UUID(order["order_id"]), write=False)
+        if str(current["current_version_id"]) != order["version_id"]:
+            raise Problem(
+                409, "STALE_ORDER", "Заказ изменился. Выберите актуальную версию"
+            )
+    view.pop("inventory", None)
     fields = view["fields"]
     previous = view.get("check")
     pending_raster = raster.mark_required(fields)
@@ -140,10 +159,27 @@ def calculate(u: UnitOfWork, view: Data, *, as_of: datetime | None = None) -> Da
     }
     if pending_raster or (previous and "raster_review" in previous["input_versions"]):
         versions["raster_review"] = raster.VERSION
-    source_hashes = {"invoice": view["source_hash"], "order": order.get("source_hash")}
-    mode = order.get("mode", "two_way")
-    at = (as_of or datetime.now(UTC)).astimezone(UTC).isoformat()
+    source_hashes: Data = {
+        "invoice": view["source_hash"],
+        "order": order.get("source_hash"),
+    }
+    at = datetime.now(UTC).isoformat()
+    if mode == "three_way":
+        target = UUID(order["order_id"])
+        event, cut = ledger.cutoff(u, target, as_of)
+        if str(event["order_version_id"]) != order["version_id"]:
+            raise Problem(
+                409, "STALE_ORDER", "На момент среза действовала другая версия заказа"
+            )
+        at = cut.isoformat()
+        order["ledger_revision"] = event["revision"]
+        facts = ledger.facts(u, target, event["revision"], cut)
+        view["inventory"] = facts
+        versions["ledger_revision"] = event["revision"]
+        versions["receipts"] = [r["source_version_id"] for r in facts["receipts"]]
+        source_hashes["receipts"] = [r["source_hash"] for r in facts["receipts"]]
     inputs: dict[str, Any] = {
+        **view.get("inventory", {}),
         "invoice": view["invoice"],
         "order": view["order"],
         "invoice_version": versions["document"],
@@ -161,7 +197,7 @@ def calculate(u: UnitOfWork, view: Data, *, as_of: datetime | None = None) -> Da
                 inputs,
                 versions,
                 source_hashes,
-                as_of,
+                at if as_of is not None else None,
                 asdict(policy),
                 view["duplicates"],
                 view["edition"],
@@ -171,7 +207,15 @@ def calculate(u: UnitOfWork, view: Data, *, as_of: datetime | None = None) -> Da
     fingerprint = fingerprint_for_inputs()
     if previous and previous["input_digest"] == fingerprint:
         return view
-    if previous and view["revision"] <= saved_revision:
+    if as_of is not None:
+        existing = u.scalar(
+            """SELECT snapshot FROM checks WHERE workspace_id=:ws AND invoice_id=:invoice AND historical AND input_digest=:digest""",
+            invoice=view["invoice_id"],
+            digest=fingerprint,
+        )
+        if existing:
+            return dict(existing)
+    elif previous and view["revision"] <= saved_revision:
         # External changes (policy, duplicates, stock) also invalidate old tabs.
         view["revision"] = saved_revision + 1
         versions["invoice_revision"] = view["revision"]
@@ -179,6 +223,8 @@ def calculate(u: UnitOfWork, view: Data, *, as_of: datetime | None = None) -> Da
     view.update(decisions=[], decision_version=0)
     result = reconcile(Snapshot.from_input(mode, {**inputs, "as_of": at}), policy)
     check = result.to_dict()
+    if mode == "three_way":
+        check.update(historical=as_of is not None, accept_allowed=False)
     check["verification"] = {f["path"]: f["verification"] for f in fields}
     describe_findings(check, fields)
     check.update(
@@ -205,12 +251,13 @@ def link_order(
     order_version_id: UUID | None,
     supplier_id: UUID | None = None,
     mode: str | None = None,
+    as_of: datetime | None = None,
 ) -> Data:
     def apply(u: UnitOfWork, view: Data) -> Data:
         old = view["check"]["id"]
         previous = (view["order"] or {}).get("version_id")
         before_supplier = view.get("supplier_id")
-        select_order(u, view, order_version_id)
+        select_order(u, view, order_version_id, historical=as_of is not None)
         if mode and mode != (view["order"] or {}).get("mode", "two_way"):
             raise Problem(
                 422, "MODE_MISMATCH", "Режим определяет выбранная версия заказа"
@@ -221,12 +268,13 @@ def link_order(
             previous != (view["order"] or {}).get("version_id")
             or before_supplier != view["supplier_id"]
         ):
-            view["revision"] += 1
+            if as_of is None:
+                view["revision"] += 1
             view["manual_links"] = {}
-        result = calculate(u, view)
+        result = calculate(u, view, as_of=as_of)
         command.audit(
             u,
-            "link_order",
+            "link_order" if as_of is None else "historical_check",
             invoice_id,
             before=old,
             after=result["check"]["id"],
@@ -240,7 +288,12 @@ def link_order(
         command,
         invoice_id,
         "link_order",
-        {"order": order_version_id, "supplier": supplier_id, "mode": mode},
+        {
+            "order": order_version_id,
+            "supplier": supplier_id,
+            "mode": mode,
+            **({"as_of": as_of} if as_of is not None else {}),
+        },
         apply,
     )
 
@@ -255,17 +308,21 @@ def recheck(
     def apply(u: UnitOfWork, view: Data) -> Data:
         if mode and mode != view["check"]["mode"]:
             raise Problem(422, "MODE_MISMATCH", "Режим определяет заказ")
-        if as_of is not None:
-            raise Problem(
-                422, "INVALID_AS_OF", "Срез по времени доступен для складской сверки"
-            )
-        if view["check"]["freshness"] != "current":
+        if view["check"]["freshness"] != "current" and not view["check"].get(
+            "stock_changed"
+        ):
             raise Problem(
                 409, "STALE_ORDER", "Заказ изменился. Выберите актуальную версию"
             )
         old = view["check"]["id"]
-        result = calculate(u, view)
-        command.audit(u, "recheck", invoice_id, before=old, after=result["check"]["id"])
+        result = calculate(u, view, as_of=as_of)
+        command.audit(
+            u,
+            "recheck" if as_of is None else "historical_check",
+            invoice_id,
+            before=old,
+            after=result["check"]["id"],
+        )
         return result
 
     return change_invoice(

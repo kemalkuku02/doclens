@@ -1,11 +1,14 @@
 """All writers acquire the order row before changing document or stock revisions."""
 
+from dataclasses import asdict
 from datetime import UTC, datetime
 from uuid import UUID
 
 from doclens.application.commands import Data
 from doclens.application.errors import Problem, missing
-from doclens.domain.types import Mode
+from doclens.domain.allocations import balances
+from doclens.domain.inventory import lots_at
+from doclens.domain.types import Document, Mode
 from doclens.storage.db import Row, UnitOfWork
 
 
@@ -139,7 +142,7 @@ def validate_line_change(u: UnitOfWork, order_id: UUID, lines: list[Data]) -> No
         )
 
 
-def lots(u: UnitOfWork, order_id: UUID, revision: int, at: datetime) -> list[Data]:
+def facts(u: UnitOfWork, order_id: UUID, revision: int, at: datetime) -> Data:
     """Only recorded and effective events, ordered independently of the import sequence."""
     items = [
         dict(r)
@@ -160,7 +163,7 @@ def lots(u: UnitOfWork, order_id: UUID, revision: int, at: datetime) -> list[Dat
             at=at,
         )
     ]
-    returns: dict[str, list[Data]] = {}
+    returns: list[Data] = []
     for entry in u.rows(
         """SELECT r.id::text AS return_id,r.receipt_line_id::text,r.return_number,
               r.qty,r.returned_at,r.reason,r.ledger_revision,r.order_id::text,s.posted_at FROM returns r
@@ -171,28 +174,39 @@ def lots(u: UnitOfWork, order_id: UUID, revision: int, at: datetime) -> list[Dat
         revision=revision,
         at=at,
     ):
-        returns.setdefault(entry["receipt_line_id"], []).append(
+        returns.append(
             {
                 **entry,
                 "returned_at": entry["returned_at"].isoformat(),
                 "posted_at": entry["posted_at"].isoformat(),
             }
         )
+    headers: dict[str, Data] = {}
     for item in items:
-        changes = returns.get(item["receipt_line_id"], [])
-        returned = sum(e["qty"] for e in changes)
+        part = {
+            "receipt_line_id": item.pop("receipt_line_id"),
+            "order_line_id": item.pop("order_line_id"),
+            "qty": item.pop("received_qty"),
+            "source_row": item.pop("source_row"),
+        }
         item.update(
-            returns=changes,
-            returned_qty=returned,
-            allocated_qty=0,
-            available=item["received_qty"] - returned,
             received_at=item["received_at"].isoformat(),
             posted_at=item["posted_at"].isoformat(),
         )
-    return items
+        header = headers.setdefault(item["receipt_id"], {**item, "lines": []})
+        header["lines"].append(part)
+    return {
+        "ledger_revision": revision,
+        "receipts": list(headers.values()),
+        "returns": returns,
+        "allocations": [],
+        "reversals": [],
+    }
 
 
-def balance(u: UnitOfWork, order_id: UUID, as_of: datetime | None = None) -> Data:
+def cutoff(
+    u: UnitOfWork, order_id: UUID, as_of: datetime | None = None
+) -> tuple[Row, datetime]:
     locked_order(u, order_id, write=False)
     current = now(u)
     at = utc(as_of) if as_of else current
@@ -210,28 +224,39 @@ def balance(u: UnitOfWork, order_id: UUID, as_of: datetime | None = None) -> Dat
             "ORDER_NOT_REGISTERED",
             "На этот момент заказ ещё не был зарегистрирован",
         )
+    return event, at
+
+
+def balance(u: UnitOfWork, order_id: UUID, as_of: datetime | None = None) -> Data:
+    event, at = cutoff(u, order_id, as_of)
     order = order_data(u, event["order_version_id"])
-    grouped: dict[str, list[Data]] = {}
-    for part in lots(u, order_id, event["revision"], at):
-        grouped.setdefault(part["order_line_id"], []).append(part)
+    inventory = facts(u, order_id, event["revision"], at)
+    changes: dict[str, list[Data]] = {}
+    for entry in inventory["returns"]:
+        changes.setdefault(entry["receipt_line_id"], []).append(entry)
+    meta = {}
+    for receipt in inventory["receipts"]:
+        header = {k: v for k, v in receipt.items() if k != "lines"}
+        for row in receipt["lines"]:
+            key = row["receipt_line_id"]
+            meta[key] = {
+                **header,
+                "source_row": row["source_row"],
+                "returns": changes.get(key, []),
+            }
+    by_id = {f["line_id"]: f for f in order["lines"]}
     lines = []
-    for line in order["lines"]:
-        parts = grouped.get(line["line_id"], [])
+    for b in balances(Document.from_input(order), lots_at(inventory)):
+        line = by_id[b.order_line_id]
         lines.append(
             {
-                "order_line_id": line["line_id"],
+                **asdict(b),
                 "name": line["name"],
                 "sku": line["sku"],
                 "unit": line["unit"],
-                "ordered_qty": line["qty"],
-                "allocated_qty": 0,
-                "order_available": line["qty"],
-                "received_qty": sum(p["received_qty"] for p in parts),
-                "returned_qty": sum(p["returned_qty"] for p in parts),
-                "receipt_available": sum(p["available"] for p in parts)
-                if parts
-                else None,
-                "lots": parts,
+                "lots": [
+                    {**asdict(lot), **meta[lot.receipt_line_id]} for lot in b.lots
+                ],
             }
         )
     return {
