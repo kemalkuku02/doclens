@@ -36,7 +36,7 @@ def sheet(name, title, labels, row):
     wb.save(OUT / name)
 
 
-def invoice(path, number, price, total, tax):
+def invoice(path, number, price, total, tax, *, qty=10):
     page = Canvas(str(path), pagesize=(595, 842), invariant=True)
     navy = "#152C43"
     green = "#0B6A58"
@@ -72,7 +72,7 @@ def invoice(path, number, price, total, tax):
     for x, head, value, right in [
         (43, "Артикул", "D-10", False),
         (114, "Наименование", "SSD 1 ТБ", False),
-        (292, "Кол-во", "10", True),
+        (292, "Кол-во", str(qty), True),
         (340, "Ед.", "шт.", True),
         (449, "Цена", price, True),
         (550, "Сумма", total, True),
@@ -92,8 +92,7 @@ def invoice(path, number, price, total, tax):
     page.save()
 
 
-def build():
-    OUT.mkdir(exist_ok=True, parents=True)
+def register_font():
     font = os.getenv(
         "PROBE_FONT",
         "C:/Windows/Fonts/arial.ttf"
@@ -101,6 +100,11 @@ def build():
         else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
     )
     pdfmetrics.registerFont(TTFont("Demo", font))
+
+
+def build():
+    OUT.mkdir(exist_ok=True, parents=True)
+    register_font()
     sheet(
         "order-42.xlsx",
         "Order",

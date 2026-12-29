@@ -261,7 +261,31 @@ class DuplicateCandidate(DTO):
     reasons: list[Literal["inn", "supplier", "order"]]
 
 
+class AppliedAssignment(Assignment):
+    allocation_id: UUID
+    receipt_number: str
+    receipt_id: UUID
+
+
+class Compensation(Assignment):
+    reversal_id: UUID
+    reversed_id: UUID
+    receipt_number: str
+    receipt_id: UUID
+
+
+class StockWarning(DTO):
+    code: Literal["RETURN_CONFLICT", "ALLOCATION_CONFLICT"]
+    order_line_id: UUID
+    receipt_line_id: UUID | None
+    available: int
+
+
 class Decision(DTO):
+    ledger_revision: int | None = None
+    posted_at: str | None = None
+    allocations: list[AppliedAssignment] | None = None
+    reversals: list[Compensation] | None = None
     id: UUID
     check_id: UUID
     version: int
@@ -294,6 +318,8 @@ class ReviewQueue(DTO):
 
 
 class InvoiceView(DTO):
+    current_ledger_revision: int | None = None
+    stock_warnings: list[StockWarning] | None = None
     review_queue: ReviewQueue | None = None
     decisions: list[Decision] | None = None
     decision_version: int | None = None
@@ -451,6 +477,7 @@ class Receipt(ReceiptHeader):
 
 
 class Returned(DTO):
+    affected_decision_ids: list[UUID] | None = None
     return_id: UUID
     order_id: UUID
     receipt_line_id: UUID
@@ -463,6 +490,8 @@ class Returned(DTO):
 
 
 class Lot(DTO):
+    allocation_ids: list[UUID]
+    decision_ids: list[UUID]
     receipt_line_id: UUID
     order_line_id: UUID
     order_version_id: UUID

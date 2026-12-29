@@ -649,6 +649,40 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** AppliedAssignment */
+        AppliedAssignment: {
+            /**
+             * Allocation Id
+             * Format: uuid
+             */
+            allocation_id: string;
+            /**
+             * Invoice Line Id
+             * Format: uuid
+             */
+            invoice_line_id: string;
+            /**
+             * Order Line Id
+             * Format: uuid
+             */
+            order_line_id: string;
+            /** Qty */
+            qty: number;
+            /**
+             * Receipt Id
+             * Format: uuid
+             */
+            receipt_id: string;
+            /**
+             * Receipt Line Id
+             * Format: uuid
+             */
+            receipt_line_id: string;
+            /** Receipt Number */
+            receipt_number: string;
+        } & {
+            [key: string]: unknown;
+        };
         /** Assignment */
         Assignment: {
             /**
@@ -910,6 +944,45 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** Compensation */
+        Compensation: {
+            /**
+             * Invoice Line Id
+             * Format: uuid
+             */
+            invoice_line_id: string;
+            /**
+             * Order Line Id
+             * Format: uuid
+             */
+            order_line_id: string;
+            /** Qty */
+            qty: number;
+            /**
+             * Receipt Id
+             * Format: uuid
+             */
+            receipt_id: string;
+            /**
+             * Receipt Line Id
+             * Format: uuid
+             */
+            receipt_line_id: string;
+            /** Receipt Number */
+            receipt_number: string;
+            /**
+             * Reversal Id
+             * Format: uuid
+             */
+            reversal_id: string;
+            /**
+             * Reversed Id
+             * Format: uuid
+             */
+            reversed_id: string;
+        } & {
+            [key: string]: unknown;
+        };
         /** Confirmation */
         Confirmation: Record<string, never>;
         /** Correction */
@@ -927,6 +1000,8 @@ export interface components {
              * Format: uuid
              */
             actor: string;
+            /** Allocations */
+            allocations?: components["schemas"]["AppliedAssignment"][] | null;
             /**
              * Check Id
              * Format: uuid
@@ -947,8 +1022,12 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Ledger Revision */
+            ledger_revision?: number | null;
             /** Login */
             login: string;
+            /** Posted At */
+            posted_at?: string | null;
             /** Previous Decision Id */
             previous_decision_id: string | null;
             /** Reason */
@@ -957,6 +1036,8 @@ export interface components {
             reason_by_finding: {
                 [key: string]: string;
             };
+            /** Reversals */
+            reversals?: components["schemas"]["Compensation"][] | null;
             /** Revision */
             revision: number;
             /** Version */
@@ -976,6 +1057,8 @@ export interface components {
              * @enum {string}
              */
             decision: "accepted" | "disputed";
+            /** Expected Ledger Revision */
+            expected_ledger_revision?: number | null;
             /** Reason */
             reason?: string | null;
             /** Reason By Finding */
@@ -1317,6 +1400,8 @@ export interface components {
             check: components["schemas"]["Check"] | null;
             /** Closed As */
             closed_as?: ("duplicate" | "replaced") | null;
+            /** Current Ledger Revision */
+            current_ledger_revision?: number | null;
             /** Decision Version */
             decision_version?: number | null;
             /** Decisions */
@@ -1362,6 +1447,8 @@ export interface components {
             review_queue?: components["schemas"]["ReviewQueue"] | null;
             /** Revision */
             revision: number;
+            /** Stock Warnings */
+            stock_warnings?: components["schemas"]["StockWarning"][] | null;
             /** Supplier Id */
             supplier_id?: string | null;
         } & {
@@ -1458,8 +1545,12 @@ export interface components {
         Lot: {
             /** Allocated Qty */
             allocated_qty: number;
+            /** Allocation Ids */
+            allocation_ids: string[];
             /** Available */
             available: number;
+            /** Decision Ids */
+            decision_ids: string[];
             /** Ledger Revision */
             ledger_revision: number;
             /**
@@ -1920,6 +2011,8 @@ export interface components {
         };
         /** Returned */
         Returned: {
+            /** Affected Decision Ids */
+            affected_decision_ids?: string[] | null;
             /** Ledger Revision */
             ledger_revision: number;
             /**
@@ -1957,6 +2050,8 @@ export interface components {
              * Format: uuid
              */
             decision_id: string;
+            /** Expected Ledger Revision */
+            expected_ledger_revision?: number | null;
             /** Reason */
             reason?: string | null;
         };
@@ -2073,6 +2168,25 @@ export interface components {
             sku: string;
             /** Unit */
             unit: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** StockWarning */
+        StockWarning: {
+            /** Available */
+            available: number;
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "RETURN_CONFLICT" | "ALLOCATION_CONFLICT";
+            /**
+             * Order Line Id
+             * Format: uuid
+             */
+            order_line_id: string;
+            /** Receipt Line Id */
+            receipt_line_id: string | null;
         } & {
             [key: string]: unknown;
         };

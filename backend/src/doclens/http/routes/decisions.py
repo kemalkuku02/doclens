@@ -13,16 +13,28 @@ from doclens.http.routes.checks import tagged
 router = APIRouter(prefix="/api/v1", tags=["decisions"])
 
 
-class DecisionRequest(BaseModel):
+class LedgerCommand(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    expected_ledger_revision: int | None = Field(default=None, ge=1, strict=True)
+
+    def payload(self) -> Data:
+        # Keep the fingerprint of original two-way requests intact.
+        exclude = (
+            {"expected_ledger_revision"}
+            if "expected_ledger_revision" not in self.model_fields_set
+            else set()
+        )
+        return self.model_dump(exclude=exclude)
+
+
+class DecisionRequest(LedgerCommand):
     check_id: UUID
     decision: Literal["accepted", "disputed"]
     reason: str | None = None
     reason_by_finding: dict[str, str] = Field(default_factory=dict)
 
 
-class ReverseRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+class ReverseRequest(LedgerCommand):
     decision_id: UUID
     reason: str | None = None
 
@@ -43,7 +55,7 @@ def decide(
     body: DecisionRequest,
     response: Response,
 ) -> Data:
-    return tagged(response, decide_check(db, command, invoice_id, body.model_dump()))
+    return tagged(response, decide_check(db, command, invoice_id, body.payload()))
 
 
 @router.post(
@@ -58,9 +70,7 @@ def reverse(
     body: ReverseRequest,
     response: Response,
 ) -> Data:
-    return tagged(
-        response, reverse_decision(db, command, invoice_id, body.model_dump())
-    )
+    return tagged(response, reverse_decision(db, command, invoice_id, body.payload()))
 
 
 @router.post("/checks/{check_id}/draft", response_model=Draft)

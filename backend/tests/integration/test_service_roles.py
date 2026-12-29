@@ -15,6 +15,9 @@ from tests.support.assets import SAMPLES
 
 
 def test_separate_service_permissions(database):
+    from tests.integration.test_allocation_race import accepted, reverse, submit
+    from tests.integration.test_receipts import balance, receive, returning, switch
+
     passwords = {
         name: secrets.token_hex(32) for name in ("doclens_api", "doclens_worker")
     }
@@ -44,6 +47,20 @@ def test_separate_service_permissions(database):
                     "SELECT has_column_privilege('users','active','UPDATE')"
                 )
                 assert not u.scalar("SELECT has_table_privilege('checks','UPDATE')")
+                for table in (
+                    "stock_events",
+                    "allocations",
+                    "reversals",
+                    "allocation_reviews",
+                    "returns",
+                ):
+                    assert not u.scalar(
+                        f"SELECT has_table_privilege('{table}','UPDATE, DELETE')"
+                    )
+                    if db is worker:
+                        assert not u.scalar(
+                            f"SELECT has_table_privilege('{table}','INSERT')"
+                        )
         for query in (
             "SELECT * FROM sessions",
             "SELECT * FROM login_codes",
@@ -79,6 +96,26 @@ def test_separate_service_permissions(database):
         assert result.status_code == 200, result.text
         view = result.json()
         assert view["check"]["check_status"] == "matched"
+        changed = switch(client, order)
+        assert changed.status_code == 201, changed.text
+        receipt = receive(client, qty=10)
+        check = client.post(
+            path + "/link-order",
+            version=view["revision"],
+            json={"order_version_id": changed.json()["version_id"]},
+        )
+        assert check.status_code == 200, check.text
+        saved = accepted(submit(client, path, check.json(), "limited"))
+        response = client.post(
+            "/returns",
+            version=saved["current_ledger_revision"],
+            json=returning(receipt["lines"][0]),
+        )
+        assert response.status_code == 201, response.text
+        warning = client.get(path).json()
+        assert warning["stock_warnings"][0]["available"] == -3
+        assert reverse(client, path, warning).status_code == 200
+        assert balance(client, order)["lines"][0]["receipt_available"] == 7
         with database.open_uow(database.workspace_id) as u:
             u.execute("UPDATE memberships SET active=false")
         base = path + "/versions/" + view["document_version_id"]
@@ -89,9 +126,13 @@ def test_separate_service_permissions(database):
             "/checks/" + view["check"]["id"] + "/export?format=xlsx",
             "/orders",
             "/imports/orders/template",
+            "/orders/" + order["order_id"] + "/balance",
+            "/receipts/" + receipt["receipt_id"] + "/original",
+            "/imports/receipts/template",
         ):
             assert client.get(url).status_code == 401
         assert client.post("/invoices", files=files).status_code == 401
+        assert submit(client, path, check.json(), "limited").status_code == 401
         assert (
             request(
                 client.app,

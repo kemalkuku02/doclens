@@ -240,7 +240,8 @@ def recover(db: Database, inventory: Data, stream: BinaryIO) -> None:
         or not db.settings.db_name
         or root.exists()
         or root.is_symlink()
-        or inventory["schema"] not in {"007_decisions", "008_receipts", db.head}
+        or inventory["schema"]
+        not in {"007_decisions", "008_receipts", "009_historical", db.head}
     ):
         raise ValueError("New compatible test profile required")
     with db.engine.begin() as conn:

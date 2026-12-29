@@ -25,6 +25,55 @@
         "title": "Amounts",
         "type": "object"
       },
+      "AppliedAssignment": {
+        "additionalProperties": true,
+        "properties": {
+          "allocation_id": {
+            "format": "uuid",
+            "title": "Allocation Id",
+            "type": "string"
+          },
+          "invoice_line_id": {
+            "format": "uuid",
+            "title": "Invoice Line Id",
+            "type": "string"
+          },
+          "order_line_id": {
+            "format": "uuid",
+            "title": "Order Line Id",
+            "type": "string"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          },
+          "receipt_id": {
+            "format": "uuid",
+            "title": "Receipt Id",
+            "type": "string"
+          },
+          "receipt_line_id": {
+            "format": "uuid",
+            "title": "Receipt Line Id",
+            "type": "string"
+          },
+          "receipt_number": {
+            "title": "Receipt Number",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoice_line_id",
+          "order_line_id",
+          "receipt_line_id",
+          "qty",
+          "allocation_id",
+          "receipt_number",
+          "receipt_id"
+        ],
+        "title": "AppliedAssignment",
+        "type": "object"
+      },
       "Assignment": {
         "additionalProperties": true,
         "properties": {
@@ -690,6 +739,61 @@
         "title": "ComparedLine",
         "type": "object"
       },
+      "Compensation": {
+        "additionalProperties": true,
+        "properties": {
+          "invoice_line_id": {
+            "format": "uuid",
+            "title": "Invoice Line Id",
+            "type": "string"
+          },
+          "order_line_id": {
+            "format": "uuid",
+            "title": "Order Line Id",
+            "type": "string"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          },
+          "receipt_id": {
+            "format": "uuid",
+            "title": "Receipt Id",
+            "type": "string"
+          },
+          "receipt_line_id": {
+            "format": "uuid",
+            "title": "Receipt Line Id",
+            "type": "string"
+          },
+          "receipt_number": {
+            "title": "Receipt Number",
+            "type": "string"
+          },
+          "reversal_id": {
+            "format": "uuid",
+            "title": "Reversal Id",
+            "type": "string"
+          },
+          "reversed_id": {
+            "format": "uuid",
+            "title": "Reversed Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoice_line_id",
+          "order_line_id",
+          "receipt_line_id",
+          "qty",
+          "reversal_id",
+          "reversed_id",
+          "receipt_number",
+          "receipt_id"
+        ],
+        "title": "Compensation",
+        "type": "object"
+      },
       "Confirmation": {
         "additionalProperties": false,
         "properties": {},
@@ -749,6 +853,20 @@
             "title": "Actor",
             "type": "string"
           },
+          "allocations": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AppliedAssignment"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allocations"
+          },
           "check_id": {
             "format": "uuid",
             "title": "Check Id",
@@ -773,9 +891,31 @@
             "title": "Id",
             "type": "string"
           },
+          "ledger_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ledger Revision"
+          },
           "login": {
             "title": "Login",
             "type": "string"
+          },
+          "posted_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posted At"
           },
           "previous_decision_id": {
             "anyOf": [
@@ -806,6 +946,20 @@
             },
             "title": "Reason By Finding",
             "type": "object"
+          },
+          "reversals": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Compensation"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reversals"
           },
           "revision": {
             "title": "Revision",
@@ -847,6 +1001,18 @@
             ],
             "title": "Decision",
             "type": "string"
+          },
+          "expected_ledger_revision": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Ledger Revision"
           },
           "reason": {
             "anyOf": [
@@ -2067,6 +2233,17 @@
             ],
             "title": "Closed As"
           },
+          "current_ledger_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Ledger Revision"
+          },
           "decision_version": {
             "anyOf": [
               {
@@ -2231,6 +2408,20 @@
           "revision": {
             "title": "Revision",
             "type": "integer"
+          },
+          "stock_warnings": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/StockWarning"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stock Warnings"
           },
           "supplier_id": {
             "anyOf": [
@@ -2540,9 +2731,25 @@
             "title": "Allocated Qty",
             "type": "integer"
           },
+          "allocation_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Allocation Ids",
+            "type": "array"
+          },
           "available": {
             "title": "Available",
             "type": "integer"
+          },
+          "decision_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Decision Ids",
+            "type": "array"
           },
           "ledger_revision": {
             "title": "Ledger Revision",
@@ -2626,6 +2833,8 @@
           }
         },
         "required": [
+          "allocation_ids",
+          "decision_ids",
           "receipt_line_id",
           "order_line_id",
           "order_version_id",
@@ -3652,6 +3861,21 @@
       "Returned": {
         "additionalProperties": true,
         "properties": {
+          "affected_decision_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Affected Decision Ids"
+          },
           "ledger_revision": {
             "title": "Ledger Revision",
             "type": "integer"
@@ -3713,6 +3937,18 @@
             "format": "uuid",
             "title": "Decision Id",
             "type": "string"
+          },
+          "expected_ledger_revision": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Ledger Revision"
           },
           "reason": {
             "anyOf": [
@@ -4096,6 +4332,48 @@
           "lots"
         ],
         "title": "StockLine",
+        "type": "object"
+      },
+      "StockWarning": {
+        "additionalProperties": true,
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "integer"
+          },
+          "code": {
+            "enum": [
+              "RETURN_CONFLICT",
+              "ALLOCATION_CONFLICT"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "order_line_id": {
+            "format": "uuid",
+            "title": "Order Line Id",
+            "type": "string"
+          },
+          "receipt_line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Line Id"
+          }
+        },
+        "required": [
+          "code",
+          "order_line_id",
+          "receipt_line_id",
+          "available"
+        ],
+        "title": "StockWarning",
         "type": "object"
       },
       "Supplier": {

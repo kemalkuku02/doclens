@@ -10,6 +10,7 @@ from doclens.domain.allocations import balances
 from doclens.domain.inventory import lots_at
 from doclens.domain.types import Document, Mode
 from doclens.storage.db import Row, UnitOfWork
+from doclens.storage.repositories import movements
 
 
 def locked_order(u: UnitOfWork, order_id: UUID, *, write: bool = True) -> Row:
@@ -199,8 +200,7 @@ def facts(u: UnitOfWork, order_id: UUID, revision: int, at: datetime) -> Data:
         "ledger_revision": revision,
         "receipts": list(headers.values()),
         "returns": returns,
-        "allocations": [],
-        "reversals": [],
+        **movements(u, order_id, revision, at),
     }
 
 
@@ -274,3 +274,34 @@ def balance(u: UnitOfWork, order_id: UUID, as_of: datetime | None = None) -> Dat
         "lines": lines,
         "active_obligations": obligations(u, order_id) if as_of is None else [],
     }
+
+
+def warnings(
+    u: UnitOfWork, order_id: UUID, version: UUID, revision: int, decision: str
+) -> list[Data]:
+    """Annotate, never replace, the accepted snapshot after external stock movements."""
+    order = Document.from_input(order_data(u, version))
+    stock = balances(order, lots_at(facts(u, order_id, revision, now(u))))
+    result = []
+    for b in stock:
+        affected = [p for p in b.lots if decision in p.decision_ids]
+        if affected and b.order_available < 0:
+            result.append(
+                {
+                    "code": "ALLOCATION_CONFLICT",
+                    "order_line_id": b.order_line_id,
+                    "receipt_line_id": None,
+                    "available": b.order_available,
+                }
+            )
+        for lot in affected:
+            if lot.available < 0:
+                result.append(
+                    {
+                        "code": "RETURN_CONFLICT",
+                        "order_line_id": b.order_line_id,
+                        "receipt_line_id": lot.receipt_line_id,
+                        "available": lot.available,
+                    }
+                )
+    return result

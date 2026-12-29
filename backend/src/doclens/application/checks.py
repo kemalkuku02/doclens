@@ -133,6 +133,9 @@ def calculate(u: UnitOfWork, view: Data, *, as_of: datetime | None = None) -> Da
                 409, "STALE_ORDER", "Заказ изменился. Выберите актуальную версию"
             )
     view.pop("inventory", None)
+    if mode != "three_way" or as_of is not None:
+        view.pop("current_ledger_revision", None)
+        view.pop("stock_warnings", None)
     fields = view["fields"]
     previous = view.get("check")
     pending_raster = raster.mark_required(fields)
@@ -224,7 +227,13 @@ def calculate(u: UnitOfWork, view: Data, *, as_of: datetime | None = None) -> Da
     result = reconcile(Snapshot.from_input(mode, {**inputs, "as_of": at}), policy)
     check = result.to_dict()
     if mode == "three_way":
-        check.update(historical=as_of is not None, accept_allowed=False)
+        check["historical"] = as_of is not None
+        if as_of is not None:
+            check["accept_allowed"] = False
+        else:
+            view.update(
+                current_ledger_revision=versions["ledger_revision"], stock_warnings=[]
+            )
     check["verification"] = {f["path"]: f["verification"] for f in fields}
     describe_findings(check, fields)
     check.update(

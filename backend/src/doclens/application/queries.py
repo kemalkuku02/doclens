@@ -3,6 +3,7 @@
 from datetime import date
 from uuid import UUID
 
+from doclens.application import ledger
 from doclens.application.checks import actions
 from doclens.application.commands import Command, Data
 from doclens.application.errors import Problem, missing
@@ -10,6 +11,7 @@ from doclens.application.raster import legacy
 from doclens.ml.risk_queue import pin_queue
 from doclens.storage.blobs import BlobRef, BlobStore
 from doclens.storage.db import Database, UnitOfWork
+from doclens.storage.repositories import decision_movements
 
 # Fetch events and the check in the same statement so parallel commits cannot
 # mix two invoice versions in one HTTP response. Always scope by check id.
@@ -46,15 +48,30 @@ def project_raster_policy(view: Data, *, explain: bool) -> None:
         ]
 
 
-def project_stock(view: Data, revision: int | None) -> None:
+def project_stock(
+    u: UnitOfWork, view: Data, revision: int | None, version: UUID | None
+) -> None:
     check = view["check"]
     if (
         check["mode"] != "three_way"
         or check.get("historical")
-        or check["freshness"] != "current"
+        or revision is None
+        or not version
     ):
         return
-    if check["input_versions"].get("ledger_revision") != revision:
+    view.update(current_ledger_revision=revision, stock_warnings=[])
+    decision_movements(u, view["decisions"])
+    if check["decision_status"] == "accepted":
+        accepted = view["decisions"][-1]
+        if revision != accepted.get("ledger_revision"):
+            view["stock_warnings"] = ledger.warnings(
+                u, UUID(view["order"]["order_id"]), version, revision, accepted["id"]
+            )
+        return
+    if (
+        check["freshness"] == "current"
+        and check["input_versions"].get("ledger_revision") != revision
+    ):
         check.update(stock_changed=True, accept_allowed=False, freshness="stale")
 
 
@@ -102,7 +119,7 @@ def get_invoice(
         elif row["order_version_id"] != row["current_order"]:
             view["check"]["freshness"] = "stale"
             view["check"]["accept_allowed"] = False
-        project_stock(view, row["ledger_revision"])
+        project_stock(u, view, row["ledger_revision"], row["current_order"])
         project_raster_policy(view, explain=command is None)
         view["allowed_actions"] = actions(view)
         return view
@@ -148,7 +165,7 @@ def get_check(
         view["check"].update(freshness="superseded", accept_allowed=False)
     elif row["order_version_id"] != row["current_version_id"]:
         view["check"].update(freshness="stale", accept_allowed=False)
-    project_stock(view, row["ledger_revision"])
+    project_stock(u, view, row["ledger_revision"], row["current_version_id"])
     project_raster_policy(view, explain=True)
     view["allowed_actions"] = actions(view)
     return view

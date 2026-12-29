@@ -12,6 +12,7 @@ from doclens.application.fields import reason_required
 from doclens.domain.types import Mode
 from doclens.storage.blobs import BlobRef, BlobStore
 from doclens.storage.db import Database, Row, UnitOfWork
+from doclens.storage.repositories import flag_return
 
 
 def _check_number(u: UnitOfWork, order_id: UUID, number: str) -> None:
@@ -332,10 +333,30 @@ def register_return(db: Database, command: Command, data: Data) -> Data:
             reason=reason,
             actor=command.actor.user_id,
         )
+        affected = flag_return(u, identifier, lot, item["qty"] - returned - data["qty"])
+        if affected:
+            for decision in u.rows(
+                """SELECT id,invoice_id FROM decisions WHERE workspace_id=:ws
+                AND id=ANY(CAST(:ids AS uuid[])) ORDER BY id""",
+                ids=affected,
+            ):
+                command.audit(
+                    u,
+                    "allocation_review",
+                    decision["invoice_id"],
+                    decision_id=decision["id"],
+                    return_id=identifier,
+                    return_number=number,
+                    receipt_line_id=lot,
+                    qty=data["qty"],
+                    reason=reason,
+                    ledger_revision=event["revision"],
+                )
         command.audit(
             u,
             "receipt.return",
             target,
+            affected_decision_ids=affected,
             before=row["ledger_revision"],
             after=event["revision"],
             return_id=identifier,
@@ -344,6 +365,7 @@ def register_return(db: Database, command: Command, data: Data) -> Data:
             reason=reason,
         )
         return {
+            **({"affected_decision_ids": affected} if affected else {}),
             "return_id": str(identifier),
             "order_id": str(target),
             "receipt_line_id": str(lot),

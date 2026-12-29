@@ -129,3 +129,92 @@ def test_backup_waits_for_worker_and_fails_closed(client):
     assert queue.finish_job(lease, {"error_code": "TEMPORARY"})
     with backup_snapshot(client.db) as (_, inventory):
         assert inventory["counts"]["job_attempts"] == 1
+
+
+def test_restore_stock_with_history_reversal_and_current_effect(
+    client, postgres_cluster, tmp_path
+):
+    from tests.integration.test_allocation_race import accepted, part, reverse, submit
+    from tests.integration.test_receipts import balance, receive, returning, three_way
+    from tests.integration.test_stock_checks import again
+
+    params, cid = postgres_cluster
+    db = client.db
+    order = three_way(client)
+    batch = receive(client, qty=10)
+    path, view = part(client, order, tmp_path, 617, 6)
+    historical = again(client, path, view, as_of=batch["posted_at"])
+    past = "/checks/" + historical["check"]["id"]
+    saved = accepted(submit(client, path, view, "allocate-before-backup"))
+    at_decision = balance(client, order)
+    returned = client.post(
+        "/returns",
+        version=at_decision["ledger_revision"],
+        json=returning(batch["lines"][0], 5),
+    )
+    assert returned.status_code == 201
+    warning = client.get(path).json()
+    assert warning["stock_warnings"][0]["available"] == -1
+    cancelled = reverse(client, path, warning, "reverse-before-backup")
+    assert cancelled.status_code == 200
+    blocked = again(client, path, cancelled.json())
+    assert not blocked["check"]["accept_allowed"]
+    second, other = part(client, order, tmp_path, 618, 3)
+    current = accepted(submit(client, second, other, "second-before-backup"))
+    assert balance(client, order)["lines"][0]["receipt_available"] == 2
+    original = path + "/versions/" + view["document_version_id"] + "/original"
+    responses = {
+        p: client.get(p).json()
+        for p in (path, second, path + "/history", second + "/history", past)
+    }
+    files = BytesIO()
+    with backup_snapshot(db) as (snapshot, inventory):
+        dump = subprocess.check_output(
+            ["docker", "exec", cid, *dump_args(db.settings.db_name, snapshot)],
+            timeout=30,
+        )
+        write_blobs(db, inventory, files)
+    assert inventory["counts"]["allocations"] == 2
+    assert (
+        inventory["counts"]["reversals"]
+        == inventory["counts"]["allocation_reviews"]
+        == 1
+    )
+    with fresh_database(params, tmp_path / "stock-restored") as target:
+        subprocess.run(
+            ["docker", "exec", "-i", cid, *restore_args(target.settings.db_name)],
+            input=dump,
+            check=True,
+            timeout=30,
+        )
+        files.seek(0)
+        recover(target, inventory, files)
+        restored = Client(target)
+        try:
+            for url, expected in responses.items():
+                assert restored.get(url).json() == expected
+            assert (
+                hashlib.sha256(restored.get(original).content).hexdigest()
+                == view["source_hash"]
+            )
+            assert (
+                balance(restored, order, at_decision["as_of"])["lines"]
+                == at_decision["lines"]
+            )
+            assert (
+                submit(restored, path, view, "allocate-before-backup").json() == saved
+            )
+            assert (
+                reverse(restored, path, warning, "reverse-before-backup").json()
+                == cancelled.json()
+            )
+            assert (
+                submit(restored, second, other, "second-before-backup").json()
+                == current
+            )
+            assert balance(restored, order)["lines"][0]["receipt_available"] == 2
+            assert reverse(restored, second, current).status_code == 200
+            assert balance(restored, order)["lines"][0]["receipt_available"] == 5
+            assert balance(client, order)["lines"][0]["receipt_available"] == 2
+        finally:
+            restored.app.state.db.dispose()
