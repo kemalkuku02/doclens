@@ -230,7 +230,6 @@
   .profile-name,
   .demo,
   .file-hint,
-  .extra-filters,
   .doc-name {
     display: flex;
     align-items: center;
@@ -245,8 +244,7 @@
   .split,
   .page-heading,
   .toolbar,
-  .row,
-  .extra-filters {
+  .row {
     flex-wrap: wrap;
   }
   .split > *,
@@ -549,7 +547,39 @@
   }
   .extra-filters {
     padding: 0 24px 16px;
-    align-items: flex-end;
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) repeat(2, 170px) auto;
+    align-items: end;
+  }
+  .extra-filters .control {
+    min-width: 0;
+  }
+  .extra-filters :is(input, select) {
+    width: 100%;
+    height: 46px;
+  }
+  .extra-filters .link {
+    min-height: 46px;
+  }
+  .extra-filters .alert {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  @media (max-width: 1380px) {
+    .extra-filters {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 875px) {
+    .extra-filters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 610px) {
+    .extra-filters {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
   .tabs {
     display: flex;

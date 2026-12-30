@@ -7,6 +7,7 @@ import {
   Info,
 } from 'lucide-react'
 import { useState } from 'react'
+import { AllocationPanel, type StockActions } from './AllocationPanel'
 import { ReviewQueue } from '../review/ReviewQueue'
 import { ResolveDialog } from '../review/ResolveDialog'
 import type { Field, Finding, InvoiceView } from '../../api/client'
@@ -25,7 +26,9 @@ export function Findings({
   readOnly,
   openOrder,
   pickQueueField,
+  stockActions,
 }: {
+  stockActions?: StockActions
   data: InvoiceView
   selected?: Field
   issue?: Finding
@@ -90,6 +93,11 @@ export function Findings({
               <ChevronRight />
             </button>
           </div>
+        ) : data.stock_warnings?.length || check.freshness === 'stale' ? (
+          <span className="badge blocked">
+            <AlertTriangle />
+            {data.stock_warnings?.length ? 'Нужен пересмотр' : 'Сверка устарела'}
+          </span>
         ) : (
           <span className="badge matched">
             <CheckCircle2 />
@@ -111,33 +119,47 @@ export function Findings({
             )}
           </div>
         )}
-        {issue && (
-          <div
-            className={'issue-title ' + (problem ? 'issue-block' : none ? 'issue-info' : 'issue-diff')}
-          >
-            {problem || !none ? <AlertTriangle /> : <Info />}
-            <div>
-              <strong>
-                {none && check.check_status === 'not_run'
-                  ? 'Арифметика проверена. Сверка с заказом не выполнена'
-                  : issue.code === 'OCR_UNCERTAIN' && unit === 'price'
-                    ? 'Проверьте цену в оригинале'
-                    : issue.explanation}
-              </strong>
-              {none && !readOnly && (
-                <button className="link" onClick={openOrder}>
-                  <ClipboardList />
-                  Выбрать заказ
-                </button>
-              )}
-              {price &&
-                check.decision_status === 'pending' &&
-                selected?.verification === 'confirmed' && (
-                  <small>Изменение цены ещё не согласовано</small>
-                )}
-            </div>
-          </div>
+        {check.mode === 'three_way' && (
+          <AllocationPanel
+            data={data}
+            lineId={selected?.line_id ?? issue?.line_id}
+            orderLineId={issue?.order_line_id}
+            actions={stockActions}
+          />
         )}
+        {issue &&
+          !(
+            check.mode === 'three_way' &&
+            ['RECEIPT_QTY_SHORT', 'RECEIPT_MISSING', 'ORDER_QTY_EXCEEDED'].includes(issue.code)
+          ) && (
+            <div
+              className={
+                'issue-title ' + (problem ? 'issue-block' : none ? 'issue-info' : 'issue-diff')
+              }
+            >
+              {problem || !none ? <AlertTriangle /> : <Info />}
+              <div>
+                <strong>
+                  {none && check.check_status === 'not_run'
+                    ? 'Арифметика проверена. Сверка с заказом не выполнена'
+                    : issue.code === 'OCR_UNCERTAIN' && unit === 'price'
+                      ? 'Проверьте цену в оригинале'
+                      : issue.explanation}
+                </strong>
+                {none && !readOnly && (
+                  <button className="link" onClick={openOrder}>
+                    <ClipboardList />
+                    Выбрать заказ
+                  </button>
+                )}
+                {price &&
+                  check.decision_status === 'pending' &&
+                  selected?.verification === 'confirmed' && (
+                    <small>Изменение цены ещё не согласовано</small>
+                  )}
+              </div>
+            </div>
+          )}
         {!readOnly &&
           issue?.code === 'POSSIBLE_DUPLICATE' &&
           data.allowed_actions.includes('resolve_duplicate') && (

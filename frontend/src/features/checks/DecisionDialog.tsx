@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Check, ClipboardCopy, FilePenLine, Undo2 } from 'lucide-react'
 import { api, ApiError, type InvoiceView, type Finding } from '../../api/client'
 import { decisions, money, when, checkLabels } from '../../app/format'
 import { Busy, ErrorBox, Modal } from '../../components/ui'
 import type { Save } from '../review/FieldEditor'
+import { DecisionPlan } from './AllocationPanel'
 import './DecisionDialog.css'
 
 const canAccept = (v: InvoiceView) =>
@@ -92,6 +93,7 @@ function Summary({ data }: { data: InvoiceView }) {
           Рост {money(c.positive, true, currency)} · снижение {money(c.negative, true, currency)}
         </div>
       )}
+      <DecisionPlan data={data} reverse={data.allowed_actions.includes('reverse')} />
       {c.skipped.length > 0 && (
         <details>
           <summary>Пропущенные проверки ({c.skipped.length})</summary>
@@ -158,11 +160,20 @@ function DecisionDialog({
   const valid = accept ? check.findings.every((f) => reasons[f.id]?.trim()) : !!reason.trim()
   const notes = [reason, ...Object.values(reasons)].filter((t) => t.trim())
   const latest = useMutation({ mutationFn: () => api.getInvoice(data.invoice_id) })
+  const ledger =
+    check.mode === 'three_way'
+      ? {
+          expected_ledger_revision: reverse
+            ? data.current_ledger_revision
+            : check.input_versions?.ledger_revision,
+        }
+      : {}
   const submit = useMutation({
     mutationFn: () =>
       reverse
-        ? api.reverse(data, { decision_id: previous!.id, reason: reason.trim() })
+        ? api.reverse(data, { decision_id: previous!.id, reason: reason.trim(), ...ledger })
         : api.decide(data, {
+            ...ledger,
             check_id: check.id,
             decision: accept ? 'accepted' : 'disputed',
             ...(accept
@@ -181,21 +192,34 @@ function DecisionDialog({
       if (e instanceof ApiError && e.status === 409) setConflict(true)
     },
   })
-  const locked = submit.isPending || latest.isPending
+  const refresh = useMutation({
+    mutationFn: (view: InvoiceView) => api.recheck(view),
+    onSuccess: reRead,
+  })
+  const locked = submit.isPending || latest.isPending || refresh.isPending
+  const warning = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (conflict) warning.current?.focus()
+  }, [conflict, latest.data])
   const cancel = () => {
     if (notes.length || archived.length) discard(true)
     else close()
   }
   function reRead(updated: InvoiceView) {
     save(updated, 'Счёт обновлён. Проверьте изменения.')
-    if (!canDecide(updated)) {
-      close()
+    const canReverse =
+      reverse &&
+      updated.allowed_actions.includes('reverse') &&
+      previous?.id === updated.decisions?.at(-1)?.id
+    if (!canDecide(updated) && !canReverse) {
+      if (notes.length || archived.length) discard(true)
+      else close()
       return
     }
     archive([...archived, ...notes])
     setReasons({})
     write('')
-    choose(canAccept(updated) ? 'accepted' : 'disputed')
+    choose(canReverse ? 'reversed' : canAccept(updated) ? 'accepted' : 'disputed')
     replace(updated)
     latest.reset()
     submit.reset()
@@ -230,6 +254,17 @@ function DecisionDialog({
                   Оспорить
                 </button>
               </div>
+            )}
+            {check.mode === 'three_way' && !conflict && (
+              <p className="note">
+                {reverse
+                  ? previous?.allocations?.length
+                    ? 'Сторно вернёт количество в те же партии.'
+                    : 'Отмена спора не изменит остатки.'
+                  : accept
+                    ? 'После согласования количество по плану будет занято.'
+                    : 'Спор сохранится без изменения остатков.'}
+              </p>
             )}
             {reverse && previous && (
               <div>
@@ -279,16 +314,40 @@ function DecisionDialog({
               <p className="note">Согласование сохранится в DocLens. Платёж не выполняется.</p>
             )}
             {conflict ? (
-              <div role="alert" className="decision-conflict">
+              <div role="alert" ref={warning} tabIndex={-1} className="decision-conflict">
                 <h3>Есть новая версия</h3>
-                <p>Проверьте изменения перед новым решением.</p>
-                {latest.data ? (
+                <p>
+                  {submit.error instanceof ApiError && submit.error.code === 'STALE_ALLOCATION'
+                    ? 'Остатки изменились. Движение не записано. Проверьте счёт и остатки заново.'
+                    : 'Проверьте изменения перед новым решением.'}
+                </p>
+                {latest.data?.check?.stock_changed &&
+                latest.data.allowed_actions.includes('recheck') &&
+                !reverse ? (
+                  <>
+                    <p>
+                      <strong>
+                        План устарел · журнал {latest.data.check.input_versions?.ledger_revision} →{' '}
+                        {latest.data.current_ledger_revision}
+                      </strong>
+                    </p>
+                    <p>Проверьте новый расчёт. Для согласования потребуется отдельное подтверждение.</p>
+                    <button
+                      className="button"
+                      disabled={locked}
+                      onClick={() => refresh.mutate(latest.data!)}
+                    >
+                      Пересчитать по текущим остаткам
+                    </button>
+                    <ErrorBox error={refresh.error} />
+                  </>
+                ) : latest.data ? (
                   <>
                     <Summary data={latest.data} />
                     {latest.data.check?.findings.map((f) => (
                       <Notes key={f.id} data={latest.data!} issue={f} />
                     ))}
-                    <button className="button" onClick={() => reRead(latest.data!)}>
+                    <button className="button" disabled={locked} onClick={() => reRead(latest.data!)}>
                       {canDecide(latest.data)
                         ? 'Перечитать и проверить заново'
                         : 'Открыть актуальную версию'}

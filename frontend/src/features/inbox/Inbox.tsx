@@ -2,6 +2,7 @@ import { useState, useDeferredValue } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
+  AlertTriangle,
   ChevronRight,
   FileText,
   SlidersHorizontal,
@@ -18,6 +19,11 @@ import { Upload } from './Upload'
 import { JobProgress } from './BatchUpload'
 
 export const processing = (status: Types['State']) => status === 'queued' || status === 'processing'
+const stockLabels = {
+  return_conflict: 'Возврат · пересмотр',
+  stock_changed: 'Изменились остатки',
+  order_changed: 'Заказ изменён',
+} as const
 const statuses = [
   ['', 'Все счета'],
   ['blocked', 'На проверке'],
@@ -155,6 +161,7 @@ export function Inbox() {
                       {text}
                     </option>
                   ))}
+                  <option value="stock_review">Склад · нужна проверка</option>
                   <option value="queued">В очереди</option>
                   <option value="processing">Обработка</option>
                   <option value="cancelled">Отменены</option>
@@ -173,6 +180,10 @@ export function Inbox() {
                   <option value="OCR_UNCERTAIN">Распознавание</option>
                   <option value="PRICE_MISMATCH">Цена</option>
                   <option value="ORDER_QTY_MISMATCH">Количество</option>
+                  <option value="RECEIPT_MISSING">Нет приёмки</option>
+                  <option value="RECEIPT_QTY_SHORT">Нехватка при приёмке</option>
+                  <option value="ORDER_QTY_EXCEEDED">Превышен остаток заказа</option>
+                  <option value="RETURN_CONFLICT">Конфликт возврата</option>
                   <option value="POSSIBLE_DUPLICATE">Дубли</option>
                   <option value="VAT_MISMATCH">НДС</option>
                   <option value="SKU_NOT_FOUND">Артикул</option>
@@ -263,6 +274,11 @@ export function Inbox() {
                             <span className="badge">
                               {item.closed_as === 'duplicate' ? 'Копия' : 'Заменён'}
                             </span>
+                          ) : item.stock_attention ? (
+                            <span className="badge blocked">
+                              <AlertTriangle />
+                              {stockLabels[item.stock_attention]}
+                            </span>
                           ) : (
                             <Status status={item.check_status ?? item.processing_status} />
                           )}
@@ -285,9 +301,11 @@ export function Inbox() {
                               : '—'}
                         </td>
                         <td className="right">
-                          {item.closed_as || item.decision_status === 'accepted'
-                            ? 0
-                            : (item.finding_count ?? '—')}
+                          {item.stock_attention
+                            ? '—'
+                            : item.closed_as || item.decision_status === 'accepted'
+                              ? 0
+                              : (item.finding_count ?? '—')}
                         </td>
                         <td>
                           <ChevronRight />

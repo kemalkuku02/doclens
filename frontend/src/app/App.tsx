@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -15,12 +15,17 @@ import { api, ApiError, type Account } from '../api/client'
 import { Brand, Busy, ErrorBox } from '../components/ui'
 import { Inbox } from '../features/inbox/Inbox'
 import { OrderImport } from '../features/imports/OrderImport'
-import { Stock } from '../features/receipts/Stock'
 import { Orders } from '../features/imports/Orders'
-import { History } from '../features/history/History'
-import { Review } from '../features/review/Review'
 import { Settings } from './Settings'
 import { WorkspaceContext } from './context'
+
+const Stock = lazy(() => import('../features/receipts/Stock').then(({ Stock }) => ({ default: Stock })))
+const History = lazy(() =>
+  import('../features/history/History').then(({ History }) => ({ default: History })),
+)
+const Review = lazy(() =>
+  import('../features/review/Review').then(({ Review }) => ({ default: Review })),
+)
 
 function Home() {
   const cache = useQueryClient()
@@ -230,30 +235,32 @@ function Workspace({ actor, logout }: { actor: Account; logout: () => Promise<vo
       </header>
       <main id="main" tabIndex={-1}>
         <ErrorBox error={error} />
-        <Routes>
-          <Route path="/" element={<Navigate to="/inbox" replace />} />
-          <Route path="/inbox" element={<Inbox />} />
-          <Route path="/orders" element={<Orders />} />
-          <Route path="/orders/:id/receipts" element={<Stock />} />
-          <Route path="/settings" element={<Settings />} />
-          <Route path="/invoices/:id" element={<Review />} />
-          <Route path="/invoices/:id/history" element={<History />} />
-          <Route path="/checks/:id" element={<Review snapshot />} />
-          <Route
-            path="*"
-            element={
-              <div className="centered">
-                <div className="stack">
-                  <AlertCircle />
-                  <h1>Страница не найдена</h1>
-                  <Link to="/inbox" className="link">
-                    Вернуться во входящие
-                  </Link>
+        <Suspense fallback={<Busy text="Открываем страницу…" />}>
+          <Routes>
+            <Route path="/" element={<Navigate to="/inbox" replace />} />
+            <Route path="/inbox" element={<Inbox />} />
+            <Route path="/orders" element={<Orders />} />
+            <Route path="/orders/:id/receipts" element={<Stock />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/invoices/:id" element={<Review />} />
+            <Route path="/invoices/:id/history" element={<History />} />
+            <Route path="/checks/:id" element={<Review snapshot />} />
+            <Route
+              path="*"
+              element={
+                <div className="centered">
+                  <div className="stack">
+                    <AlertCircle />
+                    <h1>Страница не найдена</h1>
+                    <Link to="/inbox" className="link">
+                      Вернуться во входящие
+                    </Link>
+                  </div>
                 </div>
-              </div>
-            }
-          />
-        </Routes>
+              }
+            />
+          </Routes>
+        </Suspense>
       </main>
       {importing && (
         <OrderImport

@@ -1,0 +1,188 @@
+.decision-note:has(+ .allocation-panel) {
+  margin-bottom: 10px;
+}
+.decision-note:has(+ .allocation-attention) {
+  background: #f0f3f7;
+}
+.allocation-panel {
+  margin-bottom: 14px;
+  padding: 12px 14px 6px;
+  border: 1px solid #cae4df;
+  border-radius: 12px;
+  background: #f5fbfa;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.4;
+  container-type: inline-size;
+}
+.allocation-attention {
+  background: #fffaf1;
+  border-color: #efdbb6;
+}
+.allocation-head,
+.allocation-head h3,
+.allocation-warning strong,
+.alloc-changed,
+.allocation-facts,
+.allocation-actions,
+.alloc-lot,
+.allocation-deltas div,
+.decision-stock > div,
+.decision-stock li {
+  display: flex;
+  align-items: center;
+  gap: 5px 10px;
+}
+.allocation-head,
+.allocation-facts,
+.allocation-actions,
+.alloc-lot,
+.decision-stock > div {
+  flex-wrap: wrap;
+}
+.allocation-head,
+.alloc-lot,
+.allocation-deltas div,
+.decision-stock > div,
+.decision-stock li {
+  justify-content: space-between;
+}
+.allocation-head h3 {
+  color: var(--deep);
+  font-size: 15px;
+  font-weight: 680;
+  gap: 6px;
+  margin: 0;
+}
+.allocation-excess {
+  display: block;
+  margin-top: 6px;
+}
+.allocation-excess,
+.allocation-attention h3 {
+  color: #824909;
+}
+.allocation-head span {
+  font-weight: 620;
+  color: var(--ink);
+}
+.allocation-facts {
+  font-size: 12px;
+  color: #465e75;
+  margin: 6px 0;
+}
+.allocation-facts > :last-child {
+  margin-left: auto;
+}
+.allocation-deltas {
+  display: grid;
+  gap: 3px;
+  padding: 8px 0;
+  margin: 0;
+  border-block: 1px solid #142b4619;
+}
+.allocation-deltas dd {
+  font-size: 14px;
+  margin: 0;
+  text-align: right;
+  font-weight: 680;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.allocation-panel .link {
+  min-height: 32px;
+  font-size: 13px;
+  gap: 5px;
+}
+.allocation-panel .lucide {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+.allocation-actions {
+  gap: 0 12px;
+  justify-content: space-between;
+  border-top: 1px solid #142b4619;
+}
+.alloc-lot {
+  padding: 2px 0;
+}
+.alloc-lot > :first-child {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.alloc-lot > span:last-child {
+  min-width: 100px;
+  text-align: right;
+}
+.allocation-panel summary {
+  cursor: pointer;
+  color: var(--deep);
+  padding: 5px 0;
+}
+.alloc-changed,
+.allocation-warning {
+  color: #912b36;
+  background: #ffedef;
+  border-radius: 8px;
+  padding: 9px 10px;
+  margin-bottom: 8px;
+}
+.allocation-warning p {
+  margin: 4px 0 0;
+}
+.decision-stock {
+  font-size: 14px;
+  background: white;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.decision-stock ul {
+  padding: 0;
+  margin: 6px 0 0;
+  list-style: none;
+  max-height: 155px;
+  overflow: auto;
+}
+.decision-stock li {
+  border-top: 1px solid var(--line);
+  padding-block: 5px;
+}
+.decision-stock li b {
+  color: var(--ink);
+  flex-shrink: 0;
+}
+@container (max-width:395px) {
+  .allocation-head {
+    align-items: start;
+    flex-direction: column;
+  }
+  .allocation-facts > :last-child {
+    margin-left: 0;
+  }
+  .alloc-lot > span:nth-child(2) {
+    display: none;
+  }
+  .allocation-actions {
+    justify-content: start;
+  }
+  .allocation-deltas div {
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+  .allocation-deltas dd {
+    margin-left: auto;
+  }
+  .allocation-panel .link {
+    min-height: 40px;
+  }
+}
+
+.allocation-actions [aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: wait;
+}

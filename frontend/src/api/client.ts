@@ -191,7 +191,8 @@ export class ApiClient {
       revision: job.revision,
       body: {},
     })
-  getCheck = (id: string) => this.request<InvoiceView>('/checks/' + id)
+  getCheck = (id: string, signal?: AbortSignal) =>
+    this.request<InvoiceView>('/checks/' + id, { signal })
   history = (id: string) => this.request<Types['History']>('/invoices/' + id + '/history')
   health = () => this.request<Record<string, boolean>>('/health/ready')
   linkOrder = (view: InvoiceView, body: Types['Selection']) => this.change(view, 'link-order', body)
@@ -203,7 +204,7 @@ export class ApiClient {
   reverse = (view: InvoiceView, body: Types['ReverseRequest']) => this.change(view, 'reverse', body)
   draft = (id: string) =>
     this.request<Types['Draft']>('/checks/' + id + '/draft', { method: 'POST', body: {} })
-  recheck = (view: InvoiceView) => this.change(view, 'recheck', {})
+  recheck = (view: InvoiceView, as_of?: string) => this.change(view, 'recheck', as_of ? { as_of } : {})
   confirm = (view: InvoiceView, id: string) => this.change(view, 'fields/' + id + '/confirm', {})
   correct = (view: InvoiceView, id: string, body: Types['Correction']) =>
     this.change(view, 'fields/' + id + '/correct', body)

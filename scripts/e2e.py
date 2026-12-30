@@ -48,6 +48,73 @@ def start(run, case):
         raise
 
 
+def verify_warehouse(book, doc, summary):
+    def records(name):
+        return list(book[name].iter_rows(min_row=3, values_only=True))
+
+    assert summary["Остатки при сверке"] == doc["input_versions"]["ledger_revision"]
+    assert summary.get("Остатки при выгрузке") == doc["current_ledger_revision"]
+    if doc["historical"]:
+        assert "Исторический" in summary["Статус на дату"]
+    if doc["amounts"]:
+        assert Decimal(str(summary["Отклонение цены"])) == Decimal(
+            doc["amounts"]["price_delta"]
+        )
+        assert Decimal(str(summary["Отклонение количества"])) == Decimal(
+            doc["amounts"]["quantity_delta"]
+        )
+    assert [r[14] for r in records("Строки")] == [
+        line["covered"] for line in doc["lines"]
+    ]
+    for row, line in zip(records("Остатки"), doc["stock"], strict=True):
+        assert row[10] == line["order_line_id"]
+        assert row[3:8] == tuple(
+            line[k]
+            for k in (
+                "ordered_qty",
+                "received_qty",
+                "returned_qty",
+                "allocated_qty",
+                "order_available",
+            )
+        )
+        assert row[8] == (
+            "Нет данных"
+            if line["receipt_available"] is None
+            else line["receipt_available"]
+        )
+    original = {
+        r["receipt_line_id"]: (item, r)
+        for item in doc["inventory"]["receipts"]
+        for r in item["lines"]
+    }
+    lots = [lot for line in doc["stock"] for lot in line["lots"]]
+    for row, lot in zip(records("Партии"), lots, strict=True):
+        header, source = original[lot["receipt_line_id"]]
+        assert row[1] == header["receipt_number"] and row[3] == source["source_row"]
+        assert row[4:8] == tuple(
+            lot[k]
+            for k in ("received_qty", "returned_qty", "allocated_qty", "available")
+        )
+        assert row[10:] == (
+            lot["receipt_line_id"],
+            lot["receipt_id"],
+            header["source_hash"],
+        )
+    expected = [("План", p, None) for p in doc["allocation_plan"]]
+    for event in doc["decisions"]:
+        for label, key in [("Согласовано", "allocations"), ("Сторно", "reversals")]:
+            expected.extend((label, p, event["id"]) for p in event.get(key, []))
+    for row, (label, p, decision) in zip(records("Движения"), expected, strict=True):
+        assert row[0] == label and row[5] == p["qty"]
+        assert row[8:] == (
+            p["receipt_line_id"],
+            decision,
+            p.get("allocation_id") or p.get("reversal_id"),
+            p.get("reversed_id"),
+        )
+
+
 def verify(book: Path, report: Path):
     from openpyxl import load_workbook
 
@@ -64,6 +131,8 @@ def verify(book: Path, report: Path):
             )
         else:
             assert summary["Сумма к проверке"] is None
+        if doc["mode"] == "three_way":
+            verify_warehouse(workbook, doc, summary)
         if "Симуляция ошибки OCR" in doc.get("diagnostics", []):
             assert summary["Примечание"] == "Симуляция ошибки OCR"
         assert not any(c.data_type == "f" for s in workbook for row in s for c in row)

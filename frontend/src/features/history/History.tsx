@@ -14,6 +14,7 @@ const snapshots: Record<string, string> = {
   confirm_field: 'Прочтение подтверждено',
   correct_field: 'Исправлено поле',
   recheck: 'Повторная сверка',
+  historical_check: 'Сверка на дату',
   link_line: 'Изменено сопоставление строки',
   resolve_duplicate: 'Разобран возможный дубль',
 }
@@ -23,6 +24,7 @@ const events: Record<string, string> = {
   'job.cancel': 'Запрошена отмена обработки',
   decide_check: 'Решение по счёту',
   reverse_decision: 'Решение отменено',
+  allocation_review: 'Пересмотр после возврата',
   duplicate_linked: 'Связана копия счёта',
   invoice_replaced: 'Счёт заменён новой редакцией',
   'invoice.received': 'Счёт загружен',
@@ -79,6 +81,14 @@ export function History() {
                       Отчёт на момент решения
                     </a>
                   )}
+                {event.command === 'allocation_review' && (
+                  <p>
+                    Возврат {String(event.details.return_number)} · {String(event.details.qty)} шт.
+                  </p>
+                )}
+                {typeof event.details.ledger_revision === 'number' && (
+                  <small>Журнал склада · запись {event.details.ledger_revision}</small>
+                )}
                 {typeof event.details.path === 'string' && (
                   <small>
                     {describe(event.details.path)} · {String(event.details.previous_value ?? '—')} →{' '}

@@ -6,7 +6,7 @@ import {
   type CSSProperties,
   type PointerEvent,
 } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   ArrowLeft,
@@ -17,7 +17,7 @@ import {
   RefreshCw,
   ShieldAlert,
 } from 'lucide-react'
-import { api, type Field, type InvoiceView } from '../../api/client'
+import { api, ApiError, type Types, type Field, type InvoiceView } from '../../api/client'
 import { decisions, day, money, when } from '../../app/format'
 import { useWorkspace } from '../../app/context'
 import { Busy, ErrorBox, Status } from '../../components/ui'
@@ -27,6 +27,7 @@ import { JobProgress } from '../inbox/BatchUpload'
 import { DecisionControls } from '../checks/DecisionDialog'
 import { ExportPanel } from '../checks/ExportPanel'
 import { Findings } from '../checks/Findings'
+import { ReceiptImport } from '../receipts/ReceiptImport'
 import { OrderPicker } from './OrderPicker'
 import { Positions } from './Positions'
 import './Review.css'
@@ -35,11 +36,14 @@ export function Review({ snapshot = false }: { snapshot?: boolean }) {
   const { id = '' } = useParams()
   const item = useQuery({
     queryKey: [snapshot ? 'check' : 'invoice', id],
-    queryFn: ({ signal }) => (snapshot ? api.getCheck(id) : api.getInvoice(id, signal)),
+    queryFn: ({ signal }) => (snapshot ? api.getCheck(id, signal) : api.getInvoice(id, signal)),
+    // Another invoice may have consumed or released the same lot since the last visit.
+    refetchOnMount: 'always',
+    gcTime: 0,
     refetchOnWindowFocus: false,
     refetchInterval: (q) => (q.state.data && processing(q.state.data.processing_status) ? 1200 : false),
   })
-  const data = item.data
+  const data = item.isFetchedAfterMount && item.isSuccess ? item.data : undefined
   if (data?.check)
     return <Document key={id} data={data} snapshot={snapshot} reload={() => void item.refetch()} />
   return (
@@ -48,7 +52,7 @@ export function Review({ snapshot = false }: { snapshot?: boolean }) {
         <ArrowLeft />
         Входящие
       </Link>
-      {item.isPending ? (
+      {item.isPending || (!item.isFetchedAfterMount && item.isFetching) ? (
         <Busy />
       ) : item.error ? (
         <ErrorBox error={item.error} retry={() => void item.refetch()} />
@@ -148,6 +152,8 @@ function Document({
   const [tab, switchTo] = useState('check')
   const [width, resize] = useState(55)
   const [height, setHeight] = useState(25)
+  const [receipt, setReceipt] = useState<{ balance: Types['Balance']; view: InvoiceView }>()
+  const navigate = useNavigate()
   const [picker, setPicker] = useState<InvoiceView>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>()
@@ -215,18 +221,63 @@ function Document({
     )
     if (updated.previous_invoice_id)
       void cache.invalidateQueries({ queryKey: ['invoice', updated.previous_invoice_id] })
-    for (const name of ['inbox', 'history', 'check']) void cache.invalidateQueries({ queryKey: [name] })
+    for (const name of ['inbox', 'history', 'check', 'orders'])
+      void cache.invalidateQueries({ queryKey: [name] })
     setError(undefined)
     notify(notice)
   }
-  async function recheck() {
+  async function openReceipt() {
+    if (!order || busy) return
+    setBusy(true)
+    setError(undefined)
+    try {
+      const latest = await api.balance(order.order_id)
+      if (
+        latest.order_version_id !== order.version_id ||
+        latest.ledger_revision !== check.input_versions?.ledger_revision
+      ) {
+        reload()
+        throw new ApiError(409, {
+          code: 'STALE_ALLOCATION',
+          message: 'Остатки или заказ изменились. Проверьте обновлённый счёт.',
+        })
+      }
+      setReceipt({ balance: latest, view: data })
+    } catch (e) {
+      setError(e)
+    } finally {
+      setBusy(false)
+    }
+  }
+  async function showHistorical(at: string) {
     if (busy) return
     setBusy(true)
     setError(undefined)
     try {
-      save(await api.recheck(data), 'Сверка обновлена.')
+      const result = await api.recheck(data, at)
+      if (result.check?.historical) {
+        void cache.invalidateQueries({ queryKey: ['history', id] })
+        void navigate('/checks/' + result.check.id)
+      }
+    } catch (e) {
+      setError(e)
+    } finally {
+      setBusy(false)
+    }
+  }
+  async function recheck(posted?: { view: InvoiceView; message: string }) {
+    if (busy) return
+    setBusy(true)
+    setError(undefined)
+    try {
+      const updated = await api.recheck(posted?.view ?? data)
+      save(updated, (posted ? posted.message + '. ' : '') + 'Сверка обновлена.')
       select(undefined)
     } catch (e) {
+      if (posted) {
+        notify(posted.message + '. Сверка пока не обновлена. Проверьте счёт заново.')
+        reload()
+      }
       setError(e)
     } finally {
       setBusy(false)
@@ -275,8 +326,13 @@ function Document({
                 ? 'Копия · открыть исходный счёт'
                 : 'Заменён · открыть новую редакцию'}
             </Link>
+          ) : data.stock_warnings?.length ? (
+            <span className="badge blocked">
+              <ShieldAlert />
+              Дефицит после согласования
+            </span>
           ) : (
-            <Status status={check.check_status} />
+            !stale && <Status status={check.check_status} />
           )}
           {order && (
             <span className="mode-text">
@@ -293,7 +349,9 @@ function Document({
           {stale && (
             <span className="outdated">
               <ShieldAlert />
-              Сверка устарела. Выберите актуальную версию заказа.
+              {check.stock_changed
+                ? 'Изменились остатки. Повторите сверку.'
+                : 'Сверка устарела. Выберите актуальную версию заказа.'}
             </span>
           )}
         </div>
@@ -341,6 +399,11 @@ function Document({
             }}
             save={save}
             readOnly={readOnly}
+            stockActions={
+              snapshot || data.closed_as
+                ? undefined
+                : { busy, receive: () => void openReceipt(), compare: (at) => void showHistorical(at) }
+            }
             openOrder={() => setPicker(data)}
             pickQueueField={(fieldId) => {
               const field = data.fields.find((f) => f.id === fieldId)
@@ -376,7 +439,7 @@ function Document({
         <div className="row review-actions">
           <ExportPanel data={data} />
           {!snapshot && data.allowed_actions.includes('recheck') && (
-            <button className="button" disabled={busy} onClick={recheck}>
+            <button className="button" disabled={busy} onClick={() => void recheck()}>
               <RefreshCw />
               {busy ? 'Проверяем…' : 'Проверить заново'}
             </button>
@@ -398,6 +461,20 @@ function Document({
           </div>
         )}
       </footer>
+      {receipt && (
+        <ReceiptImport
+          balance={receipt.balance}
+          onClose={() => {
+            setReceipt(undefined)
+            reload()
+          }}
+          onComplete={(message) => {
+            setReceipt(undefined)
+            void cache.invalidateQueries({ queryKey: ['orders'] })
+            void recheck({ view: receipt.view, message })
+          }}
+        />
+      )}
       {picker && (
         <OrderPicker
           data={picker}

@@ -30,3 +30,19 @@ export async function importLot(page: Page) {
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.locator('.lot')).toContainText('GR-8')
 }
+
+export function inboxLink(page: Page) {
+  return page
+    .getByRole('navigation', { name: 'Основное меню' })
+    .getByRole('link', { name: 'Входящие', exact: true })
+}
+export async function openStock(page: Page, file: string) {
+  await inboxLink(page).click()
+  await action(page, 'Загрузить счета').click()
+  await page.getByLabel('Выбрать счета').setInputFiles(example(file))
+  await page.getByRole('link', { name: 'Открыть', exact: true }).click()
+  await page.locator('.order-strip .button').click({ timeout: 30000 })
+  await page.getByRole('radio').check()
+  await action(page, 'Сверить с заказом').click()
+  await expect(page.locator('.order-strip')).toContainText('Сверка с приёмк')
+}

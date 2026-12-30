@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import './Stock.css'
 import { api, type Types } from '../../api/client'
 import { ErrorBox, Modal } from '../../components/ui'
 import { day, when } from '../../app/format'
@@ -244,7 +245,8 @@ export function CutoffForm({
   onClose: () => void
 }) {
   const [date, setDate] = useState(() => localTime(new Date(at)))
-  const cutoff = timestamp(date)
+  // Preserve the server's fractional seconds until the operator changes the time.
+  const cutoff = date === localTime(new Date(at)) ? at : timestamp(date)
   return (
     <Modal title="Остатки на момент" onClose={onClose}>
       <div className="modal-body stack">

@@ -1,24 +1,14 @@
-import { useDeferredValue, useState } from 'react'
+import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import {
-  ArrowLeft,
-  CalendarClock,
-  Download,
-  FileSpreadsheet,
-  History,
-  PackageCheck,
-  RefreshCw,
-  Undo2,
-  Warehouse,
-} from 'lucide-react'
+import { ArrowLeft, CalendarClock, FileSpreadsheet, RefreshCw, Warehouse } from 'lucide-react'
 import { api, type Types } from '../../api/client'
 import { useWorkspace } from '../../app/context'
-import { day, mode } from '../../app/format'
-import { Busy, ErrorBox, SearchBox } from '../../components/ui'
+import { mode } from '../../app/format'
+import { Busy, ErrorBox } from '../../components/ui'
 import { ReceiptImport } from './ReceiptImport'
 import { CutoffForm, ModeForm, ReturnForm } from './StockForms'
-import './Stock.css'
+import { BalanceLines, moment } from './Balance'
 
 type Balance = Types['Balance']
 type Line = Types['StockLine']
@@ -26,202 +16,6 @@ type Lot = Types['Lot']
 type Dialog =
   | { kind: 'receipt' | 'mode' | 'cutoff'; balance: Balance }
   | { kind: 'return'; balance: Balance; lot: Lot; line: Line }
-const stamp = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'short', timeStyle: 'medium' })
-const moment = (value: string) => stamp.format(new Date(value))
-const cut = (at: string) => '?' + new URLSearchParams({ as_of: at }).toString()
-
-function StockLine({
-  line,
-  historical,
-  onReturn,
-}: {
-  line: Line
-  historical: boolean
-  onReturn: (lot: Lot) => void
-}) {
-  const conflict = line.lots.some((l) => l.available < 0)
-  return (
-    <article className="card stock-line">
-      <header className="stock-intro">
-        <div>
-          <span className="stock-sku">{line.sku}</span>
-          <h2>{line.name}</h2>
-        </div>
-        <dl className="stock-figures">
-          <div>
-            <dt>В заказе</dt>
-            <dd>
-              {line.ordered_qty} {line.unit}
-            </dd>
-          </div>
-          <div>
-            <dt>Получено</dt>
-            <dd>
-              {line.received_qty} {line.unit}
-            </dd>
-          </div>
-          <div>
-            <dt>Возвращено</dt>
-            <dd>
-              {line.returned_qty} {line.unit}
-            </dd>
-          </div>
-          <div>
-            <dt>Распределено</dt>
-            <dd>
-              {line.allocated_qty} {line.unit}
-            </dd>
-          </div>
-          <div>
-            <dt>Свободно в заказе</dt>
-            <dd className={line.order_available < 0 ? 'negative' : ''}>
-              {line.order_available} {line.unit}
-            </dd>
-          </div>
-          <div className={conflict ? 'stock-low' : 'stock-ok'}>
-            <dt>Свободно на складе</dt>
-            <dd className="stock-free">
-              {line.receipt_available === null
-                ? 'Нет сведений'
-                : line.receipt_available + ' ' + line.unit}
-            </dd>
-          </div>
-        </dl>
-      </header>
-      {line.order_available < 0 && (
-        <p className="alert warning">
-          В счётах распределено больше, чем в версии заказа. Пересмотрите согласования.
-        </p>
-      )}
-      {conflict && (
-        <p className="alert warning">
-          Возврат затронул распределённые единицы. Проверьте согласованные счета этой партии.
-        </p>
-      )}
-      {line.lots.length === 0 ? (
-        <p className="stock-empty">У позиции пока нет проведённых приёмок.</p>
-      ) : (
-        line.lots.map((lot) => (
-          <section
-            className="lot"
-            key={lot.receipt_line_id}
-            aria-label={'Приёмка ' + lot.receipt_number}
-          >
-            <div className="lot-summary">
-              <div className="lot-heading">
-                <PackageCheck />
-                <div>
-                  <h3>
-                    {lot.receipt_number} · {day(lot.receipt_date)}
-                  </h3>
-                  <p className="muted note">
-                    Проведено {moment(lot.posted_at)} · Запись {lot.ledger_revision}
-                  </p>
-                </div>
-              </div>
-              <div className="lot-amount">
-                <span>
-                  Получено <b>{lot.received_qty}</b>
-                </span>
-                <span>
-                  Возвраты <b>{lot.returned_qty}</b>
-                </span>
-                <span>
-                  Распределено <b>{lot.allocated_qty}</b>
-                </span>
-                <span className={lot.available < 0 ? 'negative' : ''}>
-                  Свободно{' '}
-                  <b>
-                    {lot.available} {line.unit}
-                  </b>
-                </span>
-              </div>
-              {!historical && lot.returned_qty < lot.received_qty && (
-                <button className="button" onClick={() => onReturn(lot)}>
-                  <Undo2 />
-                  Оформить возврат
-                </button>
-              )}
-            </div>
-            <div className="row lot-links">
-              <a download className="link" href={'/api/v1/receipts/' + lot.receipt_id + '/original'}>
-                <Download />
-                Исходный XLSX · строка {lot.source_row}
-              </a>
-              <Link
-                className="link"
-                aria-label={'Срез после приёмки ' + lot.receipt_number}
-                to={cut(lot.posted_at)}
-              >
-                <History />
-                Срез после приёмки
-              </Link>
-            </div>
-            {lot.returns.map((ret) => (
-              <div className="lot-return" key={ret.return_id}>
-                <span>
-                  <b>
-                    Возврат {ret.return_number} · −{ret.qty} {line.unit}
-                  </b>{' '}
-                  · {moment(ret.returned_at)}
-                </span>
-                <p>{ret.reason}</p>
-                <Link className="link" to={cut(ret.posted_at)}>
-                  Срез после возврата {ret.return_number}
-                </Link>
-              </div>
-            ))}
-          </section>
-        ))
-      )}
-    </article>
-  )
-}
-
-function Lines({ balance, onReturn }: { balance: Balance; onReturn: (lot: Lot, line: Line) => void }) {
-  const [query, search] = useState('')
-  const [count, show] = useState(25)
-  const term = useDeferredValue(query).trim().toLocaleLowerCase()
-  const matching = balance.lines.filter(
-    (l) =>
-      !term ||
-      [l.sku, l.name, ...l.lots.map((r) => r.receipt_number)].some((x) =>
-        x.toLocaleLowerCase().includes(term),
-      ),
-  )
-  return (
-    <>
-      {balance.lines.length > 1 && (
-        <div className="split">
-          <SearchBox
-            label="Поиск по артикулу, названию или приёмке"
-            value={query}
-            onChange={(v) => {
-              search(v)
-              show(25)
-            }}
-          />
-          <p className="muted note" role="status">
-            Найдено позиций {matching.length} из {balance.lines.length}
-          </p>
-        </div>
-      )}
-      {matching.slice(0, count).map((l) => (
-        <StockLine
-          key={l.order_line_id}
-          line={l}
-          historical={balance.historical}
-          onReturn={(lot) => onReturn(lot, l)}
-        />
-      ))}
-      {matching.length > count && (
-        <button className="button" onClick={() => show((n) => n + 25)}>
-          Ещё позиции
-        </button>
-      )}
-    </>
-  )
-}
 
 export function Stock() {
   const { id = '' } = useParams()
@@ -240,7 +34,7 @@ export function Stock() {
     open(undefined)
     void cache.invalidateQueries({ queryKey: ['orders'] })
     void cache.invalidateQueries({ queryKey: ['invoice'] })
-    void cache.invalidateQueries({ queryKey: ['invoices'] })
+    for (const key of ['inbox', 'history', 'check']) void cache.invalidateQueries({ queryKey: [key] })
   }
   function done(message: string) {
     refresh()
@@ -331,7 +125,7 @@ export function Stock() {
               </p>
             )}
             {active ? (
-              <Lines
+              <BalanceLines
                 balance={balance}
                 onReturn={(lot, line) => open({ kind: 'return', balance, line, lot })}
               />

@@ -9,11 +9,13 @@ import { documentView } from '../../test/review'
 import { Review } from './Review'
 import { rotatePoint } from '../../components/PageCanvas'
 
-function launch(view = documentView()) {
+function launch(view = documentView(), cached?: ReturnType<typeof documentView>) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 15000 } } })
+  if (cached) client.setQueryData(['invoice', 'bill-id'], cached)
   const notify = vi.fn()
   vi.spyOn(api, 'getInvoice').mockResolvedValue(view)
   render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <QueryClientProvider client={client}>
       <WorkspaceContext.Provider
         value={{
           actor: { id: 'a', login: 'test', profile: 'test', csrf: 'test', role: 'operator' },
@@ -398,4 +400,269 @@ it('объясняет обязательную сверку цены по ра�
   await user.click(screen.getByText('Как прочитано поле'))
   expect(screen.getByText(/Обязательная проверка по оригиналу/)).toBeVisible()
   expect(screen.queryByText('RASTER_REVIEW_REQUIRED')).toBeNull()
+})
+
+function withReceipts() {
+  const view = documentView()
+  const check = view.check!
+  const order = view.order!
+  order.mode = check.mode = 'three_way'
+  order.payment_basis = 'on_receipt'
+  order.ledger_revision = view.current_ledger_revision = 7
+  check.input_versions = {
+    ledger_revision: 7,
+    document: 'pdf',
+    order: 'version-id',
+    invoice_revision: view.revision,
+  }
+  view.inventory = {
+    ledger_revision: 7,
+    receipts: [
+      {
+        receipt_id: 'r1',
+        receipt_number: 'GR-57',
+        received_at: check.as_of,
+        posted_at: check.as_of,
+        receipt_date: '2026-03-10',
+        source_version_id: 's1',
+        source_hash: 'hash',
+        ledger_revision: 7,
+        lines: [{ receipt_line_id: 'lot', order_line_id: 'ordered', qty: 10, source_row: 12 }],
+      },
+    ],
+    returns: [],
+    allocations: [],
+    reversals: [],
+  }
+  check.stock = [
+    {
+      order_line_id: 'ordered',
+      ordered_qty: 10,
+      received_qty: 10,
+      returned_qty: 0,
+      allocated_qty: 0,
+      receipt_available: 10,
+      order_available: 10,
+      lots: [
+        {
+          receipt_id: 'r1',
+          receipt_line_id: 'lot',
+          order_line_id: 'ordered',
+          received_at: check.as_of,
+          received_qty: 10,
+          returned_qty: 0,
+          allocated_qty: 0,
+          available: 10,
+          allocation_ids: [],
+          decision_ids: [],
+        },
+      ],
+    },
+  ]
+  check.allocation_plan = [
+    { invoice_line_id: 'row', order_line_id: 'ordered', receipt_line_id: 'lot', qty: 10 },
+  ]
+  view.allowed_actions = ['accept_with_reason', 'dispute', 'recheck', 'export']
+  return view
+}
+
+it('согласование включает версию проверенного плана, ссылка ведёт к партии', async () => {
+  const view = withReceipts()
+  const send = vi.spyOn(api, 'decide').mockResolvedValue(view)
+  const { user } = launch(view)
+  const panel = await screen.findByRole('region', { name: 'Покрытие по партиям' })
+  expect(panel).toHaveTextContent('План распределения')
+  expect(screen.getByRole('columnheader', { name: 'Свободно на складе' })).toBeVisible()
+  expect(screen.getByRole('cell', { name: '10 шт' })).toBeVisible()
+  expect(screen.getByRole('link', { name: /GR-57.*строка 12/ })).toHaveAttribute(
+    'href',
+    '/api/v1/receipts/r1/original',
+  )
+  await user.click(screen.getByRole('button', { name: 'Принять решение' }))
+  expect(screen.getByRole('dialog')).toHaveTextContent('GR-57')
+  await user.type(screen.getByLabelText('Основание по вопросу 1'), 'Согласование цены')
+  await user.click(screen.getByRole('button', { name: 'Подтвердить согласование' }))
+  await waitFor(() =>
+    expect(send).toHaveBeenCalledWith(view, expect.objectContaining({ expected_ledger_revision: 7 })),
+  )
+})
+
+it('нет данных склада отличается от нулевого остатка, приход доступен', async () => {
+  const view = withReceipts()
+  view.allowed_actions = ['recheck', 'dispute', 'export']
+  view.check!.allocation_plan = []
+  view.check!.stock![0]!.receipt_available = null
+  view.check!.stock![0]!.received_qty = 0
+  view.check!.stock![0]!.lots = []
+  view.inventory!.receipts = []
+  view.check!.pairs = []
+  view.check!.is_partial = true
+  view.check!.amounts = null
+  view.check!.accept_allowed = false
+  view.check!.findings[0]!.code = 'RECEIPT_MISSING'
+  launch(view)
+  const panel = await screen.findByRole('region', { name: 'Покрытие по партиям' })
+  expect(panel).toHaveTextContent('Нет данных склада')
+  expect(panel).not.toHaveTextContent('Принято 0')
+  expect(panel).not.toHaveTextContent('0,00')
+  expect(screen.getByRole('button', { name: 'Добавить приёмку' })).toBeEnabled()
+  expect(screen.queryByRole('button', { name: 'Принять решение' })).not.toBeInTheDocument()
+})
+
+it('старому плану нужна повторная сверка, даже если доступен номер новой ревизии', async () => {
+  const view = withReceipts()
+  view.check!.stock_changed = true
+  view.check!.freshness = 'stale'
+  view.check!.accept_allowed = false
+  view.current_ledger_revision = 8
+  view.allowed_actions = ['link_order', 'recheck', 'export']
+  launch(view)
+  const panel = await screen.findByRole('region', { name: 'Покрытие по партиям' })
+  expect(panel).toHaveTextContent('Остатки изменились')
+  expect(panel).toHaveTextContent('7')
+  expect(panel).toHaveTextContent('8')
+  expect(screen.queryByRole('button', { name: 'Принять решение' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Добавить приёмку' })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Проверить заново' })).toBeEnabled()
+})
+
+it('складские команды недоступны для проверки по полному заказу', async () => {
+  launch()
+  expect(await screen.findByText(/Склад не проверялся/)).toBeVisible()
+  expect(screen.queryByRole('region', { name: 'Покрытие по партиям' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Добавить приёмку' })).not.toBeInTheDocument()
+})
+
+it('при конфликте складской версии пересчёт не принимает новый план и сохраняет старый текст', async () => {
+  const view = withReceipts()
+  const changed = withReceipts()
+  changed.current_ledger_revision = 8
+  changed.check!.stock_changed = true
+  changed.check!.freshness = 'stale'
+  changed.allowed_actions = ['recheck', 'export']
+  const fresh = withReceipts()
+  fresh.current_ledger_revision = 8
+  fresh.check!.input_versions!.ledger_revision = 8
+  fresh.check!.id = 'next'
+  fresh.revision = 5
+  const send = vi
+    .spyOn(api, 'decide')
+    .mockRejectedValue(new ApiError(409, { code: 'STALE_ALLOCATION', message: 'Остатки изменились' }))
+  const recheck = vi.spyOn(api, 'recheck').mockResolvedValue(fresh)
+  const { user } = launch(view)
+  await user.click(await screen.findByRole('button', { name: 'Принять решение' }))
+  await user.type(screen.getByLabelText('Основание по вопросу 1'), 'Старая записка')
+  await user.click(screen.getByRole('button', { name: 'Подтвердить согласование' }))
+  vi.mocked(api.getInvoice).mockResolvedValue(changed)
+  await user.click(await screen.findByRole('button', { name: 'Сравнить версии' }))
+  await user.click(await screen.findByRole('button', { name: 'Пересчитать по текущим остаткам' }))
+  expect(await screen.findByText('Старая записка')).toBeVisible()
+  expect(screen.getByLabelText('Основание по вопросу 1')).toHaveValue('')
+  expect(screen.getByRole('button', { name: 'Подтвердить согласование' })).toBeDisabled()
+  expect(send).toHaveBeenCalledOnce()
+  expect(recheck).toHaveBeenCalledWith(changed)
+})
+
+it('дефицит после решения отделён от остатка исходной сверки', async () => {
+  const view = withReceipts()
+  view.check!.decision_status = 'accepted'
+  view.check!.check_status = 'matched'
+  view.check!.findings = []
+  view.allowed_actions = ['export']
+  view.current_ledger_revision = 9
+  view.stock_warnings = [
+    { code: 'RETURN_CONFLICT', available: -1, order_line_id: 'ordered', receipt_line_id: 'lot' },
+  ]
+  launch(view)
+  const panel = await screen.findByRole('region', { name: 'Покрытие по партиям' })
+  expect(panel).toHaveTextContent('Сейчас · журнал 9')
+  expect(panel).toHaveTextContent('Остаток −1 шт')
+  expect(panel).toHaveTextContent('При сверке на складе 10 шт')
+  expect(screen.getByRole('columnheader', { name: 'Остаток при сверке' })).toBeVisible()
+  expect(screen.queryByText('Нет расхождений')).not.toBeInTheDocument()
+  expect(screen.queryByText('Совпало')).not.toBeInTheDocument()
+})
+
+it('при переключении с согласования на спор видно, что товар останется свободным', async () => {
+  const view = withReceipts()
+  const send = vi.spyOn(api, 'decide').mockResolvedValue(view)
+  const { user } = launch(view)
+  await user.click(await screen.findByRole('button', { name: 'Принять решение' }))
+  expect(screen.getByRole('dialog')).toHaveTextContent(
+    'После согласования количество по плану будет занято.',
+  )
+  await user.click(screen.getByRole('button', { name: 'Оспорить' }))
+  expect(screen.getByRole('dialog')).toHaveTextContent('Спор сохранится без изменения остатков.')
+  expect(screen.getByRole('dialog')).not.toHaveTextContent('будет занято')
+  await user.type(screen.getByLabelText('Причина спора'), 'Требуется уточнение')
+  await user.click(screen.getByRole('button', { name: 'Подтвердить спор' }))
+  await waitFor(() =>
+    expect(send).toHaveBeenCalledWith(view, {
+      decision: 'disputed',
+      expected_ledger_revision: 7,
+      reason: 'Требуется уточнение',
+      check_id: view.check!.id,
+    }),
+  )
+})
+
+it.each([8, null])('лимит заказа сохраняется при остатке приёмки %s', async (free) => {
+  const view = withReceipts()
+  view.allowed_actions = ['dispute', 'recheck', 'export']
+  const check = view.check!
+  const line = check.stock![0]!
+  line.order_available = 9
+  line.receipt_available = free
+  line.received_qty = free ?? 0
+  if (free === null) {
+    line.lots = []
+    view.inventory!.receipts = []
+  } else {
+    line.lots[0]!.available = free
+    line.lots[0]!.received_qty = free
+  }
+  check.allocation_plan = []
+  check.accept_allowed = false
+  check.findings = ['ORDER_QTY_EXCEEDED', free === null ? 'RECEIPT_MISSING' : 'RECEIPT_QTY_SHORT'].map(
+    (code, index) => ({
+      ...check.findings[0]!,
+      id: 'issue' + index,
+      code,
+      blocking: true,
+      order_line_id: 'ordered',
+    }),
+  )
+  const { user } = launch(view)
+  const panel = await screen.findByRole('region', { name: 'Покрытие по партиям' })
+  for (const index of [0, 1]) {
+    if (index) await user.click(screen.getByRole('button', { name: 'Следующий вопрос' }))
+    expect(panel).toHaveTextContent('На 1 шт. больше остатка заказа')
+    expect(panel).toHaveTextContent(
+      free === null ? 'Нет данных склада' : '2 шт. без подтверждения приёмки',
+    )
+    expect(screen.queryByRole('button', { name: 'Принять решение' })).not.toBeInTheDocument()
+  }
+})
+
+it('при возвращении к счёту не показывает план из кэша до ответа сервера', async () => {
+  const old = withReceipts()
+  const changed = withReceipts()
+  changed.check!.freshness = 'stale'
+  changed.check!.stock_changed = true
+  changed.allowed_actions = ['recheck', 'export']
+  changed.current_ledger_revision = 8
+  launch(changed, old)
+  expect(screen.queryByRole('button', { name: 'Принять решение' })).not.toBeInTheDocument()
+  expect(await screen.findByText(/Остатки изменились · журнал/)).toBeVisible()
+  expect(api.getInvoice).toHaveBeenCalledOnce()
+})
+
+it('после отказа в доступе первоначальное содержимое не показывается из кэша', async () => {
+  vi.spyOn(api, 'getInvoice').mockRejectedValueOnce(
+    new ApiError(403, { code: 'DENIED', message: 'Доступ закрыт' }),
+  )
+  launch(withReceipts(), withReceipts())
+  expect(await screen.findByRole('alert')).toBeVisible()
+  expect(screen.queryByRole('region', { name: 'Покрытие по партиям' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Принять решение' })).not.toBeInTheDocument()
 })

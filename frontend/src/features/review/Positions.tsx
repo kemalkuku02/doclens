@@ -22,6 +22,18 @@ export function Positions({
     const map = new Map(data.fields.map((f) => [f.path, f]))
     const pairs = new Map(check.pairs.map((p) => [p.line_id, p]))
     const orders = new Map(data.order?.lines.map((l) => [l.line_id, l]))
+    const balances = new Map(check.stock?.map((row) => [row.order_line_id, row]))
+    // A missing receipt blocks the monetary pair but still identifies the order line.
+    const stockLinks = new Map(
+      check.findings
+        .filter(
+          (f) =>
+            f.line_id &&
+            f.order_line_id &&
+            ['RECEIPT_MISSING', 'ALLOCATION_CONFLICT', 'RETURN_CONFLICT'].includes(f.code),
+        )
+        .map((f) => [f.line_id, f.order_line_id]),
+    )
     const open = check.decision_status !== 'accepted' && !data.closed_as
     const issues = new Set(open ? check.findings.map((f) => f.line_id) : [])
     const additional = new Map(
@@ -31,15 +43,17 @@ export function Positions({
     const list = (data.invoice?.lines ?? []).map((line, i) => {
       const fields = (name: string) => map.get('invoice.lines.' + i + '.' + name)
       const pair = pairs.get(line.line_id!)
-      const order = pair && orders.get(pair.order_line_id)
-      if (pair) orders.delete(pair.order_line_id)
+      const orderId = pair?.order_line_id ?? stockLinks.get(line.line_id!)
+      const order = orderId ? orders.get(orderId) : undefined
+      const balance = orderId ? balances.get(orderId) : undefined
+      if (orderId) orders.delete(orderId)
       const values = ['sku', 'name', 'unit', 'qty', 'price', 'line_total', 'vat_rate'].map(fields)
       const uncertain = values.some((f) => f && isUncertain(f))
       const unreviewed = values.some((f) => f && f.verification === 'unreviewed')
       const issue = issues.has(line.line_id!)
       const risk = Math.min(...values.map((f) => (f && additional.get(f.id)) ?? additional.size))
       const priority = !open ? 0 : blocked.has(line.line_id!) ? 0 : uncertain ? 1 : issue ? 2 : 3 + risk
-      return { i, line, fields, pair, order, unreviewed, issue, priority }
+      return { i, line, fields, pair, order, balance, unreviewed, issue, priority }
     })
     return { list, header: data.fields.filter((f) => !f.line_id), unused: [...orders.values()] }
   }, [data, check])
@@ -201,6 +215,15 @@ export function Positions({
                 <th>Наименование</th>
                 <th>Ед.</th>
                 <th className="right">Кол-во · заказ / счёт</th>
+                {check.mode === 'three_way' && (
+                  <th className="right">
+                    {check.decision_status === 'pending' &&
+                    check.freshness === 'current' &&
+                    !check.historical
+                      ? 'Свободно на складе'
+                      : 'Остаток при сверке'}
+                  </th>
+                )}
                 <th className="right">Цена · заказ / счёт</th>
                 <th className="right">Сумма по счёту</th>
                 <th className="right">Разница</th>
@@ -208,7 +231,7 @@ export function Positions({
             </thead>
             <tbody>
               {padTop > 0 && <tr aria-hidden="true" style={{ height: padTop }} />}
-              {items.map(({ index, item: { i, line, fields, order, pair, issue } }) => (
+              {items.map(({ index, item: { i, line, fields, order, pair, issue, balance } }) => (
                 <tr
                   key={line.line_id}
                   aria-rowindex={index + 2}
@@ -226,6 +249,24 @@ export function Positions({
                     <span className="muted">{order?.qty ?? '—'} / </span>
                     {cell(fields('qty'), i)}
                   </td>
+                  {check.mode === 'three_way' && (
+                    <td
+                      className={
+                        'right' +
+                        (balance?.receipt_available != null &&
+                        line.qty != null &&
+                        balance.receipt_available < line.qty
+                          ? ' strong delta'
+                          : '')
+                      }
+                    >
+                      {!balance
+                        ? '—'
+                        : balance.receipt_available === null
+                          ? 'Нет данных'
+                          : balance.receipt_available + ' ' + (order?.unit ?? line.unit ?? '')}
+                    </td>
+                  )}
                   <td className="right">
                     <span className="muted">{money(order?.price, false, data.order?.currency)} / </span>
                     {cell(fields('price'), i, 'Цена по счёту, строка ' + (i + 1))}
