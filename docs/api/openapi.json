@@ -439,6 +439,16 @@
             "title": "Input Digest",
             "type": "string"
           },
+          "input_versions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CheckSources"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "is_partial": {
             "title": "Is Partial",
             "type": "boolean"
@@ -539,6 +549,65 @@
           "skipped"
         ],
         "title": "Check",
+        "type": "object"
+      },
+      "CheckSources": {
+        "additionalProperties": true,
+        "properties": {
+          "document": {
+            "format": "uuid",
+            "title": "Document",
+            "type": "string"
+          },
+          "invoice_revision": {
+            "title": "Invoice Revision",
+            "type": "integer"
+          },
+          "ledger_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ledger Revision"
+          },
+          "order": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order"
+          },
+          "receipts": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipts"
+          }
+        },
+        "required": [
+          "document",
+          "order",
+          "invoice_revision"
+        ],
+        "title": "CheckSources",
         "type": "object"
       },
       "CheckStatus": {
@@ -2057,6 +2126,251 @@
         "title": "ImportPreview",
         "type": "object"
       },
+      "Inventory": {
+        "additionalProperties": true,
+        "properties": {
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/InventoryAllocation"
+            },
+            "title": "Allocations",
+            "type": "array"
+          },
+          "ledger_revision": {
+            "title": "Ledger Revision",
+            "type": "integer"
+          },
+          "receipts": {
+            "items": {
+              "$ref": "#/components/schemas/InventoryReceipt"
+            },
+            "title": "Receipts",
+            "type": "array"
+          },
+          "returns": {
+            "items": {
+              "$ref": "#/components/schemas/Returned"
+            },
+            "title": "Returns",
+            "type": "array"
+          },
+          "reversals": {
+            "items": {
+              "$ref": "#/components/schemas/InventoryReversal"
+            },
+            "title": "Reversals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ledger_revision",
+          "receipts",
+          "returns",
+          "allocations",
+          "reversals"
+        ],
+        "title": "Inventory",
+        "type": "object"
+      },
+      "InventoryAllocation": {
+        "additionalProperties": true,
+        "properties": {
+          "allocation_id": {
+            "format": "uuid",
+            "title": "Allocation Id",
+            "type": "string"
+          },
+          "check_id": {
+            "format": "uuid",
+            "title": "Check Id",
+            "type": "string"
+          },
+          "decision_id": {
+            "format": "uuid",
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "invoice_id": {
+            "format": "uuid",
+            "title": "Invoice Id",
+            "type": "string"
+          },
+          "invoice_line_id": {
+            "format": "uuid",
+            "title": "Invoice Line Id",
+            "type": "string"
+          },
+          "ledger_revision": {
+            "title": "Ledger Revision",
+            "type": "integer"
+          },
+          "order_line_id": {
+            "format": "uuid",
+            "title": "Order Line Id",
+            "type": "string"
+          },
+          "posted_at": {
+            "title": "Posted At",
+            "type": "string"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          },
+          "receipt_line_id": {
+            "format": "uuid",
+            "title": "Receipt Line Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoice_line_id",
+          "order_line_id",
+          "receipt_line_id",
+          "qty",
+          "allocation_id",
+          "invoice_id",
+          "check_id",
+          "decision_id",
+          "ledger_revision",
+          "posted_at"
+        ],
+        "title": "InventoryAllocation",
+        "type": "object"
+      },
+      "InventoryLine": {
+        "additionalProperties": true,
+        "properties": {
+          "order_line_id": {
+            "format": "uuid",
+            "title": "Order Line Id",
+            "type": "string"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          },
+          "receipt_line_id": {
+            "format": "uuid",
+            "title": "Receipt Line Id",
+            "type": "string"
+          },
+          "source_row": {
+            "title": "Source Row",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "receipt_line_id",
+          "order_line_id",
+          "qty",
+          "source_row"
+        ],
+        "title": "InventoryLine",
+        "type": "object"
+      },
+      "InventoryReceipt": {
+        "additionalProperties": true,
+        "properties": {
+          "ledger_revision": {
+            "title": "Ledger Revision",
+            "type": "integer"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/InventoryLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "posted_at": {
+            "title": "Posted At",
+            "type": "string"
+          },
+          "receipt_date": {
+            "title": "Receipt Date",
+            "type": "string"
+          },
+          "receipt_id": {
+            "format": "uuid",
+            "title": "Receipt Id",
+            "type": "string"
+          },
+          "receipt_number": {
+            "title": "Receipt Number",
+            "type": "string"
+          },
+          "received_at": {
+            "title": "Received At",
+            "type": "string"
+          },
+          "source_hash": {
+            "title": "Source Hash",
+            "type": "string"
+          },
+          "source_version_id": {
+            "format": "uuid",
+            "title": "Source Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "receipt_id",
+          "receipt_number",
+          "receipt_date",
+          "received_at",
+          "posted_at",
+          "source_version_id",
+          "source_hash",
+          "ledger_revision",
+          "lines"
+        ],
+        "title": "InventoryReceipt",
+        "type": "object"
+      },
+      "InventoryReversal": {
+        "additionalProperties": true,
+        "properties": {
+          "decision_id": {
+            "format": "uuid",
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "ledger_revision": {
+            "title": "Ledger Revision",
+            "type": "integer"
+          },
+          "posted_at": {
+            "title": "Posted At",
+            "type": "string"
+          },
+          "previous_decision_id": {
+            "format": "uuid",
+            "title": "Previous Decision Id",
+            "type": "string"
+          },
+          "reversal_id": {
+            "format": "uuid",
+            "title": "Reversal Id",
+            "type": "string"
+          },
+          "reversed_id": {
+            "format": "uuid",
+            "title": "Reversed Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reversal_id",
+          "reversed_id",
+          "decision_id",
+          "previous_decision_id",
+          "ledger_revision",
+          "posted_at"
+        ],
+        "title": "InventoryReversal",
+        "type": "object"
+      },
       "Invoice": {
         "additionalProperties": true,
         "properties": {
@@ -2327,6 +2641,16 @@
           "filename": {
             "title": "Filename",
             "type": "string"
+          },
+          "inventory": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Inventory"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "invoice": {
             "anyOf": [
@@ -2739,6 +3063,13 @@
             "title": "Allocation Ids",
             "type": "array"
           },
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/LotAllocation"
+            },
+            "title": "Allocations",
+            "type": "array"
+          },
           "available": {
             "title": "Available",
             "type": "integer"
@@ -2833,6 +3164,7 @@
           }
         },
         "required": [
+          "allocations",
           "allocation_ids",
           "decision_ids",
           "receipt_line_id",
@@ -2856,6 +3188,95 @@
           "returns"
         ],
         "title": "Lot",
+        "type": "object"
+      },
+      "LotAllocation": {
+        "additionalProperties": true,
+        "properties": {
+          "allocation_id": {
+            "format": "uuid",
+            "title": "Allocation Id",
+            "type": "string"
+          },
+          "check_id": {
+            "format": "uuid",
+            "title": "Check Id",
+            "type": "string"
+          },
+          "decision_id": {
+            "format": "uuid",
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "invoice_id": {
+            "format": "uuid",
+            "title": "Invoice Id",
+            "type": "string"
+          },
+          "invoice_line_id": {
+            "format": "uuid",
+            "title": "Invoice Line Id",
+            "type": "string"
+          },
+          "invoice_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoice Number"
+          },
+          "ledger_revision": {
+            "title": "Ledger Revision",
+            "type": "integer"
+          },
+          "order_line_id": {
+            "format": "uuid",
+            "title": "Order Line Id",
+            "type": "string"
+          },
+          "posted_at": {
+            "title": "Posted At",
+            "type": "string"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          },
+          "receipt_line_id": {
+            "format": "uuid",
+            "title": "Receipt Line Id",
+            "type": "string"
+          },
+          "reversal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InventoryReversal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "invoice_line_id",
+          "order_line_id",
+          "receipt_line_id",
+          "qty",
+          "allocation_id",
+          "invoice_id",
+          "check_id",
+          "decision_id",
+          "ledger_revision",
+          "posted_at",
+          "invoice_number",
+          "reversal"
+        ],
+        "title": "LotAllocation",
         "type": "object"
       },
       "Me": {
@@ -5501,7 +5922,7 @@
         ],
         "summary": "Receipt Template",
         "tags": [
-          "orders"
+          "receipts"
         ]
       }
     },
@@ -9015,7 +9436,7 @@
         ],
         "summary": "Read Balance",
         "tags": [
-          "orders"
+          "receipts"
         ]
       }
     },
@@ -9361,7 +9782,7 @@
         ],
         "summary": "Original Receipt",
         "tags": [
-          "orders"
+          "receipts"
         ]
       }
     },
@@ -9507,7 +9928,7 @@
         ],
         "summary": "Post Return",
         "tags": [
-          "orders"
+          "receipts"
         ]
       }
     },

@@ -17,6 +17,7 @@ from doclens.http.routes import (
     imports,
     invoices,
     lesson,
+    receipts,
     sessions,
 )
 from doclens.http.static import WEB, serve_ui
@@ -47,6 +48,7 @@ def create_app(settings: Settings, static_dir: Path = WEB) -> FastAPI:
     register_errors(app)
     app.include_router(sessions.router)
     app.include_router(imports.router)
+    app.include_router(receipts.router)
     app.include_router(invoices.router)
     app.include_router(checks.router)
     app.include_router(decisions.router)

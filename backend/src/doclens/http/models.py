@@ -221,7 +221,16 @@ class CheckedBalance(DTO):
     lots: list[CheckedLot]
 
 
+class CheckSources(DTO):
+    ledger_revision: int | None = None
+    receipts: list[UUID] | None = None
+    document: UUID
+    order: UUID | None
+    invoice_revision: int
+
+
 class Check(DTO):
+    input_versions: CheckSources | None = None
     historical: bool | None = None
     stock_changed: bool | None = None
     stock: list[CheckedBalance] | None = None
@@ -317,7 +326,66 @@ class ReviewQueue(DTO):
     policy: str
 
 
+class Returned(DTO):
+    affected_decision_ids: list[UUID] | None = None
+    return_id: UUID
+    order_id: UUID
+    receipt_line_id: UUID
+    return_number: str
+    returned_at: str
+    qty: int
+    reason: str
+    posted_at: str
+    ledger_revision: int
+
+
+class InventoryLine(DTO):
+    receipt_line_id: UUID
+    order_line_id: UUID
+    qty: int
+    source_row: int
+
+
+class InventoryReceipt(DTO):
+    receipt_id: UUID
+    receipt_number: str
+    receipt_date: str
+    received_at: str
+    posted_at: str
+    source_version_id: UUID
+    source_hash: str
+    ledger_revision: int
+    lines: list[InventoryLine]
+
+
+class InventoryAllocation(Assignment):
+    allocation_id: UUID
+    invoice_id: UUID
+    check_id: UUID
+    decision_id: UUID
+    ledger_revision: int
+    posted_at: str
+
+
+class InventoryReversal(DTO):
+    reversal_id: UUID
+    reversed_id: UUID
+    decision_id: UUID
+    previous_decision_id: UUID
+    ledger_revision: int
+    posted_at: str
+
+
+class Inventory(DTO):
+    ledger_revision: int
+    receipts: list[InventoryReceipt]
+    returns: list[Returned]
+    allocations: list[InventoryAllocation]
+    reversals: list[InventoryReversal]
+
+
 class InvoiceView(DTO):
+    inventory: Inventory | None = None
     current_ledger_revision: int | None = None
     stock_warnings: list[StockWarning] | None = None
     review_queue: ReviewQueue | None = None
@@ -476,20 +544,13 @@ class Receipt(ReceiptHeader):
     lines: list[PostedItem]
 
 
-class Returned(DTO):
-    affected_decision_ids: list[UUID] | None = None
-    return_id: UUID
-    order_id: UUID
-    receipt_line_id: UUID
-    return_number: str
-    returned_at: str
-    qty: int
-    reason: str
-    posted_at: str
-    ledger_revision: int
+class LotAllocation(InventoryAllocation):
+    invoice_number: str | None
+    reversal: InventoryReversal | None
 
 
 class Lot(DTO):
+    allocations: list[LotAllocation]
     allocation_ids: list[UUID]
     decision_ids: list[UUID]
     receipt_line_id: UUID

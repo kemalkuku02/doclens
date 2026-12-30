@@ -103,6 +103,234 @@ def section(
     return sheet
 
 
+def stock_summary(summary: Any, report: dict[str, Any]) -> None:
+    revision = report["inventory"].get("ledger_revision")
+    row(summary, ["Остатки при сверке", revision])
+    if report["current_ledger_revision"] is not None:
+        row(summary, ["Остатки при выгрузке", report["current_ledger_revision"]])
+    row(
+        summary,
+        [
+            "Время учёта",
+            "Остатки приводятся до решения по этому снимку. План не резервирует товар.",
+        ],
+    )
+    row(
+        summary,
+        [
+            "План",
+            "Распределение по партиям на листе «Движения»"
+            if report["allocation_plan"]
+            else "Не сформирован",
+        ],
+    )
+    if report["stock_changed"]:
+        row(summary, ["Нужна новая сверка", "После расчёта изменились остатки."])
+    lines = {l["line_id"]: l for l in report["stock_lines"]}
+    numbers = {
+        l["receipt_line_id"]: h["receipt_number"]
+        for h in report["inventory"].get("receipts", [])
+        for l in h["lines"]
+    }
+    for issue in report["stock_warnings"]:
+        line = lines.get(issue["order_line_id"], {})
+        label = (
+            "Конфликт возврата"
+            if issue["code"] == "RETURN_CONFLICT"
+            else "Конфликт распределения"
+        )
+        reference = numbers.get(issue["receipt_line_id"])
+        value = " · ".join(
+            str(x)
+            for x in [
+                line.get("sku"),
+                reference,
+                str(issue["available"]).replace("-", "−")
+                + " "
+                + str(line.get("unit") or ""),
+            ]
+            if x
+        )
+        row(summary, [label, value + ". Проверьте согласование."])
+
+
+def stock_sheets(book: Any, report: dict[str, Any], title: str) -> None:
+    """Every number comes from the same saved check. Later decisions have separate rows."""
+    inventory = report["inventory"]
+    stock = section(
+        book,
+        "Остатки",
+        title,
+        [17, 31, 9, 13, 13, 13, 16, 16, 16, 14, 39],
+        [
+            "Артикул",
+            "Наименование",
+            "Ед.",
+            "Заказано",
+            "Принято",
+            "Возврат",
+            "Распределено",
+            "Свободно в заказе",
+            "Свободно на складе",
+            "Строка заказа",
+            "ID строки заказа",
+        ],
+    )
+    lots = section(
+        book,
+        "Партии",
+        title,
+        [18, 20, 16, 13, 12, 12, 15, 12, 13, 31, 39, 39, 66],
+        [
+            "Артикул",
+            "Приёмка",
+            "Дата приёмки",
+            "Строка XLSX",
+            "Принято",
+            "Возврат",
+            "Распределено",
+            "Свободно",
+            "Ревизия",
+            "Проведено",
+            "ID партии",
+            "ID приёмки",
+            "SHA-256 накладной",
+        ],
+    )
+    moves = section(
+        book,
+        "Движения",
+        title,
+        [20, 10, 16, 19, 12, 12, 12, 30, 39, 39, 39, 39],
+        [
+            "Событие",
+            "№ счёта, строка",
+            "Артикул",
+            "Приёмка",
+            "Строка XLSX",
+            "Кол-во",
+            "Ревизия",
+            "Время",
+            "ID партии",
+            "ID решения",
+            "ID движения",
+            "Сторно для ID",
+        ],
+    )
+    lines = {line["line_id"]: line for line in report["stock_lines"]}
+    invoice = {item["line_id"]: item for item in report["lines"]}
+    sources = {
+        l["receipt_line_id"]: (h, l)
+        for h in inventory.get("receipts", [])
+        for l in h["lines"]
+    }
+    for item in report["stock"]:
+        line = lines[item["order_line_id"]]
+        free = item["receipt_available"]
+        row(
+            stock,
+            [
+                line["sku"],
+                line["name"],
+                line["unit"],
+                item["ordered_qty"],
+                item["received_qty"],
+                item["returned_qty"],
+                item["allocated_qty"],
+                item["order_available"],
+                "Нет данных" if free is None else free,
+                line.get("source_row"),
+                line["line_id"],
+            ],
+        )
+        for lot in item["lots"]:
+            header, source = sources[lot["receipt_line_id"]]
+            row(
+                lots,
+                [
+                    line["sku"],
+                    header["receipt_number"],
+                    header["receipt_date"],
+                    source["source_row"],
+                    lot["received_qty"],
+                    lot["returned_qty"],
+                    lot["allocated_qty"],
+                    lot["available"],
+                    header["ledger_revision"],
+                    header["posted_at"],
+                    lot["receipt_line_id"],
+                    lot["receipt_id"],
+                    header["source_hash"],
+                ],
+            )
+
+    def movement(label: str, part: dict[str, Any], decision: dict[str, Any]) -> None:
+        header, source = sources[part["receipt_line_id"]]
+        row(
+            moves,
+            [
+                label,
+                invoice[part["invoice_line_id"]]["position"],
+                lines[part["order_line_id"]]["sku"],
+                header["receipt_number"],
+                source["source_row"],
+                part["qty"],
+                decision.get("ledger_revision", inventory.get("ledger_revision")),
+                decision.get("posted_at", report["as_of"]),
+                part["receipt_line_id"],
+                decision.get("id"),
+                part.get("allocation_id") or part.get("reversal_id"),
+                part.get("reversed_id"),
+            ],
+        )
+
+    for part in report["allocation_plan"]:
+        movement("План", part, {})
+    for decision in report["decisions"]:
+        for part in decision.get("allocations", []):
+            movement("Согласовано", part, decision)
+        for part in decision.get("reversals", []):
+            movement("Сторно", part, decision)
+    if inventory.get("returns"):
+        returns = section(
+            book,
+            "Возвраты",
+            title,
+            [16, 20, 20, 14, 12, 13, 29, 30, 48, 38, 38],
+            [
+                "Артикул",
+                "Приёмка",
+                "Возврат",
+                "Строка XLSX",
+                "Кол-во",
+                "Ревизия",
+                "Время возврата",
+                "Проведено",
+                "Основание",
+                "ID возврата",
+                "ID партии",
+            ],
+        )
+        for event in inventory["returns"]:
+            header, source = sources[event["receipt_line_id"]]
+            row(
+                returns,
+                [
+                    lines[source["order_line_id"]]["sku"],
+                    header["receipt_number"],
+                    event["return_number"],
+                    source["source_row"],
+                    event["qty"],
+                    event["ledger_revision"],
+                    event["returned_at"],
+                    event["posted_at"],
+                    event["reason"],
+                    event["return_id"],
+                    event["receipt_line_id"],
+                ],
+            )
+
+
 def workbook(report: dict[str, Any]) -> bytes:
     book = Workbook()
     book.remove(book.active)
@@ -118,7 +346,12 @@ def workbook(report: dict[str, Any]) -> bytes:
         ("Версия счёта", report["revision"]),
         ("Версия решения", report.get("decision_version", 0)),
         ("Правила", report["policy_version"]),
-        ("Статус на дату", LABEL[report["freshness"]]),
+        (
+            "Статус на дату",
+            "Исторический срез · только чтение"
+            if report.get("historical")
+            else LABEL[report["freshness"]],
+        ),
         ("Сверка", LABEL[report["check_status"]]),
         ("Решение", LABEL[report["decision_status"]]),
         ("Открытые вопросы", len(report["open_questions"])),
@@ -141,6 +374,8 @@ def workbook(report: dict[str, Any]) -> bytes:
         ("Валюта", report["currency"]),
     ]:
         row(summary, [key, value])
+    if report["mode"] == "three_way":
+        stock_summary(summary, report)
     for warning in report.get("diagnostics", []):
         row(summary, ["Примечание", warning])
     row(summary, ["Сумма счёта", invoice.get("total")], money=(2,))
@@ -160,7 +395,8 @@ def workbook(report: dict[str, Any]) -> bytes:
         book,
         "Строки",
         title,
-        [9, 18, 40, 12, 14, 15, 12, 16, 16, 19, 17, 17, 18, 12],
+        [9, 18, 40, 12, 14, 15, 12, 16, 16, 19, 17, 17, 18, 12]
+        + ([13] if report["mode"] == "three_way" else []),
         [
             "№",
             "Артикул",
@@ -176,7 +412,8 @@ def workbook(report: dict[str, Any]) -> bytes:
             "Δ количества",
             "Δ всего",
             "Стр.",
-        ],
+        ]
+        + (["Покрыто"] if report["mode"] == "three_way" else []),
     )
     for line in report["lines"]:
         delta = line["amounts"] or {}
@@ -197,7 +434,8 @@ def workbook(report: dict[str, Any]) -> bytes:
                 delta.get("quantity_delta"),
                 delta.get("total_delta"),
                 ", ".join(map(str, line["pages"])),
-            ],
+            ]
+            + ([line["covered"]] if report["mode"] == "three_way" else []),
             money=(8, 9, 10),
             signed=(11, 12, 13),
         )
@@ -269,12 +507,14 @@ def workbook(report: dict[str, Any]) -> bytes:
             [
                 str(e["created_at"]),
                 e["login"] or "DocLens",
-                actions.get(event.get("decision"), e["command"]),
-                e.get("path"),
+                "Пересмотр после возврата"
+                if e["command"] == "allocation_review"
+                else actions.get(event.get("decision"), e["command"]),
+                e.get("return_number") or e.get("path"),
                 e.get("previous_value"),
-                e.get("value"),
+                e.get("qty", e.get("value")),
                 e["reason"],
-                e["after_ref"],
+                e.get("return_id") or e["after_ref"],
             ],
         )
         # A reversal closes the exception but must not erase the earlier operator's justification.
@@ -293,7 +533,9 @@ def workbook(report: dict[str, Any]) -> bytes:
                     key,
                 ],
             )
-    for sheet in (items, questions, history):
+    if report["mode"] == "three_way":
+        stock_sheets(book, report, title)
+    for sheet in book.worksheets[1:]:
         sheet.auto_filter.ref = (
             f"A2:{get_column_letter(sheet.max_column)}{sheet.max_row}"
         )

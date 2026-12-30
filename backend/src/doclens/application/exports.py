@@ -22,6 +22,34 @@ def pick(data: Data, *names: str) -> Data:
     return {k: data[k] for k in names if k in data}
 
 
+def warehouse_data(view: Data) -> Data:
+    check = view["check"]
+    if check["mode"] != "three_way":
+        return {}
+    order = view.get("order") or {}
+    inventory = view.get("inventory", {})
+    return {
+        "historical": bool(check.get("historical")),
+        "stock_changed": bool(check.get("stock_changed")),
+        "stock": check.get("stock", []),
+        "stock_lines": [
+            pick(line, "line_id", "sku", "name", "unit", "source_row")
+            for line in order.get("lines", [])
+        ],
+        "allocation_plan": check.get("allocation_plan", []),
+        "inventory": pick(
+            inventory,
+            "ledger_revision",
+            "receipts",
+            "returns",
+            "allocations",
+            "reversals",
+        ),
+        "current_ledger_revision": view.get("current_ledger_revision"),
+        "stock_warnings": view.get("stock_warnings", []),
+    }
+
+
 def build_report(view: Data, workspace: str, events: list[Data]) -> Data:
     check = view["check"]
     invoice = view["invoice"]
@@ -106,7 +134,8 @@ def build_report(view: Data, workspace: str, events: list[Data]) -> Data:
         for f in check["findings"]
     ]
     return {
-        "schema_version": "1.0",
+        "schema_version": "1.1" if check["mode"] == "three_way" else "1.0",
+        **warehouse_data(view),
         "diagnostics": view.get("diagnostics", []),
         "generated_at": datetime.now(UTC).isoformat(),
         "workspace_ref": workspace,
@@ -174,15 +203,36 @@ def export_saved(
         view = get_check(u, check_id, decision_version)
         events = u.rows(
             """SELECT a.id,a.command,a.reason,a.after_ref,a.created_at,p.login,
-                a.details->>'path' AS path,a.details->'previous_value' AS previous_value,a.details->'value' AS value
+                a.details->>'path' AS path,a.details->'previous_value' AS previous_value,a.details->'value' AS value,
+                CASE WHEN a.command='allocation_review' THEN a.details END AS review
             FROM audit_events a LEFT JOIN users p ON p.workspace_id=a.workspace_id AND p.id=a.actor
-            WHERE a.workspace_id=:ws AND a.object_id=:invoice AND (a.after_ref=ANY(CAST(:events AS text[])) OR a.created_at<=
+            WHERE a.workspace_id=:ws AND a.object_id=:invoice AND (a.after_ref=ANY(CAST(:events AS text[]))
+              OR (a.command='allocation_review' AND a.details->>'decision_id'=ANY(CAST(:events AS text[]))
+                  AND (a.details->>'ledger_revision')::bigint<=:revision)
+              OR a.created_at<=
               coalesce((SELECT min(created_at) FROM audit_events WHERE workspace_id=:ws
                 AND object_id=:invoice AND after_ref=:check),(SELECT created_at FROM checks WHERE workspace_id=:ws AND id=:id)))
             ORDER BY a.created_at,a.id""",
             events=[d["id"] for d in view["decisions"]],
+            revision=view.get("current_ledger_revision"),
             invoice=view["invoice_id"],
             check=str(check_id),
             id=check_id,
         )
-    return export_check(view, str(ws), [dict(e) for e in events], format)
+    history = []
+    for event in events:
+        item = dict(event)
+        if review := item.pop("review"):
+            item.update(
+                pick(
+                    review,
+                    "decision_id",
+                    "return_id",
+                    "return_number",
+                    "receipt_line_id",
+                    "qty",
+                    "ledger_revision",
+                )
+            )
+        history.append(item)
+    return export_check(view, str(ws), history, format)

@@ -227,10 +227,37 @@ def cutoff(
     return event, at
 
 
+def lot_history(u: UnitOfWork, inventory: Data) -> dict[str, list[Data]]:
+    """Keep the original invoice label and only compensations known at this cutoff."""
+    allocations = inventory["allocations"]
+    if not allocations:
+        return {}
+    numbers = {
+        r["id"]: r["number"]
+        for r in u.rows(
+            """SELECT id::text AS id, snapshot->'invoice'->>'number' AS number
+            FROM checks WHERE workspace_id=:ws AND id=ANY(CAST(:checks AS uuid[]))""",
+            checks=sorted({a["check_id"] for a in allocations}),
+        )
+    }
+    cancellations = {r["reversed_id"]: r for r in inventory["reversals"]}
+    result: dict[str, list[Data]] = {}
+    for entry in allocations:
+        result.setdefault(entry["receipt_line_id"], []).append(
+            {
+                **entry,
+                "invoice_number": numbers[entry["check_id"]],
+                "reversal": cancellations.get(entry["allocation_id"]),
+            }
+        )
+    return result
+
+
 def balance(u: UnitOfWork, order_id: UUID, as_of: datetime | None = None) -> Data:
     event, at = cutoff(u, order_id, as_of)
     order = order_data(u, event["order_version_id"])
     inventory = facts(u, order_id, event["revision"], at)
+    history = lot_history(u, inventory)
     changes: dict[str, list[Data]] = {}
     for entry in inventory["returns"]:
         changes.setdefault(entry["receipt_line_id"], []).append(entry)
@@ -243,6 +270,7 @@ def balance(u: UnitOfWork, order_id: UUID, as_of: datetime | None = None) -> Dat
                 **header,
                 "source_row": row["source_row"],
                 "returns": changes.get(key, []),
+                "allocations": history.get(key, []),
             }
     by_id = {f["line_id"]: f for f in order["lines"]}
     lines = []

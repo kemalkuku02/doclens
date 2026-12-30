@@ -829,6 +829,7 @@ export interface components {
             id: string;
             /** Input Digest */
             input_digest: string;
+            input_versions?: components["schemas"]["CheckSources"] | null;
             /** Is Partial */
             is_partial: boolean;
             mode: components["schemas"]["Mode"];
@@ -848,6 +849,24 @@ export interface components {
             stock?: components["schemas"]["CheckedBalance"][] | null;
             /** Stock Changed */
             stock_changed?: boolean | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** CheckSources */
+        CheckSources: {
+            /**
+             * Document
+             * Format: uuid
+             */
+            document: string;
+            /** Invoice Revision */
+            invoice_revision: number;
+            /** Ledger Revision */
+            ledger_revision?: number | null;
+            /** Order */
+            order: string | null;
+            /** Receipts */
+            receipts?: string[] | null;
         } & {
             [key: string]: unknown;
         };
@@ -1364,6 +1383,144 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** Inventory */
+        Inventory: {
+            /** Allocations */
+            allocations: components["schemas"]["InventoryAllocation"][];
+            /** Ledger Revision */
+            ledger_revision: number;
+            /** Receipts */
+            receipts: components["schemas"]["InventoryReceipt"][];
+            /** Returns */
+            returns: components["schemas"]["Returned"][];
+            /** Reversals */
+            reversals: components["schemas"]["InventoryReversal"][];
+        } & {
+            [key: string]: unknown;
+        };
+        /** InventoryAllocation */
+        InventoryAllocation: {
+            /**
+             * Allocation Id
+             * Format: uuid
+             */
+            allocation_id: string;
+            /**
+             * Check Id
+             * Format: uuid
+             */
+            check_id: string;
+            /**
+             * Decision Id
+             * Format: uuid
+             */
+            decision_id: string;
+            /**
+             * Invoice Id
+             * Format: uuid
+             */
+            invoice_id: string;
+            /**
+             * Invoice Line Id
+             * Format: uuid
+             */
+            invoice_line_id: string;
+            /** Ledger Revision */
+            ledger_revision: number;
+            /**
+             * Order Line Id
+             * Format: uuid
+             */
+            order_line_id: string;
+            /** Posted At */
+            posted_at: string;
+            /** Qty */
+            qty: number;
+            /**
+             * Receipt Line Id
+             * Format: uuid
+             */
+            receipt_line_id: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** InventoryLine */
+        InventoryLine: {
+            /**
+             * Order Line Id
+             * Format: uuid
+             */
+            order_line_id: string;
+            /** Qty */
+            qty: number;
+            /**
+             * Receipt Line Id
+             * Format: uuid
+             */
+            receipt_line_id: string;
+            /** Source Row */
+            source_row: number;
+        } & {
+            [key: string]: unknown;
+        };
+        /** InventoryReceipt */
+        InventoryReceipt: {
+            /** Ledger Revision */
+            ledger_revision: number;
+            /** Lines */
+            lines: components["schemas"]["InventoryLine"][];
+            /** Posted At */
+            posted_at: string;
+            /** Receipt Date */
+            receipt_date: string;
+            /**
+             * Receipt Id
+             * Format: uuid
+             */
+            receipt_id: string;
+            /** Receipt Number */
+            receipt_number: string;
+            /** Received At */
+            received_at: string;
+            /** Source Hash */
+            source_hash: string;
+            /**
+             * Source Version Id
+             * Format: uuid
+             */
+            source_version_id: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** InventoryReversal */
+        InventoryReversal: {
+            /**
+             * Decision Id
+             * Format: uuid
+             */
+            decision_id: string;
+            /** Ledger Revision */
+            ledger_revision: number;
+            /** Posted At */
+            posted_at: string;
+            /**
+             * Previous Decision Id
+             * Format: uuid
+             */
+            previous_decision_id: string;
+            /**
+             * Reversal Id
+             * Format: uuid
+             */
+            reversal_id: string;
+            /**
+             * Reversed Id
+             * Format: uuid
+             */
+            reversed_id: string;
+        } & {
+            [key: string]: unknown;
+        };
         /** Invoice */
         Invoice: {
             /** Complete */
@@ -1423,6 +1580,7 @@ export interface components {
             fields: components["schemas"]["Field"][];
             /** Filename */
             filename: string;
+            inventory?: components["schemas"]["Inventory"] | null;
             invoice: components["schemas"]["Invoice"] | null;
             /**
              * Invoice Id
@@ -1547,6 +1705,8 @@ export interface components {
             allocated_qty: number;
             /** Allocation Ids */
             allocation_ids: string[];
+            /** Allocations */
+            allocations: components["schemas"]["LotAllocation"][];
             /** Available */
             available: number;
             /** Decision Ids */
@@ -1603,6 +1763,55 @@ export interface components {
              * @enum {string}
              */
             time_precision: "day" | "instant";
+        } & {
+            [key: string]: unknown;
+        };
+        /** LotAllocation */
+        LotAllocation: {
+            /**
+             * Allocation Id
+             * Format: uuid
+             */
+            allocation_id: string;
+            /**
+             * Check Id
+             * Format: uuid
+             */
+            check_id: string;
+            /**
+             * Decision Id
+             * Format: uuid
+             */
+            decision_id: string;
+            /**
+             * Invoice Id
+             * Format: uuid
+             */
+            invoice_id: string;
+            /**
+             * Invoice Line Id
+             * Format: uuid
+             */
+            invoice_line_id: string;
+            /** Invoice Number */
+            invoice_number: string | null;
+            /** Ledger Revision */
+            ledger_revision: number;
+            /**
+             * Order Line Id
+             * Format: uuid
+             */
+            order_line_id: string;
+            /** Posted At */
+            posted_at: string;
+            /** Qty */
+            qty: number;
+            /**
+             * Receipt Line Id
+             * Format: uuid
+             */
+            receipt_line_id: string;
+            reversal: components["schemas"]["InventoryReversal"] | null;
         } & {
             [key: string]: unknown;
         };

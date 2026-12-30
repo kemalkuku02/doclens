@@ -352,17 +352,36 @@ def draft(u: UnitOfWork, check_id: UUID) -> str:
         "",
         f"Просим уточнить данные счёта № {_label(invoice.get('number'))} по заказу № {_label(view['order'].get('number'))}.",
     ]
-    for index, f in enumerate(view["check"]["findings"], 1):
+    check = view["check"]
+    warehouse = check["mode"] == "three_way"
+    pairs = {p["line_id"]: p for p in check["pairs"]} if warehouse else {}
+    described: set[str] = set()
+    for index, f in enumerate(check["findings"], 1):
         item = lines.get(f.get("line_id"), {})
         sku = _label(item.get("sku")) if item.get("sku") else None
         prefix = f"{index}. " + (f"По позиции {sku}. " if sku else "")
+        pair = pairs.get(f.get("line_id"))
         if f["code"] == "PRICE_MISMATCH" and f["expected"] and f["actual"]:
             prefix += f"В счёте цена {_rubles(f['actual'])}, в заказе {_rubles(f['expected'])}."
-            if f.get("total_delta") and item.get("qty"):
+            if pair and pair["covered"]:
+                prefix += f" Разница в цене за {pair['covered']} {_label(item.get('unit'))} составляет {_rubles(pair['amounts']['price_delta'])}."
+            elif not warehouse and f.get("total_delta") and item.get("qty"):
                 prefix += f" Разница по строке ({item['qty']} {_label(item.get('unit'))}) составляет {_rubles(f['total_delta'])}."
             text.append(prefix)
         else:
-            text.append(prefix + f["explanation"])
+            detail = f["explanation"]
+            if (
+                pair
+                and f["code"] in {"ORDER_QTY_EXCEEDED", "RECEIPT_QTY_SHORT"}
+                and pair["line_id"] not in described
+            ):
+                described.add(pair["line_id"])
+                detail += f" Без подтверждения {item['qty'] - pair['covered']} {_label(item.get('unit'))} на сумму {_rubles(pair['amounts']['quantity_delta'])}."
+            text.append(prefix + detail)
+    if warehouse and check["amounts"] and not check["is_partial"]:
+        text.append(
+            f"Общее отклонение по счёту составляет {_rubles(check['amounts']['total_delta'])}."
+        )
     text.extend(
         ["", "Пожалуйста, поясните расхождения или пришлите уточнённый счёт. Спасибо!"]
     )
