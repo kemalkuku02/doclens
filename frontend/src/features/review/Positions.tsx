@@ -215,7 +215,7 @@ export function Positions({
                 <th>Наименование</th>
                 <th>Ед.</th>
                 <th className="right">Кол-во · заказ / счёт</th>
-                {check.mode === 'three_way' && (
+                {check.mode === 'three_way' && data.inventory && (
                   <th className="right">
                     {check.decision_status === 'pending' &&
                     check.freshness === 'current' &&
@@ -249,7 +249,7 @@ export function Positions({
                     <span className="muted">{order?.qty ?? '—'} / </span>
                     {cell(fields('qty'), i)}
                   </td>
-                  {check.mode === 'three_way' && (
+                  {check.mode === 'three_way' && data.inventory && (
                     <td
                       className={
                         'right' +

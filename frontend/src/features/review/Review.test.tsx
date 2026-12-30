@@ -666,3 +666,30 @@ it('после отказа в доступе первоначальное со�
   expect(screen.queryByRole('region', { name: 'Покрытие по партиям' })).not.toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Принять решение' })).not.toBeInTheDocument()
 })
+
+it('снимок v1.0 со складским режимом не выдаёт неподдержанный расчёт за приёмку', async () => {
+  const view = withReceipts()
+  delete view.inventory
+  view.allowed_actions = ['recheck', 'export', 'link_order']
+  const check = view.check!
+  delete check.stock
+  delete check.allocation_plan
+  delete check.input_versions!.ledger_revision
+  check.policy_version = '1.0'
+  check.check_status = 'blocked'
+  check.stock_changed = true
+  check.freshness = 'stale'
+  check.accept_allowed = false
+  check.findings[0]!.code = 'UNSUPPORTED_TERMS'
+  check.findings[0]!.path = 'order.mode'
+  check.pairs = []
+  check.amounts = null
+  check.is_partial = true
+  launch(view)
+  expect(await screen.findByText(/Склад не проверялся в версии 1.0/)).toBeVisible()
+  expect(screen.queryByText('Сверка с приёмкой')).not.toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'Покрытие по партиям' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('columnheader', { name: 'Остаток при сверке' })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Проверить заново' })).toBeEnabled()
+  expect(screen.queryByRole('button', { name: 'Принять решение' })).not.toBeInTheDocument()
+})

@@ -337,6 +337,7 @@ def stock_sheets(book: Any, report: dict[str, Any], title: str) -> None:
 
 
 def workbook(report: dict[str, Any]) -> bytes:
+    warehouse = "inventory" in report
     book = Workbook()
     book.remove(book.active)
     book.properties.creator = "DocLens"
@@ -364,7 +365,9 @@ def workbook(report: dict[str, Any]) -> bytes:
             "Режим",
             "Заказ и счёт · без проверки приёмок"
             if report["mode"] == "two_way"
-            else "Заказ, счёт и приёмки",
+            else "Заказ, счёт и приёмки"
+            if warehouse
+            else "Склад не проверялся · версия 1.0",
         ),
         (
             "Полнота",
@@ -379,7 +382,7 @@ def workbook(report: dict[str, Any]) -> bytes:
         ("Валюта", report["currency"]),
     ]:
         row(summary, [key, value])
-    if report["mode"] == "three_way":
+    if warehouse:
         stock_summary(summary, report)
     for warning in report.get("diagnostics", []):
         row(summary, ["Примечание", warning])
@@ -401,7 +404,7 @@ def workbook(report: dict[str, Any]) -> bytes:
         "Строки",
         title,
         [9, 18, 40, 12, 14, 15, 12, 16, 16, 19, 17, 17, 18, 12]
-        + ([13] if report["mode"] == "three_way" else []),
+        + ([13] if warehouse else []),
         [
             "№",
             "Артикул",
@@ -418,7 +421,7 @@ def workbook(report: dict[str, Any]) -> bytes:
             "Δ всего",
             "Стр.",
         ]
-        + (["Покрыто"] if report["mode"] == "three_way" else []),
+        + (["Покрыто"] if warehouse else []),
     )
     for line in report["lines"]:
         delta = line["amounts"] or {}
@@ -440,7 +443,7 @@ def workbook(report: dict[str, Any]) -> bytes:
                 delta.get("total_delta"),
                 ", ".join(map(str, line["pages"])),
             ]
-            + ([line["covered"]] if report["mode"] == "three_way" else []),
+            + ([line["covered"]] if warehouse else []),
             money=(8, 9, 10),
             signed=(11, 12, 13),
         )
@@ -539,7 +542,7 @@ def workbook(report: dict[str, Any]) -> bytes:
                     key,
                 ],
             )
-    if report["mode"] == "three_way":
+    if warehouse:
         stock_sheets(book, report, title)
     for sheet in book.worksheets[1:]:
         sheet.auto_filter.ref = (

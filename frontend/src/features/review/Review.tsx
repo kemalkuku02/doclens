@@ -338,7 +338,9 @@ function Document({
             <span className="mode-text">
               {check.mode === 'two_way'
                 ? 'Сверка с заказом · Склад не проверялся'
-                : 'Сверка с приёмкой'}
+                : data.inventory
+                  ? 'Сверка с приёмкой'
+                  : 'Склад не проверялся в версии 1.0'}
             </span>
           )}
           {snapshot && (
@@ -350,7 +352,9 @@ function Document({
             <span className="outdated">
               <ShieldAlert />
               {check.stock_changed
-                ? 'Изменились остатки. Повторите сверку.'
+                ? data.inventory
+                  ? 'Изменились остатки. Повторите сверку.'
+                  : 'Запустите сверку с приёмками заново.'
                 : 'Сверка устарела. Выберите актуальную версию заказа.'}
             </span>
           )}

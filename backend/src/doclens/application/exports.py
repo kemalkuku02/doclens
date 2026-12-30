@@ -24,7 +24,7 @@ def pick(data: Data, *names: str) -> Data:
 
 def warehouse_data(view: Data) -> Data:
     check = view["check"]
-    if check["mode"] != "three_way":
+    if check["mode"] != "three_way" or "inventory" not in view:
         return {}
     order = view.get("order") or {}
     inventory = view.get("inventory", {})
@@ -133,9 +133,10 @@ def build_report(view: Data, workspace: str, events: list[Data]) -> Data:
         )
         for f in check["findings"]
     ]
+    stock = warehouse_data(view)
     return {
-        "schema_version": "1.1" if check["mode"] == "three_way" else "1.0",
-        **warehouse_data(view),
+        "schema_version": "1.1" if stock else "1.0",
+        **stock,
         "diagnostics": view.get("diagnostics", []),
         "generated_at": datetime.now(UTC).isoformat(),
         "workspace_ref": workspace,

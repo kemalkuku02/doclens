@@ -18,7 +18,7 @@ from sqlalchemy import text
 
 from doclens import __version__
 from doclens.application.commands import Data, pack
-from doclens.domain.reconcile import reconcile
+from doclens.domain.reconcile import reconcile, replay_unsupported_v10
 from doclens.domain.types import Policy, Snapshot, VatMethod
 from doclens.storage.db import Database, UnitOfWork
 
@@ -200,7 +200,19 @@ def replay(view: Data) -> None:
     policy = Policy(
         **{**check["policy"], "vat_method": VatMethod(check["policy"]["vat_method"])}
     )
-    actual = reconcile(Snapshot.from_input(check["mode"], inputs), policy).to_dict()
+    snapshot = Snapshot.from_input(check["mode"], inputs)
+    if check["mode"] == "three_way" and "inventory" not in view:
+        if (
+            check["accept_allowed"]
+            or check.get("policy_version") != "1.0"
+            or "ledger_revision" in versions
+            or "stock" in check
+            or "allocation_plan" in check
+        ):
+            raise ValueError("Missing or inconsistent stock snapshot")
+        actual = replay_unsupported_v10(snapshot, policy).to_dict()
+    else:
+        actual = reconcile(snapshot, policy).to_dict()
     keys: tuple[str, ...] = (
         "mode",
         "check_status",

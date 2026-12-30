@@ -11,7 +11,7 @@ from doclens.domain.allocations import (
     plan_allocations,
 )
 from doclens.domain.findings import QUANTITY_BLOCKS, Code, Finding
-from doclens.domain.matching import Pair, match_lines
+from doclens.domain.matching import Pair, match_lines, match_positions
 from doclens.domain.money import checked, format_money, json_money, quantity
 from doclens.domain.types import CheckStatus, DecisionStatus, Mode, Policy, Snapshot
 from doclens.domain.validate import (
@@ -177,12 +177,34 @@ def reconcile(snapshot: Snapshot, policy: Policy) -> CheckResult:
         return _run(snapshot, policy)
 
 
-def _run(snapshot: Snapshot, policy: Policy) -> CheckResult:
+def replay_unsupported_v10(snapshot: Snapshot, policy: Policy) -> CheckResult:
+    """Only for verifying blocked checks saved before inventory existed."""
+    if (
+        policy.version != "1.0"
+        or snapshot.mode != Mode.THREE_WAY
+        or snapshot.ledger_revision is not None
+        or snapshot.lots
+    ):
+        raise ValueError("Expected a pre-inventory warehouse snapshot")
+    with localcontext() as ctx:
+        ctx.prec = 50
+        return _run(snapshot, policy, blocked_v10=True)
+
+
+def _run(
+    snapshot: Snapshot, policy: Policy, *, blocked_v10: bool = False
+) -> CheckResult:
     validation = _validate(snapshot, policy)
     findings = list(validation.findings)
     performed = list(validation.performed)
     skipped = list(validation.skipped)
-    matches = match_lines(snapshot, validation)
+    if blocked_v10:
+        # The 1.0 API accepted this mode but rejected every comparison,
+        # regardless of payment terms. It could not reserve stock.
+        matches = match_positions(snapshot, validation)
+        findings.append(Finding(Code.UNSUPPORTED_TERMS, "order.mode"))
+    else:
+        matches = match_lines(snapshot, validation)
     findings.extend(matches.findings)
     if snapshot.duplicate_ids:
         findings.append(
@@ -209,7 +231,7 @@ def _run(snapshot: Snapshot, policy: Policy) -> CheckResult:
     )
     stop = stop or bool({"invoice.vat_total", "order.vat_total"} & validation.unusable)
     plan = AllocationPlan()
-    if snapshot.mode == Mode.THREE_WAY:
+    if snapshot.mode == Mode.THREE_WAY and not blocked_v10:
         if stop or not snapshot.order:
             skipped.append(Skipped("receipts", "Проверьте условия и данные заказа"))
         else:

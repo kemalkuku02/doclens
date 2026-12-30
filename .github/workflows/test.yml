@@ -30,6 +30,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          # test_upgrade_v11 runs the original v1.0.0 writer from a pinned Git object.
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:

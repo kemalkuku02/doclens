@@ -119,7 +119,7 @@ export function Findings({
             )}
           </div>
         )}
-        {check.mode === 'three_way' && (
+        {check.mode === 'three_way' && data.inventory && (
           <AllocationPanel
             data={data}
             lineId={selected?.line_id ?? issue?.line_id}

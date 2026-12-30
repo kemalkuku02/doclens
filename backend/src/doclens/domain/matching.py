@@ -87,7 +87,7 @@ def _keys(doc: Document, scope: str, bad: frozenset[str]) -> dict[str, str]:
 
 
 def match_lines(snapshot: Snapshot, validation: Validation) -> Pairs:
-    doc, order = snapshot.invoice, snapshot.order
+    order = snapshot.order
     if snapshot.mode == Mode.THREE_WAY and (
         order is None or order.payment_basis != "on_receipt"
     ):
@@ -102,6 +102,12 @@ def match_lines(snapshot: Snapshot, validation: Validation) -> Pairs:
             ),
             False,
         )
+    return match_positions(snapshot, validation)
+
+
+def match_positions(snapshot: Snapshot, validation: Validation) -> Pairs:
+    """Compare identifiers and positions independently of the payment basis."""
+    doc, order = snapshot.invoice, snapshot.order
     bad = validation.unusable
     if order is None:
         issues = []

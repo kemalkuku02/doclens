@@ -47,7 +47,7 @@ export function StockWarnings({ data }: { data: InvoiceView }) {
 
 export function DecisionPlan({ data, reverse = false }: { data: InvoiceView; reverse?: boolean }) {
   const check = data.check!
-  if (check.mode !== 'three_way') return null
+  if (check.mode !== 'three_way' || !data.inventory) return null
   const lines = new Map(data.order?.lines.map((l) => [l.line_id, l]))
   const sources = new Map(
     data.inventory?.receipts.flatMap((r) =>
