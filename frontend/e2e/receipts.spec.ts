@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
-import { withStack, proof } from './stack'
-import { action, previewLot, stockOrder } from './stock-driver'
+import { withStack, proof, example } from './stack'
+import { action, previewLot, stockOrder, openStock } from './stock-driver'
 import { audit } from './access'
 
 test('Движение партии, защита от дубля и срез на момент приёмки', async ({ page }) => {
@@ -12,6 +12,7 @@ test('Движение партии, защита от дубля и срез н
     await previewLot(page)
     const dialog = page.getByRole('dialog')
     await expect(dialog).toContainText('GR-8')
+    await expect(dialog).toContainText('с точностью до дня')
     await expect(dialog).toContainText('8 шт')
     await audit(page, 'Предпросмотр приёмки')
     await action(page, 'Провести приёмку').dblclick()
@@ -86,5 +87,22 @@ test('У существующего заказа склад включается
     await save.click()
     await expect(action(page, 'Загрузить приёмку')).toBeEnabled()
     await expect(page.getByText(/Версия заказа 2/)).toBeVisible()
+
+    await action(page, 'Загрузить приёмку').click()
+    await page.getByLabel('Выбрать файл приёмки').setInputFiles(example('receipt-time.xlsx'))
+    const dialog = page.getByRole('dialog')
+    const stamp = '10.03.2026 01:05:00.001034 UTC+05:30'
+    await expect(dialog).toContainText(stamp)
+    await expect(dialog).toContainText('точное время из накладной')
+    await expect(dialog).not.toContainText('начало суток')
+    await action(page, 'Провести приёмку').click()
+    await expect(page.locator('.lot')).toContainText(stamp)
+    await openStock(page, 'invoice-a.pdf')
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expect(page.locator('.alloc-instant')).toHaveText(stamp)
+    await expect(page.locator('.alloc-instant')).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+    await action(page, 'Принять решение').click()
+    await expect(dialog).toContainText(stamp)
   })
 })

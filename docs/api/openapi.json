@@ -2324,9 +2324,21 @@
             "title": "Source Hash",
             "type": "string"
           },
+          "source_timezone": {
+            "title": "Source Timezone",
+            "type": "string"
+          },
           "source_version_id": {
             "format": "uuid",
             "title": "Source Version Id",
+            "type": "string"
+          },
+          "time_precision": {
+            "enum": [
+              "day",
+              "instant"
+            ],
+            "title": "Time Precision",
             "type": "string"
           }
         },
@@ -2335,6 +2347,8 @@
           "receipt_number",
           "receipt_date",
           "received_at",
+          "time_precision",
+          "source_timezone",
           "posted_at",
           "source_version_id",
           "source_hash",
@@ -5021,7 +5035,7 @@
   },
   "info": {
     "title": "DocLens",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "openapi": "3.1.0",
   "paths": {

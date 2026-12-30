@@ -15,7 +15,7 @@ HINTS = {
     "supplier_inn": "ИНН текстом, 10 или 12 цифр",
     "order_number": "Номер заказа текстом, включая ведущие нули",
     "receipt_number": "Номер приёмки текстом, включая ведущие нули",
-    "receipt_date": "Дата получения товара в формате ГГГГ-ММ-ДД",
+    "receipt_date": "Дата ГГГГ-ММ-ДД или точное время с часовым поясом, например 2026-03-10T09:00:00+03:00",
     "order_date": "Дата заказа в формате ГГГГ-ММ-ДД",
     "currency": "Валюта заказа, RUB",
     "vat_included": "yes для цены с НДС, no для цены без НДС",
@@ -42,7 +42,9 @@ def template(title: str = "Order", columns: list[str] | None = None) -> bytes:
         field.fill = PatternFill("solid", fgColor="13685E")
         field.alignment = Alignment(vertical="center", indent=1)
         sheet.column_dimensions[col].width = (
-            35 if heading in {"name", "supplier_name"} else max(17, len(heading) + 6)
+            35
+            if heading in {"name", "supplier_name", "receipt_date"}
+            else max(17, len(heading) + 6)
         )
         sheet.column_dimensions[col].number_format = "0" if heading == "qty" else "@"
         if heading in {"vat_included", "qty"}:

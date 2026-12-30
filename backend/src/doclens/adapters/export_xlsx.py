@@ -185,7 +185,7 @@ def stock_sheets(book: Any, report: dict[str, Any], title: str) -> None:
         book,
         "Партии",
         title,
-        [18, 20, 16, 13, 12, 12, 15, 12, 13, 31, 39, 39, 66],
+        [18, 20, 16, 13, 12, 12, 15, 12, 13, 31, 39, 39, 66, 35, 18, 24],
         [
             "Артикул",
             "Приёмка",
@@ -200,6 +200,9 @@ def stock_sheets(book: Any, report: dict[str, Any], title: str) -> None:
             "ID партии",
             "ID приёмки",
             "SHA-256 накладной",
+            "Получено (UTC)",
+            "Точность",
+            "Зона источника",
         ],
     )
     moves = section(
@@ -266,6 +269,9 @@ def stock_sheets(book: Any, report: dict[str, Any], title: str) -> None:
                     lot["receipt_line_id"],
                     lot["receipt_id"],
                     header["source_hash"],
+                    header["received_at"],
+                    "Точное время" if header["time_precision"] == "instant" else "День",
+                    header["source_timezone"],
                 ],
             )
 

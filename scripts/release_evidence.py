@@ -8,8 +8,10 @@ from pathlib import Path
 
 if __package__:
     from .load_check import aggregate, verify_result
+    from .verify import case_matrix
 else:
     from load_check import aggregate, verify_result
+    from verify import case_matrix
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "var/release"
@@ -76,9 +78,11 @@ def collect(path):
     require_suites(verify)
     start = datetime.fromisoformat(verify["start_utc"]).timestamp()
     end = (OUT / "verify-all.json").stat().st_mtime
-    for name in ("highlight.json", "load.json"):
+    for name in ("highlight.json", "load.json", "fast.xml", "integration.xml"):
         if not start <= (OUT / name).stat().st_mtime <= end:
             raise ValueError(f"Fresh result needed: {name}")
+    if verify.get("cases") != case_matrix(OUT):
+        raise ValueError("Check release matrix")
     ui = read("highlight.json")
     highlight(ui)
     load = read("load.json")

@@ -9,7 +9,7 @@ import {
   Warehouse,
 } from 'lucide-react'
 import type { InvoiceView, Types } from '../../api/client'
-import { day, money, when } from '../../app/format'
+import { money, receiptTime, when } from '../../app/format'
 import { CutoffForm } from '../receipts/StockForms'
 import './AllocationPanel.css'
 
@@ -51,7 +51,15 @@ export function DecisionPlan({ data, reverse = false }: { data: InvoiceView; rev
   const lines = new Map(data.order?.lines.map((l) => [l.line_id, l]))
   const sources = new Map(
     data.inventory?.receipts.flatMap((r) =>
-      r.lines.map((l) => [l.receipt_line_id, r.receipt_number] as const),
+      r.lines.map(
+        (l) =>
+          [
+            l.receipt_line_id,
+            r.time_precision === 'instant'
+              ? r.receipt_number + ' · ' + receiptTime(r)
+              : r.receipt_number,
+          ] as const,
+      ),
     ),
   )
   const posted = data.decisions?.at(-1)?.allocations
@@ -207,12 +215,14 @@ export function AllocationPanel({ data, lineId, orderLineId, actions }: Props) {
           className="link"
           download
           href={'/api/v1/receipts/' + ref.header.receipt_id + '/original'}
-          title={'Скачать накладную от ' + day(ref.header.receipt_date)}
+          title={'Скачать накладную от ' + receiptTime(ref.header)}
         >
           <Download />
           {ref.header.receipt_number} · строка {ref.source_row}
         </a>
-        <span>{day(ref.header.receipt_date)}</span>
+        <span className={ref.header.time_precision === 'instant' ? 'alloc-instant' : undefined}>
+          {receiptTime(ref.header)}
+        </span>
         <span>
           {qty != null ? (applied ? 'Зачтено' : reversed ? 'Сторно' : 'План') : 'Свободно'}{' '}
           <b>

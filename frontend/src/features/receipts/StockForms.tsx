@@ -2,7 +2,7 @@ import { useState } from 'react'
 import './Stock.css'
 import { api, type Types } from '../../api/client'
 import { ErrorBox, Modal } from '../../components/ui'
-import { day, when } from '../../app/format'
+import { receiptTime, when } from '../../app/format'
 import { useStockCommand, type StockProps } from './useStockCommand'
 
 export function ReturnForm({
@@ -50,7 +50,7 @@ export function ReturnForm({
             {line.sku} · {line.name}
           </h3>
           <p>
-            Приёмка {lot.receipt_number} от {day(lot.receipt_date)}
+            Приёмка {lot.receipt_number} от {receiptTime(lot)}
           </p>
           <p className="note muted">
             На {when(balance.as_of)} в партии {available} {line.unit}, из них свободно {lot.available}{' '}

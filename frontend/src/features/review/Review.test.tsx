@@ -421,7 +421,9 @@ function withReceipts() {
       {
         receipt_id: 'r1',
         receipt_number: 'GR-57',
-        received_at: check.as_of,
+        time_precision: 'instant',
+        source_timezone: '+05:30',
+        received_at: '2026-03-09T19:35:00.001034+00:00',
         posted_at: check.as_of,
         receipt_date: '2026-03-10',
         source_version_id: 's1',
@@ -472,6 +474,7 @@ it('согласование включает версию проверенно�
   const { user } = launch(view)
   const panel = await screen.findByRole('region', { name: 'Покрытие по партиям' })
   expect(panel).toHaveTextContent('План распределения')
+  expect(panel).toHaveTextContent('10.03.2026 01:05:00.001034 UTC+05:30')
   expect(screen.getByRole('columnheader', { name: 'Свободно на складе' })).toBeVisible()
   expect(screen.getByRole('cell', { name: '10 шт' })).toBeVisible()
   expect(screen.getByRole('link', { name: /GR-57.*строка 12/ })).toHaveAttribute(

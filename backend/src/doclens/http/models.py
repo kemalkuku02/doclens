@@ -351,6 +351,8 @@ class InventoryReceipt(DTO):
     receipt_number: str
     receipt_date: str
     received_at: str
+    time_precision: Literal["day", "instant"]
+    source_timezone: str
     posted_at: str
     source_version_id: UUID
     source_hash: str

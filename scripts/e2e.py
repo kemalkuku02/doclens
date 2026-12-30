@@ -91,7 +91,12 @@ def verify_warehouse(book, doc, summary):
     lots = [lot for line in doc["stock"] for lot in line["lots"]]
     for row, lot in zip(records("Партии"), lots, strict=True):
         header, source = original[lot["receipt_line_id"]]
-        assert row[1] == header["receipt_number"] and row[3] == source["source_row"]
+        assert row[1:4] == (
+            header["receipt_number"],
+            header["receipt_date"],
+            source["source_row"],
+        )
+        assert row[8:10] == (header["ledger_revision"], header["posted_at"])
         assert row[4:8] == tuple(
             lot[k]
             for k in ("received_qty", "returned_qty", "allocated_qty", "available")
@@ -100,6 +105,9 @@ def verify_warehouse(book, doc, summary):
             lot["receipt_line_id"],
             lot["receipt_id"],
             header["source_hash"],
+            header["received_at"],
+            "Точное время" if header["time_precision"] == "instant" else "День",
+            header["source_timezone"],
         )
     expected = [("План", p, None) for p in doc["allocation_plan"]]
     for event in doc["decisions"]:

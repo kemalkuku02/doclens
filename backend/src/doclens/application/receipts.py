@@ -65,7 +65,7 @@ def _bind(data: Data, order: Data) -> list[Data]:
     return result
 
 
-def _received(u: UnitOfWork, day: str, zone: str) -> datetime:
+def _start_of_day(u: UnitOfWork, day: str, zone: str) -> datetime:
     # Use the same IANA rules on the server regardless of the host running the CLI.
     if not u.scalar(
         "SELECT EXISTS(SELECT 1 FROM pg_timezone_names WHERE name=:zone)", zone=zone
@@ -81,8 +81,6 @@ def _received(u: UnitOfWork, day: str, zone: str) -> datetime:
         raise Problem(
             422, "INVALID_CELL", "Дата приёмки вне допустимого диапазона UTC", cell="D2"
         )
-    if stamp > ledger.now(u):
-        raise Problem(422, "FUTURE_RECEIPT", "Приёмка ещё не состоялась", cell="D2")
     return stamp.astimezone(UTC)
 
 
@@ -115,8 +113,14 @@ def stage_receipt(
         order = ledger.order_data(u, row["current_version_id"])
         lines = _bind(parsed, order)
         _check_number(u, target, parsed["receipt_number"])
-        zone = db.settings.organization_timezone
-        received = _received(u, parsed["receipt_date"], zone)
+        if parsed["time_precision"] == "instant":
+            zone = parsed["source_timezone"]
+            received = datetime.fromisoformat(parsed["received_at"])
+        else:
+            zone = db.settings.organization_timezone
+            received = _start_of_day(u, parsed["receipt_date"], zone)
+        if received > ledger.now(u):
+            raise Problem(422, "FUTURE_RECEIPT", "Приёмка ещё не состоялась", cell="D2")
         data = {
             **parsed,
             "lines": lines,
@@ -127,7 +131,6 @@ def stage_receipt(
             "revision": row["revision"],
             "ledger_revision": row["ledger_revision"],
             "received_at": received.isoformat(),
-            "time_precision": "day",
             "source_timezone": zone,
             "as_of": ledger.now(u).isoformat(),
             "proposed_version": 1,
@@ -183,7 +186,10 @@ def commit_receipt(db: Database, command: Command, preview_id: UUID) -> Data:
             raise conflict(row["revision"])
         _check_number(u, target, data["receipt_number"])
         ledger.check_revision(data["ledger_revision"], row["ledger_revision"])
-        if data["source_timezone"] != db.settings.organization_timezone:
+        if (
+            data["time_precision"] == "day"
+            and data["source_timezone"] != db.settings.organization_timezone
+        ):
             raise Problem(
                 409,
                 "TIMEZONE_CHANGED",
@@ -197,7 +203,7 @@ def commit_receipt(db: Database, command: Command, preview_id: UUID) -> Data:
         u.execute(
             """INSERT INTO receipts(id, workspace_id,order_id,order_version_id,ledger_revision,
              receipt_number,receipt_date,received_at,source_timezone,time_precision,source_version_id,actor)
-             VALUES(:id,:ws,:o,:version,:revision,:number,:day,:ts,:zone,'day',:src,:actor)""",
+             VALUES(:id,:ws,:o,:version,:revision,:number,:day,:ts,:zone,:precision,:src,:actor)""",
             id=receipt_id,
             o=target,
             version=version,
@@ -206,6 +212,7 @@ def commit_receipt(db: Database, command: Command, preview_id: UUID) -> Data:
             day=data["receipt_date"],
             ts=datetime.fromisoformat(data["received_at"]),
             zone=data["source_timezone"],
+            precision=data["time_precision"],
             src=source,
             actor=command.actor.user_id,
         )

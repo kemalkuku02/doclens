@@ -23,6 +23,7 @@ from tests.integration.test_receipts import (
 )
 from tests.integration.test_stock_checks import again
 from tests.support.api import Client
+from tests.support.assertions import assert_check
 from tests.support.assets import book
 from tests.support.case_loader import load_cases
 
@@ -87,11 +88,20 @@ def accepted(response):
     return result
 
 
+def fixture_lot(client, receipt):
+    (line,) = receipt["lines"]
+    return receive(
+        client,
+        receipt["receipt_id"],
+        line["qty"],
+        edits={"D2": receipt["received_at"]},
+    )
+
+
 def test_r13_fifo_retried_accept_and_reverse(client, tmp_path):
     case = next(c for c in load_cases() if c.id == "R13")
     order = three_way(client)
-    late = receive(client, "LATE", 5, edits={"D2": "2026-03-12"})
-    early = receive(client, "EARLY", 5)
+    late, early = [fixture_lot(client, r) for r in case.input["receipts"]]
     path, view = part(
         client, order, tmp_path, 571, case.input["invoice"]["lines"][0]["qty"]
     )
@@ -104,7 +114,7 @@ def test_r13_fifo_retried_accept_and_reverse(client, tmp_path):
         )
     )
     assert first == client.get(path).json()
-    assert first["check"]["check_status"] == "matched"
+    assert_check(first["check"], case.expect)
     assert first["check"]["freshness"] == "current"
     assert first["current_ledger_revision"] == 4
     (decision,) = first["decisions"]
@@ -182,7 +192,7 @@ def test_r13_fifo_retried_accept_and_reverse(client, tmp_path):
 def test_r14_stale_even_when_caller_substitutes_fresh_revision(client, tmp_path):
     case = next(c for c in load_cases() if c.id == "R14")
     order = three_way(client)
-    prior = receive(client, qty=10)
+    prior = fixture_lot(client, case.input["receipts"][0])
     path, view = linked(client, "invoice-a.pdf", order)
     previous_path, previous = part(
         client, order, tmp_path, 572, case.actions[1]["allocation"]["qty"]
@@ -194,13 +204,15 @@ def test_r14_stale_even_when_caller_substitutes_fresh_revision(client, tmp_path)
             path,
             view,
             case.actions[-1]["key"],
+            reason=case.actions[-1]["reason"],
             expected_ledger_revision=version,
         )
         err = case.expect["action_error"]
         error(response, err["http"], err["code"])
     current = client.get(path).json()
     assert current["check"]["id"] == view["check"]["id"]
-    assert current["check"]["check_status"] == case.expect["check_status"]
+    assert_check(current["check"], case.expect)
+    assert not current["decisions"] and not case.expect["new_allocations"]
     assert (
         current["check"]["decision_status"] == "pending"
         and not current["check"]["accept_allowed"]

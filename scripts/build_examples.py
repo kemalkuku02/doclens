@@ -138,6 +138,12 @@ def build():
         "supplier_id order_number receipt_number receipt_date sku qty unit",
         ["S1", "42", "GR-2", "2026-03-12", "D-10", 2, "шт"],
     )
+    sheet(
+        "receipt-time.xlsx",
+        "Receipt",
+        "supplier_id order_number receipt_number receipt_date sku qty unit",
+        ["S1", "42", "GR-T", "2026-03-10T01:05:00.001034+05:30", "D-10", 10, "шт"],
+    )
     invoice(OUT / "invoice-6.pdf", "149", "5 200,00", "31 200,00", "5 200,00", qty=6)
     invoice(OUT / "invoice-4.pdf", "150", "5 200,00", "20 800,00", "3 466,67", qty=4)
     invoice(OUT / "invoice-a.pdf", "147", "5 200,00", "52 000,00", "8 666,67")

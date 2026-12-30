@@ -9,6 +9,25 @@ export function money(value?: string | null, sign = false, currency: string | nu
 }
 export const day = (value?: string | null) =>
   value ? value.slice(0, 10).split('-').reverse().join('.') : '—'
+// Receipt dates belong to the source document, even across a UTC day boundary.
+export function receiptTime(
+  receipt: Pick<
+    Types['InventoryReceipt'],
+    'receipt_date' | 'time_precision' | 'received_at' | 'source_timezone'
+  >,
+) {
+  const date = day(receipt.receipt_date)
+  if (receipt.time_precision !== 'instant') return date
+  const offset = receipt.source_timezone
+  const at = Date.parse(receipt.received_at)
+  if (!Number.isFinite(at) || !/^[+-]\d\d:\d\d$/.test(offset)) return receipt.received_at
+  const minutes =
+    (Number(offset.slice(1, 3)) * 60 + Number(offset.slice(4))) * (offset[0] === '-' ? -1 : 1)
+  const time = new Date(at + minutes * 60_000).toISOString().slice(11, 19)
+  // JavaScript Date only carries milliseconds. Keep the saved subsecond precision.
+  const fraction = receipt.received_at.match(/\.\d+/)?.[0] ?? ''
+  return date + ' ' + time + fraction + ' UTC' + offset
+}
 export const when = (value: string) =>
   new Intl.DateTimeFormat('ru-RU', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value))
 export const mode = (m?: Mode | null) =>

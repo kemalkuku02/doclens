@@ -165,6 +165,8 @@ def test_wrong_sku_rejects_all_lines_and_template(client):
         ({"B2": "042"}, "WRONG_ORDER"),
         ({"E2": "d-10"}, "UNKNOWN_SKU"),
         ({"D2": "2099-01-01"}, "FUTURE_RECEIPT"),
+        ({"D2": "2099-01-01T01:00:00Z"}, "FUTURE_RECEIPT"),
+        ({"D2": "2026-03-11T01:00:00"}, "INVALID_CELL"),
     ]:
         error(stage(client, sheet(edits=edits)), 422, code)
     error(stage(client, order={"order_id": str(uuid4())}), 422, "WRONG_ORDER")

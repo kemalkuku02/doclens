@@ -223,3 +223,29 @@ def test_feed_distinguishes_new_slices_and_affected_approvals(client, tmp_path):
     assert feed("?status=stock_review") == {}
     three_way(client, book({"K2": 5, "N2": "26000.00"}))
     assert feed("?status=stock_review") == {a: "order_changed", b: "order_changed"}
+
+
+def test_receipt_times_preserved_in_snapshot_and_export(client):
+    order = three_way(client)
+    later = receive(client, "LATE", 5, edits={"D2": "2026-03-10T09:00:00Z"})
+    early = receive(client, "EARLY", 5, edits={"D2": "2026-03-10T01:05:00+05:30"})
+    assert early["time_precision"] == "instant"
+    assert early["receipt_date"] == "2026-03-10"
+    assert early["received_at"] == "2026-03-09T19:35:00+00:00"
+    assert early["source_timezone"] == "+05:30"
+    lots = balance(client, order)["lines"][0]["lots"]
+    assert [lot["receipt_id"] for lot in lots] == [
+        early["receipt_id"],
+        later["receipt_id"],
+    ]
+    _, view = linked(client, "invoice-a.pdf", order)
+    doc, wb, _ = report(client, view)
+    for result in (view, doc):
+        header = result["inventory"]["receipts"][0]
+        for key in ("time_precision", "receipt_date", "received_at", "source_timezone"):
+            assert header[key] == early[key]
+    assert [cell.value for cell in wb["Партии"][3]][-3:] == [
+        early["received_at"],
+        "Точное время",
+        "+05:30",
+    ]

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Check, Download, FileSpreadsheet } from 'lucide-react'
 import { api, ApiError, type Types } from '../../api/client'
 import { Busy, Dropzone, ErrorBox, Modal } from '../../components/ui'
-import { day, when } from '../../app/format'
+import { receiptTime, when } from '../../app/format'
 import { useStockCommand, type StockProps } from './useStockCommand'
 
 export function ReceiptImport({ balance, onComplete, onClose }: StockProps) {
@@ -61,7 +61,7 @@ export function ReceiptImport({ balance, onComplete, onClose }: StockProps) {
             </div>
             <div className="split">
               <h3>
-                Приёмка {preview.receipt_number} от {day(preview.receipt_date)}
+                Приёмка {preview.receipt_number} от {receiptTime(preview)}
               </h3>
               <span className="muted note">
                 Срез на {when(preview.as_of)} · Подтвердите до {when(preview.expires_at)}
@@ -97,8 +97,12 @@ export function ReceiptImport({ balance, onComplete, onClose }: StockProps) {
               </table>
             </div>
             <p className="note muted">
-              Дата в файле указана с точностью до дня. Для очерёдности партий используется начало суток
-              в зоне {preview.source_timezone}. Остаток изменится после проведения всех строк.
+              {preview.time_precision === 'instant'
+                ? 'Для очерёдности партий используется точное время из накладной.'
+                : 'Дата в файле указана с точностью до дня. Для очерёдности партий используется начало суток в зоне ' +
+                  preview.source_timezone +
+                  '.'}{' '}
+              Остаток изменится после проведения всех строк.
             </p>
           </>
         ) : (
@@ -124,8 +128,9 @@ export function ReceiptImport({ balance, onComplete, onClose }: StockProps) {
               Скачать шаблон приёмки
             </a>
             <p className="note muted">
-              Заполните лист Receipt. Дату укажите текстом в формате ГГГГ-ММ-ДД, количество в штуках —
-              целым числом. Сохраните ведущие нули артикулов и номеров.
+              Заполните лист Receipt. Укажите дату текстом в формате ГГГГ-ММ-ДД или время с часовым
+              поясом, например 2026-03-10T09:00:00+03:00. Количество в штуках укажите целым числом.
+              Сохраните ведущие нули артикулов и номеров.
             </p>
           </>
         )}

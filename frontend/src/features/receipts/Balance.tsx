@@ -2,7 +2,7 @@ import { useState, useDeferredValue } from 'react'
 import { Link } from 'react-router-dom'
 import { Download, History, PackageCheck, Undo2 } from 'lucide-react'
 import type { Types } from '../../api/client'
-import { day } from '../../app/format'
+import { receiptTime } from '../../app/format'
 import { SearchBox } from '../../components/ui'
 
 type Balance = Types['Balance']
@@ -94,7 +94,7 @@ function StockLine({
                 <PackageCheck />
                 <div>
                   <h3>
-                    {lot.receipt_number} · {day(lot.receipt_date)}
+                    {lot.receipt_number} · {receiptTime(lot)}
                   </h3>
                   <p className="muted note">
                     Проведено {moment(lot.posted_at)} · Запись {lot.ledger_revision}

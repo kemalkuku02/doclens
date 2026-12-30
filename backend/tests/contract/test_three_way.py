@@ -22,7 +22,7 @@ def data(identifier):
 
 def check(inputs):
     snapshot = Snapshot.from_input("three_way", inputs)
-    return reconcile(snapshot, Policy())
+    return reconcile(snapshot, Policy(version="1.1"))
 
 
 @pytest.mark.parametrize(

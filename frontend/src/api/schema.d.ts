@@ -1486,11 +1486,18 @@ export interface components {
             received_at: string;
             /** Source Hash */
             source_hash: string;
+            /** Source Timezone */
+            source_timezone: string;
             /**
              * Source Version Id
              * Format: uuid
              */
             source_version_id: string;
+            /**
+             * Time Precision
+             * @enum {string}
+             */
+            time_precision: "day" | "instant";
         } & {
             [key: string]: unknown;
         };

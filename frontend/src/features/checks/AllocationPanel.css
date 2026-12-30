@@ -112,6 +112,9 @@
   overflow-wrap: anywhere;
   text-align: left;
 }
+.alloc-instant {
+  overflow-wrap: anywhere;
+}
 .alloc-lot > span:last-child {
   min-width: 100px;
   text-align: right;
@@ -164,7 +167,7 @@
   .allocation-facts > :last-child {
     margin-left: 0;
   }
-  .alloc-lot > span:nth-child(2) {
+  .alloc-lot > span:nth-child(2):not(.alloc-instant) {
     display: none;
   }
   .allocation-actions {

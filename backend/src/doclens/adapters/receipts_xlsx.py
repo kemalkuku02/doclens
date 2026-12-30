@@ -1,5 +1,7 @@
 """Fixed warehouse template. Worksheet parsing only in the isolated process."""
 
+import re
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from unicodedata import normalize
@@ -18,6 +20,31 @@ HEADER = [
     "qty",
     "unit",
 ]
+
+
+def receipt_time(value: str) -> dict[str, str]:
+    """A date uses the organisation's zone. Never guess a missing offset."""
+    if len(value) == 10:
+        return {"receipt_date": iso(value, "D2"), "time_precision": "day"}
+    if re.fullmatch(
+        r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?"
+        r"(?:Z|[+-](?:(?:0[0-9]|1[0-3]):[0-5][0-9]|14:00))",
+        value,
+    ) and not value.endswith("-00:00"):
+        try:
+            local = datetime.fromisoformat(value)
+            return {
+                "receipt_date": local.date().isoformat(),
+                "time_precision": "instant",
+                "source_timezone": local.isoformat()[-6:],
+                "received_at": local.astimezone(UTC).isoformat(),
+            }
+        except (OverflowError, ValueError):
+            pass
+    raise issue(
+        "D2",
+        "Укажите дату ГГГГ-ММ-ДД или время с часовым поясом, например 2026-03-10T09:00:00+03:00",
+    )
 
 
 def read_receipt(path: Path) -> dict[str, Any]:
@@ -49,7 +76,7 @@ def read_receipt(path: Path) -> dict[str, Any]:
         "supplier_id": text(first[0], "A2"),
         "order_number": text(first[1], "B2"),
         "receipt_number": normalize("NFC", text(first[2], "C2")),
-        "receipt_date": iso(text(first[3], "D2"), "D2"),
+        **receipt_time(text(first[3], "D2")),
         "lines": lines,
         "row_count": len(lines),
     }
