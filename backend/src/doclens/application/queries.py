@@ -221,6 +221,31 @@ def suppliers(u: UnitOfWork) -> Data:
     }
 
 
+# Only an affected, still-overdrawn lot warrants a live return alert. A separate
+# reversal may have freed enough units without erasing the audit entry. The
+# predicate and the displayed flag use one statement and the same cutoff.
+STOCK_ATTENTION = """
+CASE WHEN c.mode='three_way' AND i.closed_as IS NULL THEN
+  CASE WHEN o.current_version_id<>c.order_version_id THEN 'order_changed'
+       WHEN latest.decision='accepted' THEN CASE WHEN EXISTS(
+         SELECT 1 FROM allocations a
+         JOIN receipt_lines l ON l.workspace_id=a.workspace_id AND l.id=a.receipt_line_id
+         WHERE a.workspace_id=i.workspace_id AND a.decision_id=latest.id
+           AND EXISTS(SELECT FROM allocation_reviews ar
+                      WHERE ar.workspace_id=a.workspace_id AND ar.allocation_id=a.id)
+           AND l.qty < (SELECT coalesce(sum(r.qty),0) FROM returns r
+                        WHERE r.workspace_id=l.workspace_id AND r.receipt_line_id=l.id)
+                     + (SELECT coalesce(sum(used.qty),0) FROM allocations used
+                        WHERE used.workspace_id=l.workspace_id AND used.receipt_line_id=l.id
+                          AND NOT EXISTS (SELECT FROM reversals b WHERE b.workspace_id=used.workspace_id
+                            AND b.reversed_id=used.id)))
+         THEN 'return_conflict' END
+       WHEN o.ledger_revision::text IS DISTINCT FROM c.snapshot->'check'->'input_versions'->>'ledger_revision'
+         THEN 'stock_changed'
+  END
+END"""
+
+
 def list_invoices(
     u: UnitOfWork,
     *,
@@ -235,6 +260,9 @@ def list_invoices(
 ) -> Data:
     filters = ["i.workspace_id=:ws"]
     params: Data = {"n": limit + 1}
+    if status == "stock_review":
+        filters.append("(" + STOCK_ATTENTION + ") IS NOT NULL")
+        status = None
     for name, value, condition in [
         ("supplier", supplier_id, "i.supplier_id=:supplier"),
         (
@@ -269,11 +297,16 @@ def list_invoices(
         c.snapshot->'invoice'->>'supplier_name' AS supplier_name,d.original_filename AS filename,c.id AS check_id,
         c.status AS check_status,coalesce(nullif(latest.decision,'reversed'),c.snapshot->'check'->>'decision_status') AS decision_status,
         c.snapshot->'check'->'amounts'->>'total_delta' AS total_delta,c.mode,
+        """
+        + STOCK_ATTENTION
+        + """ AS stock_attention,
         jsonb_array_length(c.snapshot->'check'->'findings') AS finding_count
         FROM invoices i JOIN jobs j ON j.workspace_id=i.workspace_id AND j.id=i.job_id
         JOIN document_versions d ON d.workspace_id=i.workspace_id AND d.id=i.document_version_id
         LEFT JOIN checks c ON c.workspace_id=i.workspace_id AND c.id=i.current_check_id
-        LEFT JOIN LATERAL (SELECT decision FROM decisions WHERE workspace_id=i.workspace_id AND check_id=c.id
+        LEFT JOIN order_versions v ON c.mode='three_way' AND v.workspace_id=i.workspace_id AND v.id=c.order_version_id
+        LEFT JOIN orders o ON o.workspace_id=i.workspace_id AND o.id=v.order_id
+        LEFT JOIN LATERAL (SELECT id,decision FROM decisions WHERE workspace_id=i.workspace_id AND check_id=c.id
             ORDER BY version DESC LIMIT 1) latest ON true
         WHERE """
         + " AND ".join(filters)

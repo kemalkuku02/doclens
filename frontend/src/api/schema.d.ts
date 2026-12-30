@@ -1248,6 +1248,8 @@ export interface components {
             processing_status: components["schemas"]["State"];
             /** Revision */
             revision: number;
+            /** Stock Attention */
+            stock_attention?: ("order_changed" | "stock_changed" | "return_conflict") | null;
             /** Supplier Id */
             supplier_id: string | null;
             /** Supplier Name */

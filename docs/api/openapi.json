@@ -1600,6 +1600,22 @@
             "title": "Revision",
             "type": "integer"
           },
+          "stock_attention": {
+            "anyOf": [
+              {
+                "enum": [
+                  "order_changed",
+                  "stock_changed",
+                  "return_conflict"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stock Attention"
+          },
           "supplier_id": {
             "anyOf": [
               {

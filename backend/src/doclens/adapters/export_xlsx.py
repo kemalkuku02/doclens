@@ -7,6 +7,7 @@ from io import BytesIO
 from typing import Any
 
 from openpyxl import Workbook
+from openpyxl.cell import Cell
 from openpyxl.comments import Comment
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
@@ -28,6 +29,14 @@ LABEL = {
 }
 
 
+HEADING_FONT = Font(name="Calibri", size=11, color="FFFFFF", bold=True)
+BODY_FONT = Font(name="Calibri", size=11, color="183449")
+HEADING_FILL = PatternFill("solid", fgColor="13685E")
+BANDS = (PatternFill("solid", fgColor="FFFFFF"), PatternFill("solid", fgColor="EFF6F6"))
+LEFT = Alignment(vertical="center", wrap_text=True, horizontal="left")
+RIGHT = Alignment(vertical="center", wrap_text=True, horizontal="right")
+
+
 def literal(cell: Any, value: str) -> None:
     clean = CONTROL.sub("�", value)
     cell.value = clean
@@ -45,19 +54,15 @@ def row(
     signed: tuple[int, ...] = (),
     header: bool = False,
 ) -> None:
-    n = sheet.max_row + 1
-    for i, value in enumerate(values, 1):
-        cell = sheet.cell(n, i)
-        cell.font = Font(
-            name="Calibri", size=11, color="FFFFFF" if header else "183449", bold=header
-        )
-        cell.fill = PatternFill(
-            "solid", fgColor="13685E" if header else ("EFF6F6" if n % 2 else "FFFFFF")
-        )
-        cell.alignment = Alignment(
-            vertical="center",
-            wrap_text=True,
-            horizontal="right" if i in money + signed else "left",
+    # append() assigns the row number in constant time. max_row scans all earlier cells.
+    cells = [Cell(sheet) for _ in values]
+    sheet.append(cells)
+    n = cells[0].row
+    for i, (cell, value) in enumerate(zip(cells, values, strict=True), 1):
+        cell.font = HEADING_FONT if header else BODY_FONT
+        cell.fill = HEADING_FILL if header else BANDS[n % 2]
+        cell.alignment = (
+            RIGHT if i in money + signed or isinstance(value, (int, Decimal)) else LEFT
         )
         if value is None:
             continue
@@ -461,6 +466,7 @@ def workbook(report: dict[str, Any]) -> bytes:
         if report["decisions"] and report["decision_status"] == "accepted"
         else {}
     )
+    open_ids = {q["id"] for q in report["open_questions"]}
     for f in report["findings"]:
         row(
             questions,
@@ -472,7 +478,7 @@ def workbook(report: dict[str, Any]) -> bytes:
                 f.get("actual"),
                 f.get("total_delta"),
                 ", ".join(str(e["page_no"]) for e in f.get("evidence_refs", [])),
-                "Открыт" if f in report["open_questions"] else "Согласован",
+                "Открыт" if f["id"] in open_ids else "Согласован",
                 reasons.get(f["id"]),
             ],
             signed=(6,),

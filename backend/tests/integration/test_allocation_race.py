@@ -653,7 +653,7 @@ def test_one_lot_shared_by_two_invoices_after_a_return(client, tmp_path):
 def test_post_and_reverse_thousand_line_invoice(client, tmp_path):
     from io import BytesIO
 
-    from openpyxl import Workbook
+    from openpyxl import Workbook, load_workbook
 
     from tests.integration.test_receipts import post_receipt, stage
     from tests.support.assets import ORDER_HEADER, RECEIPT_HEADER
@@ -746,3 +746,24 @@ def test_post_and_reverse_thousand_line_invoice(client, tmp_path):
     assert all(
         line["order_available"] == line["receipt_available"] == 1 for line in released
     )
+
+    response = client.get("/checks/" + view["check"]["id"] + "/export?format=xlsx")
+    assert response.status_code == 200
+    wb = load_workbook(BytesIO(response.content), read_only=True)
+    try:
+        assert (
+            wb["Строки"].max_row
+            == wb["Партии"].max_row
+            == wb["Остатки"].max_row
+            == count + 2
+        )
+        expected = {sku for sku in invoice_skus.values()}
+        groups = {"План": set(), "Согласовано": set(), "Сторно": set()}
+        assert wb["Движения"].max_row == 3 * count + 2
+        for row in wb["Движения"].iter_rows(min_row=3, values_only=True):
+            groups[row[0]].add(row[2])
+            assert row[5] == 1 and lot_skus[row[8]] == row[2]
+            assert row[4] == count - int(row[2][2:]) + 2
+        assert all(skus == expected for skus in groups.values())
+    finally:
+        wb.close()

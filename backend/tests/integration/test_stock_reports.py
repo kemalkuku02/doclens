@@ -9,6 +9,7 @@ from tests.integration.test_allocation_race import accepted, reverse, submit
 from tests.integration.test_pipeline import linked
 from tests.integration.test_receipts import balance, receive, returning, three_way
 from tests.integration.test_stock_checks import again
+from tests.support.assets import book
 
 
 def report(client, view, version=None):
@@ -184,3 +185,41 @@ def test_return_sheet_and_known_zero(client):
     assert book["Возвраты"]["I3"].data_type == "s"
     assert book["Возвраты"]["D3"].value == 2
     assert book["Возвраты"]["E3"].value == 8
+
+
+def test_feed_distinguishes_new_slices_and_affected_approvals(client, tmp_path):
+    from tests.integration.test_allocation_race import part
+
+    order = three_way(client)
+    batch = receive(client, qty=10)
+    path1, v1 = part(client, order, tmp_path, 621, 6)
+    path2, v2 = part(client, order, tmp_path, 622, 4)
+
+    def feed(suffix=""):
+        return {
+            r["invoice_id"]: r.get("stock_attention")
+            for r in client.get("/invoices" + suffix).json()["items"]
+        }
+
+    a, b = v1["invoice_id"], v2["invoice_id"]
+    assert feed() == {a: None, b: None}
+    accepted(submit(client, path1, v1))
+    assert feed() == {a: None, b: "stock_changed"}
+    assert feed("?status=stock_review") == {b: "stock_changed"}
+    saved = accepted(
+        submit(client, path2, again(client, path2, client.get(path2).json()))
+    )
+    assert feed("?status=stock_review") == {}
+    result = client.post(
+        "/returns",
+        version=saved["current_ledger_revision"],
+        json=returning(batch["lines"][0], 3),
+    )
+    assert result.status_code == 201
+    assert feed("?status=stock_review") == {a: "return_conflict", b: "return_conflict"}
+    assert reverse(client, path2, client.get(path2).json()).status_code == 200
+    assert feed() == {a: None, b: "stock_changed"}
+    again(client, path2, client.get(path2).json())
+    assert feed("?status=stock_review") == {}
+    three_way(client, book({"K2": 5, "N2": "26000.00"}))
+    assert feed("?status=stock_review") == {a: "order_changed", b: "order_changed"}

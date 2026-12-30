@@ -415,6 +415,9 @@ class InvoiceView(DTO):
 
 
 class FeedItem(DTO):
+    stock_attention: (
+        Literal["order_changed", "stock_changed", "return_conflict"] | None
+    ) = None
     closed_as: Literal["duplicate", "replaced"] | None = None
     canonical_id: UUID | None = None
     edition: int | None = None
